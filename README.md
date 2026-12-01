@@ -108,50 +108,40 @@ The published throughput chart and data in `Speed/` cover the 2025 implementatio
 
 ## Applications
 
-#### HiAE-HMAC
+#### HiAE-File-AEAD
 
-The File verification with HiAE MAC mode.
-
-**compile**
-
-```bash
-make HiAE-MAC
-```
-
-**Usage**
-
-```bash
-./bin/HiAE-MAC <input_file> <key> <iv> [buffer_size (MB)]
-```
-
-**Example**
-
-```bash
-./bin/HiAE-MAC README.md 1926 0817
-```
-
-#### File AEAD Encryption & Decryption
-
-The File encryption will auto append the AEAD tag after the file for integrity protection.
-
-**compile**
+Authenticated file encryption: the file is cut into chunks (1 MiB by default) that are encrypted
+independently by a pool of threads, each with its own tag; the format and its guarantees are in
+[docs/file-format.md](docs/file-format.md). Every encryption draws a random nonce prefix, so no
+nonce is entered by hand. Decryption checks each chunk before releasing it and detects modified,
+reordered, removed, appended or truncated chunks; the output file only appears once the whole
+file has been verified.
 
 ```bash
 make HiAE-File-AEAD
+./bin/HiAE-File-AEAD keygen secret.key                  # 32 random bytes, mode 0600
+./bin/HiAE-File-AEAD encrypt -K secret.key message.bin message.hiae
+./bin/HiAE-File-AEAD decrypt -K secret.key message.hiae recovered.bin
+tar c dir | ./bin/HiAE-File-AEAD encrypt -K secret.key - - > dir.tar.hiae   # pipes
 ```
 
-**Usage**
+Options: `-c SIZE` chunk size (power of two, 4K to 64M), `-t N` threads, `-f` overwrite,
+`-q` no statistics, `--impl NAME` force an implementation, `-k HEX` key on the command line.
+Files written by the earlier version (ciphertext followed by the tag, nonce given by hand) are
+read with `decrypt --legacy --nonce HEX`.
+
+#### HiAE-MAC
+
+The HiAE MAC of a file or of standard input, or a check against an expected tag:
 
 ```bash
-./bin/HiAE-File-AEAD <encrypt/decrypt> <input_file> <output_file> <key> <iv> [buffer_size (MB)]
+make HiAE-MAC
+./bin/HiAE-MAC -K secret.key -n 000102030405060708090a0b0c0d0e0f README.md
+./bin/HiAE-MAC -K secret.key -n 000102030405060708090a0b0c0d0e0f --verify <tag> README.md
 ```
 
-**Example**
-
-```bash
-./bin/HiAE-File-AEAD encrypt message.bin message.enc 1926 0817
-./bin/HiAE-File-AEAD decrypt message.enc recovered.bin 1926 0817
-```
+`make test-apps` runs both tools through round trips, tampering, legacy files and the MAC, and
+checks the file format against an independent Python implementation (`test/app_ref.py`).
 
 ## Third-party code
 

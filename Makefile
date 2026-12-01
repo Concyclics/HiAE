@@ -94,11 +94,13 @@ $(BINDIR)/perf_test: test/performance_test.c $(TEST_HEADERS) $(LIB)
 $(BINDIR)/hiae_bench: test/kernel_bench.c $(TEST_HEADERS) $(LIB)
 	$(CC) $(ALL_CFLAGS) $< $(LIB) -o $@ $(LDFLAGS)
 
-$(BINDIR)/HiAE-MAC: app/HiAE-MAC.c $(LIB)
-	$(CC) $(ALL_CFLAGS) $< $(LIB) -o $@ $(LDFLAGS)
+APP_COMMON = app/hiae_app.c app/hiae_app.h
 
-$(BINDIR)/HiAE-File-AEAD: app/HiAE-File-AEAD.c $(LIB)
-	$(CC) $(ALL_CFLAGS) $< $(LIB) -o $@ $(LDFLAGS)
+$(BINDIR)/HiAE-MAC: app/HiAE-MAC.c $(APP_COMMON) $(LIB)
+	$(CC) $(ALL_CFLAGS) -I app $< app/hiae_app.c $(LIB) -o $@ $(LDFLAGS)
+
+$(BINDIR)/HiAE-File-AEAD: app/HiAE-File-AEAD.c $(APP_COMMON) $(LIB)
+	$(CC) $(ALL_CFLAGS) -pthread -I app $< app/hiae_app.c $(LIB) -o $@ $(LDFLAGS) -pthread
 
 test: $(TESTS)
 	./$(BINDIR)/test_vectors
@@ -107,6 +109,11 @@ test: $(TESTS)
 
 test-vectors: $(BINDIR)/test_vectors
 	./$(BINDIR)/test_vectors
+
+# Command-line tools: file format, round trips, tampering, legacy files, MAC (test/test_apps.sh;
+# python3 checks the format against test/hiae_ref.py).
+test-apps: $(APPS)
+	sh test/test_apps.sh $(BINDIR)
 
 # Regenerate the ROTL40 vectors with the Python reference and compare.
 test-ref:
@@ -153,6 +160,7 @@ help:
 	@echo "  make [all]          library (bin/libhiae.a), tests, perf_test, apps"
 	@echo "  make test           known-answer, streaming and functional tests (all backends)"
 	@echo "  make test-ref       regenerate the vectors with the Python reference"
+	@echo "  make test-apps      HiAE-File-AEAD and HiAE-MAC (formats, tampering, legacy files)"
 	@echo "  make neon-emu       NEON backend logic check on x86-64"
 	@echo "  make check-asm      verify generated assembly kernels (src/asm)"
 	@echo "  make benchmark      comparison with other ciphers (bench/)"
@@ -170,5 +178,5 @@ test_stream: $(BINDIR)/test_stream
 HiAE-MAC: $(BINDIR)/HiAE-MAC
 HiAE-File-AEAD: $(BINDIR)/HiAE-File-AEAD
 
-.PHONY: all test test-vectors test-ref neon-emu check-asm bench benchmark bench-test bench-all clean help \
+.PHONY: all test test-vectors test-apps test-ref neon-emu check-asm bench benchmark bench-test bench-all clean help \
         perf_test hiae_bench func_test test_vectors test_stream HiAE-MAC HiAE-File-AEAD
