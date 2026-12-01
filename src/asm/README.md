@@ -8,9 +8,33 @@ on Windows, and on CPUs without the required instructions.
 
 | Directory | Backend family | Files |
 |---|---|---|
-| `x86_64/` | `VAES+AVX512` | `hiae_vaes_<uarch>.S` |
-| `x86_64/` | `AES-NI` | `hiae_aesni_<uarch>.S` |
-| `aarch64/` | `ARM SHA3`, `ARM NEON` | `hiae_arm_<uarch>.S` |
+| `x86_64/` | `VAES+AVX512` | `hiae_vaes_<cpu>.S` |
+| `x86_64/` | `AES-NI` | `hiae_aesni_<cpu>.S` |
+| `aarch64/` | `ARM SHA3`, `ARM NEON` | `hiae_arm_<cpu>.S` |
+
+A set is named `<family>-<cpu>`, where `<cpu>` is the GCC `-march` (x86-64) or `-mcpu` (AArch64)
+value of the core it is tuned for, with GCC's `+feature` suffix where the set needs an optional
+extension, and `generic` for the set that serves unknown cores (as in `-mtune=generic`):
+
+| Set | GCC option | Cores |
+|---|---|---|
+| `vaes-znver4` | `-march=znver4` | Zen 4 |
+| `vaes-znver5` | `-march=znver5` | Zen 5, Zen 5c |
+| `vaes-icelake-server` | `-march=icelake-server` | Ice Lake, Tiger Lake, Rocket Lake |
+| `vaes-sapphirerapids` | `-march=sapphirerapids` | Sapphire, Emerald, Granite Rapids |
+| `vaes-generic` | `-mtune=generic` | other VAES + AVX-512 cores |
+| `aesni-skylake-avx512` | `-march=skylake-avx512` | Skylake-SP, Cascade Lake, Cooper Lake |
+| `aesni-znver3` | `-march=znver3` | Zen 3 |
+| `aesni-generic` | `-mtune=generic` | other AES-NI + AVX cores (Sandy Bridge, Haswell, ...) |
+| `arm-apple-m4` | `-mcpu=apple-m4` | Apple M1-M4 |
+| `arm-neoverse-v3` | `-mcpu=neoverse-v3` | Neoverse V3 / V3AE |
+| `arm-cortex-a55` | `-mcpu=cortex-a55` | Cortex-A55 |
+| `arm-generic+sha3` | `-mcpu=generic+sha3` | other AArch64 cores with AES and SHA3 |
+| `arm-generic` | `-mcpu=generic` | other AArch64 cores with AES |
+
+File names replace `-` and `+` with `_` (`arm-generic+sha3` is `hiae_arm_generic_sha3.S`), and so
+do the entry points (`hiae_k_arm_generic_sha3_enc`). The names are those of the tuning target only:
+every set runs on any CPU that has its backend's instructions, whatever the compiler flags.
 
 Generated files come from `tools/asmgen/gen_*.py`; edit the generator, then
 regenerate. `make check-asm` regenerates every file into `bin/asmcheck` and

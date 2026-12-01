@@ -9,28 +9,28 @@
 #if HIAE_ASM_X86_64
     HIAE_TEXT
 
-hiae_func hiae_k_aesni_skx_init
+hiae_func hiae_k_aesni_skylake_avx512_init
     vmovdqu 0(%rsi), %xmm14
     vmovdqu 16(%rsi), %xmm15
-    vmovdqu64 .Lhiae_aesni_skx_c0(%rip), %xmm16
+    vmovdqu64 .Lhiae_aesni_skylake_avx512_c0(%rip), %xmm16
     vmovdqu64 0(%rdx), %xmm19
     vmovdqa64 %xmm14, %xmm17
     vmovdqa64 %xmm15, %xmm20
-    vmovdqu64 .Lhiae_aesni_skx_c0(%rip), %xmm18
-    vmovdqu64 .Lhiae_aesni_skx_c1(%rip), %xmm23
+    vmovdqu64 .Lhiae_aesni_skylake_avx512_c0(%rip), %xmm18
+    vmovdqu64 .Lhiae_aesni_skylake_avx512_c1(%rip), %xmm23
     vmovdqa64 %xmm20, %xmm4
     vmovdqa64 %xmm15, %xmm22
-    vaesenc .Lhiae_aesni_skx_cz(%rip), %xmm15, %xmm5
+    vaesenc .Lhiae_aesni_skylake_avx512_cz(%rip), %xmm15, %xmm5
     vmovdqu64 0(%rdx), %xmm26
     vmovdqa64 %xmm22, %xmm6
     vmovdqa64 %xmm14, %xmm25
     vaesenc %xmm14, %xmm4, %xmm4
-    vmovdqu64 .Lhiae_aesni_skx_c1(%rip), %xmm28
+    vmovdqu64 .Lhiae_aesni_skylake_avx512_c1(%rip), %xmm28
     vmovdqa64 %xmm25, %xmm7
-    vmovdqu64 .Lhiae_aesni_skx_c2(%rip), %xmm31
+    vmovdqu64 .Lhiae_aesni_skylake_avx512_c2(%rip), %xmm31
     vaesenc %xmm15, %xmm6, %xmm6
-    vpxor .Lhiae_aesni_skx_c6(%rip), %xmm14, %xmm8
-    vpxor .Lhiae_aesni_skx_c5(%rip), %xmm14, %xmm9
+    vpxor .Lhiae_aesni_skylake_avx512_c6(%rip), %xmm14, %xmm8
+    vpxor .Lhiae_aesni_skylake_avx512_c5(%rip), %xmm14, %xmm9
     vpxorq %xmm17, %xmm16, %xmm27
     vpxorq %xmm14, %xmm19, %xmm19
     vpxorq %xmm20, %xmm19, %xmm10
@@ -50,12 +50,12 @@ hiae_func hiae_k_aesni_skx_init
     vaesenc %xmm14, %xmm7, %xmm7
     vaesenc %xmm14, %xmm2, %xmm2
     vaesenc %xmm15, %xmm1, %xmm1
-    vpxor .Lhiae_aesni_skx_c4(%rip), %xmm12, %xmm12
+    vpxor .Lhiae_aesni_skylake_avx512_c4(%rip), %xmm12, %xmm12
     vaesenc %xmm15, %xmm3, %xmm3
     vmovdqa64 %xmm12, %xmm17
     vaesenc %xmm15, %xmm0, %xmm0
     vpxor %xmm11, %xmm5, %xmm5
-    vpxor .Lhiae_aesni_skx_c5(%rip), %xmm13, %xmm11
+    vpxor .Lhiae_aesni_skylake_avx512_c5(%rip), %xmm13, %xmm11
     vaesenc %xmm10, %xmm5, %xmm10
     vmovdqa64 %xmm5, %xmm16
     vmovdqa64 %xmm11, %xmm18
@@ -174,9 +174,9 @@ hiae_func hiae_k_aesni_skx_init
     vmovdqu %xmm2, 224(%rdi)
     vmovdqu %xmm3, 240(%rdi)
     ret
-hiae_endfunc hiae_k_aesni_skx_init
+hiae_endfunc hiae_k_aesni_skylake_avx512_init
 
-hiae_func hiae_k_aesni_skx_absorb
+hiae_func hiae_k_aesni_skylake_avx512_absorb
     vmovdqu 0(%rdi), %xmm0
     vmovdqu 16(%rdi), %xmm1
     vmovdqu 32(%rdi), %xmm2
@@ -211,9 +211,9 @@ hiae_func hiae_k_aesni_skx_absorb
     vmovdqa %xmm15, %xmm3
     mov %rdx, %rax
     shr $8, %rax
-    jz .Lhiae_aesni_skx_tail1
+    jz .Lhiae_aesni_skylake_avx512_tail1
     .p2align 5
-.Lhiae_aesni_skx_loop2:
+.Lhiae_aesni_skylake_avx512_loop2:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq 0(%rsi), %xmm19, %xmm19
     vpxorq 16(%rsi), %xmm20, %xmm20
@@ -296,21 +296,21 @@ hiae_func hiae_k_aesni_skx_absorb
     vaesenc %xmm5, %xmm0, %xmm3
     add $256, %rsi
     dec %rax
-    jnz .Lhiae_aesni_skx_loop2
-.Lhiae_aesni_skx_tail1:
+    jnz .Lhiae_aesni_skylake_avx512_loop2
+.Lhiae_aesni_skylake_avx512_tail1:
     mov %edx, %r11d
     and $15, %r11d
     and $255, %edx
     test $128, %dl
-    jnz .Lhiae_aesni_skx_t19
+    jnz .Lhiae_aesni_skylake_avx512_t19
     test $64, %dl
-    jnz .Lhiae_aesni_skx_t20
+    jnz .Lhiae_aesni_skylake_avx512_t20
     test $32, %dl
-    jnz .Lhiae_aesni_skx_t21
+    jnz .Lhiae_aesni_skylake_avx512_t21
     test $16, %dl
-    jnz .Lhiae_aesni_skx_t22
+    jnz .Lhiae_aesni_skylake_avx512_t22
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin0_3
+    jz .Lhiae_aesni_skylake_avx512_fin0_3
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -320,15 +320,15 @@ hiae_func hiae_k_aesni_skx_absorb
     vpxorq %xmm15, %xmm1, %xmm29
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
-    jmp .Lhiae_aesni_skx_fin1_4
-.Lhiae_aesni_skx_t22:
+    jmp .Lhiae_aesni_skylake_avx512_fin1_4
+.Lhiae_aesni_skylake_avx512_t22:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq 0(%rsi), %xmm19, %xmm19
     vpxorq 0(%rsi), %xmm1, %xmm29
     vaesenc 0(%rsi), %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin1_4
+    jz .Lhiae_aesni_skylake_avx512_fin1_4
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -338,8 +338,8 @@ hiae_func hiae_k_aesni_skx_absorb
     vpxorq %xmm15, %xmm2, %xmm30
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm2, %xmm1
-    jmp .Lhiae_aesni_skx_fin2_5
-.Lhiae_aesni_skx_t21:
+    jmp .Lhiae_aesni_skylake_avx512_fin2_5
+.Lhiae_aesni_skylake_avx512_t21:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq %xmm18, %xmm17, %xmm5
     vpxorq 0(%rsi), %xmm19, %xmm19
@@ -351,9 +351,9 @@ hiae_func hiae_k_aesni_skx_absorb
     vaesenc %xmm4, %xmm1, %xmm0
     vaesenc %xmm5, %xmm2, %xmm1
     test $16, %dl
-    jnz .Lhiae_aesni_skx_t23
+    jnz .Lhiae_aesni_skylake_avx512_t23
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin2_5
+    jz .Lhiae_aesni_skylake_avx512_fin2_5
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -363,15 +363,15 @@ hiae_func hiae_k_aesni_skx_absorb
     vpxorq %xmm15, %xmm3, %xmm31
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
-    jmp .Lhiae_aesni_skx_fin3_6
-.Lhiae_aesni_skx_t23:
+    jmp .Lhiae_aesni_skylake_avx512_fin3_6
+.Lhiae_aesni_skylake_avx512_t23:
     vpxorq %xmm19, %xmm18, %xmm4
     vpxorq 32(%rsi), %xmm21, %xmm21
     vpxorq 32(%rsi), %xmm3, %xmm31
     vaesenc 32(%rsi), %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin3_6
+    jz .Lhiae_aesni_skylake_avx512_fin3_6
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -381,8 +381,8 @@ hiae_func hiae_k_aesni_skx_absorb
     vpxorq %xmm15, %xmm0, %xmm16
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_fin4_7
-.Lhiae_aesni_skx_t20:
+    jmp .Lhiae_aesni_skylake_avx512_fin4_7
+.Lhiae_aesni_skylake_avx512_t20:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq 0(%rsi), %xmm19, %xmm19
     vpxorq 16(%rsi), %xmm20, %xmm20
@@ -404,11 +404,11 @@ hiae_func hiae_k_aesni_skx_absorb
     vpxorq 48(%rsi), %xmm0, %xmm16
     vaesenc %xmm4, %xmm0, %xmm3
     test $32, %dl
-    jnz .Lhiae_aesni_skx_t24
+    jnz .Lhiae_aesni_skylake_avx512_t24
     test $16, %dl
-    jnz .Lhiae_aesni_skx_t25
+    jnz .Lhiae_aesni_skylake_avx512_t25
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin4_7
+    jz .Lhiae_aesni_skylake_avx512_fin4_7
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -418,15 +418,15 @@ hiae_func hiae_k_aesni_skx_absorb
     vpxorq %xmm15, %xmm1, %xmm17
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
-    jmp .Lhiae_aesni_skx_fin5_8
-.Lhiae_aesni_skx_t25:
+    jmp .Lhiae_aesni_skylake_avx512_fin5_8
+.Lhiae_aesni_skylake_avx512_t25:
     vpxorq %xmm21, %xmm20, %xmm4
     vpxorq 64(%rsi), %xmm23, %xmm23
     vpxorq 64(%rsi), %xmm1, %xmm17
     vaesenc 64(%rsi), %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin5_8
+    jz .Lhiae_aesni_skylake_avx512_fin5_8
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -436,8 +436,8 @@ hiae_func hiae_k_aesni_skx_absorb
     vpxorq %xmm15, %xmm2, %xmm18
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm2, %xmm1
-    jmp .Lhiae_aesni_skx_fin6_9
-.Lhiae_aesni_skx_t24:
+    jmp .Lhiae_aesni_skylake_avx512_fin6_9
+.Lhiae_aesni_skylake_avx512_t24:
     vpxorq %xmm21, %xmm20, %xmm4
     vpxorq %xmm22, %xmm21, %xmm5
     vpxorq 64(%rsi), %xmm23, %xmm23
@@ -449,9 +449,9 @@ hiae_func hiae_k_aesni_skx_absorb
     vaesenc %xmm4, %xmm1, %xmm0
     vaesenc %xmm5, %xmm2, %xmm1
     test $16, %dl
-    jnz .Lhiae_aesni_skx_t26
+    jnz .Lhiae_aesni_skylake_avx512_t26
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin6_9
+    jz .Lhiae_aesni_skylake_avx512_fin6_9
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -461,15 +461,15 @@ hiae_func hiae_k_aesni_skx_absorb
     vpxorq %xmm15, %xmm3, %xmm19
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
-    jmp .Lhiae_aesni_skx_fin7_10
-.Lhiae_aesni_skx_t26:
+    jmp .Lhiae_aesni_skylake_avx512_fin7_10
+.Lhiae_aesni_skylake_avx512_t26:
     vpxorq %xmm23, %xmm22, %xmm4
     vpxorq 96(%rsi), %xmm25, %xmm25
     vpxorq 96(%rsi), %xmm3, %xmm19
     vaesenc 96(%rsi), %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin7_10
+    jz .Lhiae_aesni_skylake_avx512_fin7_10
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -479,8 +479,8 @@ hiae_func hiae_k_aesni_skx_absorb
     vpxorq %xmm15, %xmm0, %xmm20
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_fin8_11
-.Lhiae_aesni_skx_t19:
+    jmp .Lhiae_aesni_skylake_avx512_fin8_11
+.Lhiae_aesni_skylake_avx512_t19:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq %xmm18, %xmm17, %xmm5
     vpxorq 0(%rsi), %xmm19, %xmm19
@@ -522,13 +522,13 @@ hiae_func hiae_k_aesni_skx_absorb
     vaesenc %xmm5, %xmm3, %xmm2
     vaesenc %xmm6, %xmm0, %xmm3
     test $64, %dl
-    jnz .Lhiae_aesni_skx_t27
+    jnz .Lhiae_aesni_skylake_avx512_t27
     test $32, %dl
-    jnz .Lhiae_aesni_skx_t28
+    jnz .Lhiae_aesni_skylake_avx512_t28
     test $16, %dl
-    jnz .Lhiae_aesni_skx_t29
+    jnz .Lhiae_aesni_skylake_avx512_t29
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin8_11
+    jz .Lhiae_aesni_skylake_avx512_fin8_11
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -538,15 +538,15 @@ hiae_func hiae_k_aesni_skx_absorb
     vpxorq %xmm15, %xmm1, %xmm21
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
-    jmp .Lhiae_aesni_skx_fin9_12
-.Lhiae_aesni_skx_t29:
+    jmp .Lhiae_aesni_skylake_avx512_fin9_12
+.Lhiae_aesni_skylake_avx512_t29:
     vpxorq %xmm25, %xmm24, %xmm4
     vpxorq 128(%rsi), %xmm27, %xmm27
     vpxorq 128(%rsi), %xmm1, %xmm21
     vaesenc 128(%rsi), %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin9_12
+    jz .Lhiae_aesni_skylake_avx512_fin9_12
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -556,8 +556,8 @@ hiae_func hiae_k_aesni_skx_absorb
     vpxorq %xmm15, %xmm2, %xmm22
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm2, %xmm1
-    jmp .Lhiae_aesni_skx_fin10_13
-.Lhiae_aesni_skx_t28:
+    jmp .Lhiae_aesni_skylake_avx512_fin10_13
+.Lhiae_aesni_skylake_avx512_t28:
     vpxorq %xmm25, %xmm24, %xmm4
     vpxorq %xmm26, %xmm25, %xmm5
     vpxorq 128(%rsi), %xmm27, %xmm27
@@ -569,9 +569,9 @@ hiae_func hiae_k_aesni_skx_absorb
     vaesenc %xmm4, %xmm1, %xmm0
     vaesenc %xmm5, %xmm2, %xmm1
     test $16, %dl
-    jnz .Lhiae_aesni_skx_t30
+    jnz .Lhiae_aesni_skylake_avx512_t30
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin10_13
+    jz .Lhiae_aesni_skylake_avx512_fin10_13
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -581,15 +581,15 @@ hiae_func hiae_k_aesni_skx_absorb
     vpxorq %xmm15, %xmm3, %xmm23
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
-    jmp .Lhiae_aesni_skx_fin11_14
-.Lhiae_aesni_skx_t30:
+    jmp .Lhiae_aesni_skylake_avx512_fin11_14
+.Lhiae_aesni_skylake_avx512_t30:
     vpxorq %xmm27, %xmm26, %xmm4
     vpxorq 160(%rsi), %xmm29, %xmm29
     vpxorq 160(%rsi), %xmm3, %xmm23
     vaesenc 160(%rsi), %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin11_14
+    jz .Lhiae_aesni_skylake_avx512_fin11_14
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -599,8 +599,8 @@ hiae_func hiae_k_aesni_skx_absorb
     vpxorq %xmm15, %xmm0, %xmm24
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_fin12_15
-.Lhiae_aesni_skx_t27:
+    jmp .Lhiae_aesni_skylake_avx512_fin12_15
+.Lhiae_aesni_skylake_avx512_t27:
     vpxorq %xmm25, %xmm24, %xmm4
     vpxorq 128(%rsi), %xmm27, %xmm27
     vpxorq 144(%rsi), %xmm28, %xmm28
@@ -622,11 +622,11 @@ hiae_func hiae_k_aesni_skx_absorb
     vpxorq 176(%rsi), %xmm0, %xmm24
     vaesenc %xmm4, %xmm0, %xmm3
     test $32, %dl
-    jnz .Lhiae_aesni_skx_t31
+    jnz .Lhiae_aesni_skylake_avx512_t31
     test $16, %dl
-    jnz .Lhiae_aesni_skx_t32
+    jnz .Lhiae_aesni_skylake_avx512_t32
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin12_15
+    jz .Lhiae_aesni_skylake_avx512_fin12_15
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -636,15 +636,15 @@ hiae_func hiae_k_aesni_skx_absorb
     vpxorq %xmm15, %xmm1, %xmm25
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
-    jmp .Lhiae_aesni_skx_fin13_16
-.Lhiae_aesni_skx_t32:
+    jmp .Lhiae_aesni_skylake_avx512_fin13_16
+.Lhiae_aesni_skylake_avx512_t32:
     vpxorq %xmm29, %xmm28, %xmm4
     vpxorq 192(%rsi), %xmm31, %xmm31
     vpxorq 192(%rsi), %xmm1, %xmm25
     vaesenc 192(%rsi), %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin13_16
+    jz .Lhiae_aesni_skylake_avx512_fin13_16
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -654,8 +654,8 @@ hiae_func hiae_k_aesni_skx_absorb
     vpxorq %xmm15, %xmm2, %xmm26
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm2, %xmm1
-    jmp .Lhiae_aesni_skx_fin14_17
-.Lhiae_aesni_skx_t31:
+    jmp .Lhiae_aesni_skylake_avx512_fin14_17
+.Lhiae_aesni_skylake_avx512_t31:
     vpxorq %xmm29, %xmm28, %xmm4
     vpxorq %xmm30, %xmm29, %xmm5
     vpxorq 192(%rsi), %xmm31, %xmm31
@@ -667,9 +667,9 @@ hiae_func hiae_k_aesni_skx_absorb
     vaesenc %xmm4, %xmm1, %xmm0
     vaesenc %xmm5, %xmm2, %xmm1
     test $16, %dl
-    jnz .Lhiae_aesni_skx_t33
+    jnz .Lhiae_aesni_skylake_avx512_t33
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin14_17
+    jz .Lhiae_aesni_skylake_avx512_fin14_17
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -679,15 +679,15 @@ hiae_func hiae_k_aesni_skx_absorb
     vpxorq %xmm15, %xmm3, %xmm27
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
-    jmp .Lhiae_aesni_skx_fin15_18
-.Lhiae_aesni_skx_t33:
+    jmp .Lhiae_aesni_skylake_avx512_fin15_18
+.Lhiae_aesni_skylake_avx512_t33:
     vpxorq %xmm31, %xmm30, %xmm4
     vpxorq 224(%rsi), %xmm17, %xmm17
     vpxorq 224(%rsi), %xmm3, %xmm27
     vaesenc 224(%rsi), %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin15_18
+    jz .Lhiae_aesni_skylake_avx512_fin15_18
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -697,8 +697,8 @@ hiae_func hiae_k_aesni_skx_absorb
     vpxorq %xmm15, %xmm0, %xmm28
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_fin0_3
-.Lhiae_aesni_skx_fin0_3:
+    jmp .Lhiae_aesni_skylake_avx512_fin0_3
+.Lhiae_aesni_skylake_avx512_fin0_3:
     vmovdqu64 %xmm16, 0(%rdi)
     vmovdqu64 %xmm17, 16(%rdi)
     vmovdqu64 %xmm18, 32(%rdi)
@@ -716,7 +716,7 @@ hiae_func hiae_k_aesni_skx_absorb
     vmovdqu %xmm2, 224(%rdi)
     vmovdqu %xmm3, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin1_4:
+.Lhiae_aesni_skylake_avx512_fin1_4:
     vmovdqu64 %xmm17, 0(%rdi)
     vmovdqu64 %xmm18, 16(%rdi)
     vmovdqu64 %xmm19, 32(%rdi)
@@ -734,7 +734,7 @@ hiae_func hiae_k_aesni_skx_absorb
     vmovdqu %xmm3, 224(%rdi)
     vmovdqu %xmm0, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin2_5:
+.Lhiae_aesni_skylake_avx512_fin2_5:
     vmovdqu64 %xmm18, 0(%rdi)
     vmovdqu64 %xmm19, 16(%rdi)
     vmovdqu64 %xmm20, 32(%rdi)
@@ -752,7 +752,7 @@ hiae_func hiae_k_aesni_skx_absorb
     vmovdqu %xmm0, 224(%rdi)
     vmovdqu %xmm1, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin3_6:
+.Lhiae_aesni_skylake_avx512_fin3_6:
     vmovdqu64 %xmm19, 0(%rdi)
     vmovdqu64 %xmm20, 16(%rdi)
     vmovdqu64 %xmm21, 32(%rdi)
@@ -770,7 +770,7 @@ hiae_func hiae_k_aesni_skx_absorb
     vmovdqu %xmm1, 224(%rdi)
     vmovdqu %xmm2, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin4_7:
+.Lhiae_aesni_skylake_avx512_fin4_7:
     vmovdqu64 %xmm20, 0(%rdi)
     vmovdqu64 %xmm21, 16(%rdi)
     vmovdqu64 %xmm22, 32(%rdi)
@@ -788,7 +788,7 @@ hiae_func hiae_k_aesni_skx_absorb
     vmovdqu %xmm2, 224(%rdi)
     vmovdqu %xmm3, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin5_8:
+.Lhiae_aesni_skylake_avx512_fin5_8:
     vmovdqu64 %xmm21, 0(%rdi)
     vmovdqu64 %xmm22, 16(%rdi)
     vmovdqu64 %xmm23, 32(%rdi)
@@ -806,7 +806,7 @@ hiae_func hiae_k_aesni_skx_absorb
     vmovdqu %xmm3, 224(%rdi)
     vmovdqu %xmm0, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin6_9:
+.Lhiae_aesni_skylake_avx512_fin6_9:
     vmovdqu64 %xmm22, 0(%rdi)
     vmovdqu64 %xmm23, 16(%rdi)
     vmovdqu64 %xmm24, 32(%rdi)
@@ -824,7 +824,7 @@ hiae_func hiae_k_aesni_skx_absorb
     vmovdqu %xmm0, 224(%rdi)
     vmovdqu %xmm1, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin7_10:
+.Lhiae_aesni_skylake_avx512_fin7_10:
     vmovdqu64 %xmm23, 0(%rdi)
     vmovdqu64 %xmm24, 16(%rdi)
     vmovdqu64 %xmm25, 32(%rdi)
@@ -842,7 +842,7 @@ hiae_func hiae_k_aesni_skx_absorb
     vmovdqu %xmm1, 224(%rdi)
     vmovdqu %xmm2, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin8_11:
+.Lhiae_aesni_skylake_avx512_fin8_11:
     vmovdqu64 %xmm24, 0(%rdi)
     vmovdqu64 %xmm25, 16(%rdi)
     vmovdqu64 %xmm26, 32(%rdi)
@@ -860,7 +860,7 @@ hiae_func hiae_k_aesni_skx_absorb
     vmovdqu %xmm2, 224(%rdi)
     vmovdqu %xmm3, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin9_12:
+.Lhiae_aesni_skylake_avx512_fin9_12:
     vmovdqu64 %xmm25, 0(%rdi)
     vmovdqu64 %xmm26, 16(%rdi)
     vmovdqu64 %xmm27, 32(%rdi)
@@ -878,7 +878,7 @@ hiae_func hiae_k_aesni_skx_absorb
     vmovdqu %xmm3, 224(%rdi)
     vmovdqu %xmm0, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin10_13:
+.Lhiae_aesni_skylake_avx512_fin10_13:
     vmovdqu64 %xmm26, 0(%rdi)
     vmovdqu64 %xmm27, 16(%rdi)
     vmovdqu64 %xmm28, 32(%rdi)
@@ -896,7 +896,7 @@ hiae_func hiae_k_aesni_skx_absorb
     vmovdqu %xmm0, 224(%rdi)
     vmovdqu %xmm1, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin11_14:
+.Lhiae_aesni_skylake_avx512_fin11_14:
     vmovdqu64 %xmm27, 0(%rdi)
     vmovdqu64 %xmm28, 16(%rdi)
     vmovdqu64 %xmm29, 32(%rdi)
@@ -914,7 +914,7 @@ hiae_func hiae_k_aesni_skx_absorb
     vmovdqu %xmm1, 224(%rdi)
     vmovdqu %xmm2, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin12_15:
+.Lhiae_aesni_skylake_avx512_fin12_15:
     vmovdqu64 %xmm28, 0(%rdi)
     vmovdqu64 %xmm29, 16(%rdi)
     vmovdqu64 %xmm30, 32(%rdi)
@@ -932,7 +932,7 @@ hiae_func hiae_k_aesni_skx_absorb
     vmovdqu %xmm2, 224(%rdi)
     vmovdqu %xmm3, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin13_16:
+.Lhiae_aesni_skylake_avx512_fin13_16:
     vmovdqu64 %xmm29, 0(%rdi)
     vmovdqu64 %xmm30, 16(%rdi)
     vmovdqu64 %xmm31, 32(%rdi)
@@ -950,7 +950,7 @@ hiae_func hiae_k_aesni_skx_absorb
     vmovdqu %xmm3, 224(%rdi)
     vmovdqu %xmm0, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin14_17:
+.Lhiae_aesni_skylake_avx512_fin14_17:
     vmovdqu64 %xmm30, 0(%rdi)
     vmovdqu64 %xmm31, 16(%rdi)
     vmovdqu64 %xmm16, 32(%rdi)
@@ -968,7 +968,7 @@ hiae_func hiae_k_aesni_skx_absorb
     vmovdqu %xmm0, 224(%rdi)
     vmovdqu %xmm1, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin15_18:
+.Lhiae_aesni_skylake_avx512_fin15_18:
     vmovdqu64 %xmm31, 0(%rdi)
     vmovdqu64 %xmm16, 16(%rdi)
     vmovdqu64 %xmm17, 32(%rdi)
@@ -986,9 +986,9 @@ hiae_func hiae_k_aesni_skx_absorb
     vmovdqu %xmm1, 224(%rdi)
     vmovdqu %xmm2, 240(%rdi)
     ret
-hiae_endfunc hiae_k_aesni_skx_absorb
+hiae_endfunc hiae_k_aesni_skylake_avx512_absorb
 
-hiae_func hiae_k_aesni_skx_enc
+hiae_func hiae_k_aesni_skylake_avx512_enc
     vmovdqu 0(%rdi), %xmm0
     vmovdqu 16(%rdi), %xmm1
     vmovdqu 32(%rdi), %xmm2
@@ -1023,9 +1023,9 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqa %xmm15, %xmm3
     mov %rcx, %rax
     shr $8, %rax
-    jz .Lhiae_aesni_skx_tail34
+    jz .Lhiae_aesni_skylake_avx512_tail34
     .p2align 5
-.Lhiae_aesni_skx_loop35:
+.Lhiae_aesni_skylake_avx512_loop35:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq 0(%rdx), %xmm19, %xmm19
     vpxorq 16(%rdx), %xmm20, %xmm20
@@ -1157,21 +1157,21 @@ hiae_func hiae_k_aesni_skx_enc
     add $256, %rdx
     add $256, %rsi
     dec %rax
-    jnz .Lhiae_aesni_skx_loop35
-.Lhiae_aesni_skx_tail34:
+    jnz .Lhiae_aesni_skylake_avx512_loop35
+.Lhiae_aesni_skylake_avx512_tail34:
     mov %ecx, %r11d
     and $15, %r11d
     and $255, %ecx
     test $128, %cl
-    jnz .Lhiae_aesni_skx_t52
+    jnz .Lhiae_aesni_skylake_avx512_t52
     test $64, %cl
-    jnz .Lhiae_aesni_skx_t53
+    jnz .Lhiae_aesni_skylake_avx512_t53
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t54
+    jnz .Lhiae_aesni_skylake_avx512_t54
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t55
+    jnz .Lhiae_aesni_skylake_avx512_t55
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin0_36
+    jz .Lhiae_aesni_skylake_avx512_fin0_36
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -1184,8 +1184,8 @@ hiae_func hiae_k_aesni_skx_enc
     vaesenc %xmm4, %xmm1, %xmm0
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 0(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin1_37
-.Lhiae_aesni_skx_t55:
+    jmp .Lhiae_aesni_skylake_avx512_fin1_37
+.Lhiae_aesni_skylake_avx512_t55:
     vpxorq %xmm17, %xmm16, %xmm4
     vpalignr $11, %xmm25, %xmm25, %xmm5
     vpxorq 0(%rdx), %xmm19, %xmm19
@@ -1195,7 +1195,7 @@ hiae_func hiae_k_aesni_skx_enc
     vpxor %xmm5, %xmm4, %xmm4
     vmovdqu %xmm4, 0(%rsi)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin1_37
+    jz .Lhiae_aesni_skylake_avx512_fin1_37
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -1208,8 +1208,8 @@ hiae_func hiae_k_aesni_skx_enc
     vaesenc %xmm4, %xmm2, %xmm1
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 16(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin2_38
-.Lhiae_aesni_skx_t54:
+    jmp .Lhiae_aesni_skylake_avx512_fin2_38
+.Lhiae_aesni_skylake_avx512_t54:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq %xmm18, %xmm17, %xmm5
     vpalignr $11, %xmm25, %xmm25, %xmm6
@@ -1227,9 +1227,9 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm4, 0(%rsi)
     vmovdqu %xmm5, 16(%rsi)
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t56
+    jnz .Lhiae_aesni_skylake_avx512_t56
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin2_38
+    jz .Lhiae_aesni_skylake_avx512_fin2_38
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -1242,8 +1242,8 @@ hiae_func hiae_k_aesni_skx_enc
     vaesenc %xmm4, %xmm3, %xmm2
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 32(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin3_39
-.Lhiae_aesni_skx_t56:
+    jmp .Lhiae_aesni_skylake_avx512_fin3_39
+.Lhiae_aesni_skylake_avx512_t56:
     vpxorq %xmm19, %xmm18, %xmm4
     vpalignr $11, %xmm27, %xmm27, %xmm5
     vpxorq 32(%rdx), %xmm21, %xmm21
@@ -1253,7 +1253,7 @@ hiae_func hiae_k_aesni_skx_enc
     vpxor %xmm5, %xmm4, %xmm4
     vmovdqu %xmm4, 32(%rsi)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin3_39
+    jz .Lhiae_aesni_skylake_avx512_fin3_39
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -1266,8 +1266,8 @@ hiae_func hiae_k_aesni_skx_enc
     vaesenc %xmm4, %xmm0, %xmm3
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 48(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin4_40
-.Lhiae_aesni_skx_t53:
+    jmp .Lhiae_aesni_skylake_avx512_fin4_40
+.Lhiae_aesni_skylake_avx512_t53:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq 0(%rdx), %xmm19, %xmm19
     vpxorq 16(%rdx), %xmm20, %xmm20
@@ -1301,11 +1301,11 @@ hiae_func hiae_k_aesni_skx_enc
     vpxor %xmm11, %xmm7, %xmm4
     vmovdqu %xmm4, 48(%rsi)
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t57
+    jnz .Lhiae_aesni_skylake_avx512_t57
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t58
+    jnz .Lhiae_aesni_skylake_avx512_t58
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin4_40
+    jz .Lhiae_aesni_skylake_avx512_fin4_40
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -1318,8 +1318,8 @@ hiae_func hiae_k_aesni_skx_enc
     vaesenc %xmm4, %xmm1, %xmm0
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 64(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin5_41
-.Lhiae_aesni_skx_t58:
+    jmp .Lhiae_aesni_skylake_avx512_fin5_41
+.Lhiae_aesni_skylake_avx512_t58:
     vpxorq %xmm21, %xmm20, %xmm4
     vpalignr $11, %xmm29, %xmm29, %xmm5
     vpxorq 64(%rdx), %xmm23, %xmm23
@@ -1329,7 +1329,7 @@ hiae_func hiae_k_aesni_skx_enc
     vpxor %xmm5, %xmm4, %xmm4
     vmovdqu %xmm4, 64(%rsi)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin5_41
+    jz .Lhiae_aesni_skylake_avx512_fin5_41
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -1342,8 +1342,8 @@ hiae_func hiae_k_aesni_skx_enc
     vaesenc %xmm4, %xmm2, %xmm1
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 80(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin6_42
-.Lhiae_aesni_skx_t57:
+    jmp .Lhiae_aesni_skylake_avx512_fin6_42
+.Lhiae_aesni_skylake_avx512_t57:
     vpxorq %xmm21, %xmm20, %xmm4
     vpxorq %xmm22, %xmm21, %xmm5
     vpalignr $11, %xmm29, %xmm29, %xmm6
@@ -1361,9 +1361,9 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm4, 64(%rsi)
     vmovdqu %xmm5, 80(%rsi)
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t59
+    jnz .Lhiae_aesni_skylake_avx512_t59
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin6_42
+    jz .Lhiae_aesni_skylake_avx512_fin6_42
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -1376,8 +1376,8 @@ hiae_func hiae_k_aesni_skx_enc
     vaesenc %xmm4, %xmm3, %xmm2
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 96(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin7_43
-.Lhiae_aesni_skx_t59:
+    jmp .Lhiae_aesni_skylake_avx512_fin7_43
+.Lhiae_aesni_skylake_avx512_t59:
     vpxorq %xmm23, %xmm22, %xmm4
     vpalignr $11, %xmm31, %xmm31, %xmm5
     vpxorq 96(%rdx), %xmm25, %xmm25
@@ -1387,7 +1387,7 @@ hiae_func hiae_k_aesni_skx_enc
     vpxor %xmm5, %xmm4, %xmm4
     vmovdqu %xmm4, 96(%rsi)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin7_43
+    jz .Lhiae_aesni_skylake_avx512_fin7_43
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -1400,8 +1400,8 @@ hiae_func hiae_k_aesni_skx_enc
     vaesenc %xmm4, %xmm0, %xmm3
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 112(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin8_44
-.Lhiae_aesni_skx_t52:
+    jmp .Lhiae_aesni_skylake_avx512_fin8_44
+.Lhiae_aesni_skylake_avx512_t52:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq %xmm18, %xmm17, %xmm5
     vpxorq 0(%rdx), %xmm19, %xmm19
@@ -1467,13 +1467,13 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm4, 96(%rsi)
     vmovdqu %xmm5, 112(%rsi)
     test $64, %cl
-    jnz .Lhiae_aesni_skx_t60
+    jnz .Lhiae_aesni_skylake_avx512_t60
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t61
+    jnz .Lhiae_aesni_skylake_avx512_t61
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t62
+    jnz .Lhiae_aesni_skylake_avx512_t62
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin8_44
+    jz .Lhiae_aesni_skylake_avx512_fin8_44
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -1486,8 +1486,8 @@ hiae_func hiae_k_aesni_skx_enc
     vaesenc %xmm4, %xmm1, %xmm0
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 128(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin9_45
-.Lhiae_aesni_skx_t62:
+    jmp .Lhiae_aesni_skylake_avx512_fin9_45
+.Lhiae_aesni_skylake_avx512_t62:
     vpxorq %xmm25, %xmm24, %xmm4
     vpalignr $11, %xmm17, %xmm17, %xmm5
     vpxorq 128(%rdx), %xmm27, %xmm27
@@ -1497,7 +1497,7 @@ hiae_func hiae_k_aesni_skx_enc
     vpxor %xmm5, %xmm4, %xmm4
     vmovdqu %xmm4, 128(%rsi)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin9_45
+    jz .Lhiae_aesni_skylake_avx512_fin9_45
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -1510,8 +1510,8 @@ hiae_func hiae_k_aesni_skx_enc
     vaesenc %xmm4, %xmm2, %xmm1
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 144(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin10_46
-.Lhiae_aesni_skx_t61:
+    jmp .Lhiae_aesni_skylake_avx512_fin10_46
+.Lhiae_aesni_skylake_avx512_t61:
     vpxorq %xmm25, %xmm24, %xmm4
     vpxorq %xmm26, %xmm25, %xmm5
     vpalignr $11, %xmm17, %xmm17, %xmm6
@@ -1529,9 +1529,9 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm4, 128(%rsi)
     vmovdqu %xmm5, 144(%rsi)
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t63
+    jnz .Lhiae_aesni_skylake_avx512_t63
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin10_46
+    jz .Lhiae_aesni_skylake_avx512_fin10_46
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -1544,8 +1544,8 @@ hiae_func hiae_k_aesni_skx_enc
     vaesenc %xmm4, %xmm3, %xmm2
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 160(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin11_47
-.Lhiae_aesni_skx_t63:
+    jmp .Lhiae_aesni_skylake_avx512_fin11_47
+.Lhiae_aesni_skylake_avx512_t63:
     vpxorq %xmm27, %xmm26, %xmm4
     vpalignr $11, %xmm19, %xmm19, %xmm5
     vpxorq 160(%rdx), %xmm29, %xmm29
@@ -1555,7 +1555,7 @@ hiae_func hiae_k_aesni_skx_enc
     vpxor %xmm5, %xmm4, %xmm4
     vmovdqu %xmm4, 160(%rsi)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin11_47
+    jz .Lhiae_aesni_skylake_avx512_fin11_47
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -1568,8 +1568,8 @@ hiae_func hiae_k_aesni_skx_enc
     vaesenc %xmm4, %xmm0, %xmm3
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 176(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin12_48
-.Lhiae_aesni_skx_t60:
+    jmp .Lhiae_aesni_skylake_avx512_fin12_48
+.Lhiae_aesni_skylake_avx512_t60:
     vpxorq %xmm25, %xmm24, %xmm4
     vpxorq 128(%rdx), %xmm27, %xmm27
     vpxorq 144(%rdx), %xmm28, %xmm28
@@ -1603,11 +1603,11 @@ hiae_func hiae_k_aesni_skx_enc
     vpxor %xmm11, %xmm7, %xmm4
     vmovdqu %xmm4, 176(%rsi)
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t64
+    jnz .Lhiae_aesni_skylake_avx512_t64
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t65
+    jnz .Lhiae_aesni_skylake_avx512_t65
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin12_48
+    jz .Lhiae_aesni_skylake_avx512_fin12_48
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -1620,8 +1620,8 @@ hiae_func hiae_k_aesni_skx_enc
     vaesenc %xmm4, %xmm1, %xmm0
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 192(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin13_49
-.Lhiae_aesni_skx_t65:
+    jmp .Lhiae_aesni_skylake_avx512_fin13_49
+.Lhiae_aesni_skylake_avx512_t65:
     vpxorq %xmm29, %xmm28, %xmm4
     vpalignr $11, %xmm21, %xmm21, %xmm5
     vpxorq 192(%rdx), %xmm31, %xmm31
@@ -1631,7 +1631,7 @@ hiae_func hiae_k_aesni_skx_enc
     vpxor %xmm5, %xmm4, %xmm4
     vmovdqu %xmm4, 192(%rsi)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin13_49
+    jz .Lhiae_aesni_skylake_avx512_fin13_49
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -1644,8 +1644,8 @@ hiae_func hiae_k_aesni_skx_enc
     vaesenc %xmm4, %xmm2, %xmm1
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 208(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin14_50
-.Lhiae_aesni_skx_t64:
+    jmp .Lhiae_aesni_skylake_avx512_fin14_50
+.Lhiae_aesni_skylake_avx512_t64:
     vpxorq %xmm29, %xmm28, %xmm4
     vpxorq %xmm30, %xmm29, %xmm5
     vpalignr $11, %xmm21, %xmm21, %xmm6
@@ -1663,9 +1663,9 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm4, 192(%rsi)
     vmovdqu %xmm5, 208(%rsi)
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t66
+    jnz .Lhiae_aesni_skylake_avx512_t66
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin14_50
+    jz .Lhiae_aesni_skylake_avx512_fin14_50
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -1678,8 +1678,8 @@ hiae_func hiae_k_aesni_skx_enc
     vaesenc %xmm4, %xmm3, %xmm2
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 224(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin15_51
-.Lhiae_aesni_skx_t66:
+    jmp .Lhiae_aesni_skylake_avx512_fin15_51
+.Lhiae_aesni_skylake_avx512_t66:
     vpxorq %xmm31, %xmm30, %xmm4
     vpalignr $11, %xmm23, %xmm23, %xmm5
     vpxorq 224(%rdx), %xmm17, %xmm17
@@ -1689,7 +1689,7 @@ hiae_func hiae_k_aesni_skx_enc
     vpxor %xmm5, %xmm4, %xmm4
     vmovdqu %xmm4, 224(%rsi)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin15_51
+    jz .Lhiae_aesni_skylake_avx512_fin15_51
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -1702,8 +1702,8 @@ hiae_func hiae_k_aesni_skx_enc
     vaesenc %xmm4, %xmm0, %xmm3
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 240(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin0_36
-.Lhiae_aesni_skx_fin0_36:
+    jmp .Lhiae_aesni_skylake_avx512_fin0_36
+.Lhiae_aesni_skylake_avx512_fin0_36:
     vmovdqu64 %xmm16, 0(%rdi)
     vmovdqu64 %xmm17, 16(%rdi)
     vmovdqu64 %xmm18, 32(%rdi)
@@ -1721,7 +1721,7 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm2, 224(%rdi)
     vmovdqu %xmm3, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin1_37:
+.Lhiae_aesni_skylake_avx512_fin1_37:
     vmovdqu64 %xmm17, 0(%rdi)
     vmovdqu64 %xmm18, 16(%rdi)
     vmovdqu64 %xmm19, 32(%rdi)
@@ -1739,7 +1739,7 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm3, 224(%rdi)
     vmovdqu %xmm0, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin2_38:
+.Lhiae_aesni_skylake_avx512_fin2_38:
     vmovdqu64 %xmm18, 0(%rdi)
     vmovdqu64 %xmm19, 16(%rdi)
     vmovdqu64 %xmm20, 32(%rdi)
@@ -1757,7 +1757,7 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm0, 224(%rdi)
     vmovdqu %xmm1, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin3_39:
+.Lhiae_aesni_skylake_avx512_fin3_39:
     vmovdqu64 %xmm19, 0(%rdi)
     vmovdqu64 %xmm20, 16(%rdi)
     vmovdqu64 %xmm21, 32(%rdi)
@@ -1775,7 +1775,7 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm1, 224(%rdi)
     vmovdqu %xmm2, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin4_40:
+.Lhiae_aesni_skylake_avx512_fin4_40:
     vmovdqu64 %xmm20, 0(%rdi)
     vmovdqu64 %xmm21, 16(%rdi)
     vmovdqu64 %xmm22, 32(%rdi)
@@ -1793,7 +1793,7 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm2, 224(%rdi)
     vmovdqu %xmm3, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin5_41:
+.Lhiae_aesni_skylake_avx512_fin5_41:
     vmovdqu64 %xmm21, 0(%rdi)
     vmovdqu64 %xmm22, 16(%rdi)
     vmovdqu64 %xmm23, 32(%rdi)
@@ -1811,7 +1811,7 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm3, 224(%rdi)
     vmovdqu %xmm0, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin6_42:
+.Lhiae_aesni_skylake_avx512_fin6_42:
     vmovdqu64 %xmm22, 0(%rdi)
     vmovdqu64 %xmm23, 16(%rdi)
     vmovdqu64 %xmm24, 32(%rdi)
@@ -1829,7 +1829,7 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm0, 224(%rdi)
     vmovdqu %xmm1, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin7_43:
+.Lhiae_aesni_skylake_avx512_fin7_43:
     vmovdqu64 %xmm23, 0(%rdi)
     vmovdqu64 %xmm24, 16(%rdi)
     vmovdqu64 %xmm25, 32(%rdi)
@@ -1847,7 +1847,7 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm1, 224(%rdi)
     vmovdqu %xmm2, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin8_44:
+.Lhiae_aesni_skylake_avx512_fin8_44:
     vmovdqu64 %xmm24, 0(%rdi)
     vmovdqu64 %xmm25, 16(%rdi)
     vmovdqu64 %xmm26, 32(%rdi)
@@ -1865,7 +1865,7 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm2, 224(%rdi)
     vmovdqu %xmm3, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin9_45:
+.Lhiae_aesni_skylake_avx512_fin9_45:
     vmovdqu64 %xmm25, 0(%rdi)
     vmovdqu64 %xmm26, 16(%rdi)
     vmovdqu64 %xmm27, 32(%rdi)
@@ -1883,7 +1883,7 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm3, 224(%rdi)
     vmovdqu %xmm0, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin10_46:
+.Lhiae_aesni_skylake_avx512_fin10_46:
     vmovdqu64 %xmm26, 0(%rdi)
     vmovdqu64 %xmm27, 16(%rdi)
     vmovdqu64 %xmm28, 32(%rdi)
@@ -1901,7 +1901,7 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm0, 224(%rdi)
     vmovdqu %xmm1, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin11_47:
+.Lhiae_aesni_skylake_avx512_fin11_47:
     vmovdqu64 %xmm27, 0(%rdi)
     vmovdqu64 %xmm28, 16(%rdi)
     vmovdqu64 %xmm29, 32(%rdi)
@@ -1919,7 +1919,7 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm1, 224(%rdi)
     vmovdqu %xmm2, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin12_48:
+.Lhiae_aesni_skylake_avx512_fin12_48:
     vmovdqu64 %xmm28, 0(%rdi)
     vmovdqu64 %xmm29, 16(%rdi)
     vmovdqu64 %xmm30, 32(%rdi)
@@ -1937,7 +1937,7 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm2, 224(%rdi)
     vmovdqu %xmm3, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin13_49:
+.Lhiae_aesni_skylake_avx512_fin13_49:
     vmovdqu64 %xmm29, 0(%rdi)
     vmovdqu64 %xmm30, 16(%rdi)
     vmovdqu64 %xmm31, 32(%rdi)
@@ -1955,7 +1955,7 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm3, 224(%rdi)
     vmovdqu %xmm0, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin14_50:
+.Lhiae_aesni_skylake_avx512_fin14_50:
     vmovdqu64 %xmm30, 0(%rdi)
     vmovdqu64 %xmm31, 16(%rdi)
     vmovdqu64 %xmm16, 32(%rdi)
@@ -1973,7 +1973,7 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm0, 224(%rdi)
     vmovdqu %xmm1, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin15_51:
+.Lhiae_aesni_skylake_avx512_fin15_51:
     vmovdqu64 %xmm31, 0(%rdi)
     vmovdqu64 %xmm16, 16(%rdi)
     vmovdqu64 %xmm17, 32(%rdi)
@@ -1991,9 +1991,9 @@ hiae_func hiae_k_aesni_skx_enc
     vmovdqu %xmm1, 224(%rdi)
     vmovdqu %xmm2, 240(%rdi)
     ret
-hiae_endfunc hiae_k_aesni_skx_enc
+hiae_endfunc hiae_k_aesni_skylake_avx512_enc
 
-hiae_func hiae_k_aesni_skx_dec
+hiae_func hiae_k_aesni_skylake_avx512_dec
     vmovdqu 0(%rdi), %xmm0
     vmovdqu 16(%rdi), %xmm1
     vmovdqu 32(%rdi), %xmm2
@@ -2028,9 +2028,9 @@ hiae_func hiae_k_aesni_skx_dec
     vmovdqa %xmm15, %xmm3
     mov %rcx, %rax
     shr $8, %rax
-    jz .Lhiae_aesni_skx_tail67
+    jz .Lhiae_aesni_skylake_avx512_tail67
     .p2align 5
-.Lhiae_aesni_skx_loop68:
+.Lhiae_aesni_skylake_avx512_loop68:
     vpalignr $11, %xmm25, %xmm25, %xmm4
     vxorps %xmm17, %xmm16, %xmm5
     vxorps %xmm18, %xmm17, %xmm6
@@ -2163,21 +2163,21 @@ hiae_func hiae_k_aesni_skx_dec
     add $256, %rdx
     add $256, %rsi
     dec %rax
-    jnz .Lhiae_aesni_skx_loop68
-.Lhiae_aesni_skx_tail67:
+    jnz .Lhiae_aesni_skylake_avx512_loop68
+.Lhiae_aesni_skylake_avx512_tail67:
     mov %ecx, %r11d
     and $15, %r11d
     and $255, %ecx
     test $128, %cl
-    jnz .Lhiae_aesni_skx_t85
+    jnz .Lhiae_aesni_skylake_avx512_t85
     test $64, %cl
-    jnz .Lhiae_aesni_skx_t86
+    jnz .Lhiae_aesni_skylake_avx512_t86
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t87
+    jnz .Lhiae_aesni_skylake_avx512_t87
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t88
+    jnz .Lhiae_aesni_skylake_avx512_t88
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin0_69
+    jz .Lhiae_aesni_skylake_avx512_fin0_69
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -2192,8 +2192,8 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm15, %xmm19, %xmm19
     vaesenc %xmm4, %xmm1, %xmm0
     vmovdqu8 %xmm15, 0(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin1_70
-.Lhiae_aesni_skx_t88:
+    jmp .Lhiae_aesni_skylake_avx512_fin1_70
+.Lhiae_aesni_skylake_avx512_t88:
     vpalignr $11, %xmm25, %xmm25, %xmm4
     vxorps %xmm17, %xmm16, %xmm5
     vpxor 0(%rdx), %xmm4, %xmm4
@@ -2203,7 +2203,7 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm5, %xmm19, %xmm19
     vmovdqu %xmm5, 0(%rsi)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin1_70
+    jz .Lhiae_aesni_skylake_avx512_fin1_70
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -2218,8 +2218,8 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm15, %xmm20, %xmm20
     vaesenc %xmm4, %xmm2, %xmm1
     vmovdqu8 %xmm15, 16(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin2_71
-.Lhiae_aesni_skx_t87:
+    jmp .Lhiae_aesni_skylake_avx512_fin2_71
+.Lhiae_aesni_skylake_avx512_t87:
     vpalignr $11, %xmm25, %xmm25, %xmm4
     vxorps %xmm17, %xmm16, %xmm5
     vxorps %xmm18, %xmm17, %xmm6
@@ -2237,9 +2237,9 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm6, %xmm20, %xmm20
     vmovdqu %xmm6, 16(%rsi)
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t89
+    jnz .Lhiae_aesni_skylake_avx512_t89
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin2_71
+    jz .Lhiae_aesni_skylake_avx512_fin2_71
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -2254,8 +2254,8 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm15, %xmm21, %xmm21
     vaesenc %xmm4, %xmm3, %xmm2
     vmovdqu8 %xmm15, 32(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin3_72
-.Lhiae_aesni_skx_t89:
+    jmp .Lhiae_aesni_skylake_avx512_fin3_72
+.Lhiae_aesni_skylake_avx512_t89:
     vpalignr $11, %xmm27, %xmm27, %xmm4
     vxorps %xmm19, %xmm18, %xmm5
     vpxor 32(%rdx), %xmm4, %xmm4
@@ -2265,7 +2265,7 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm5, %xmm21, %xmm21
     vmovdqu %xmm5, 32(%rsi)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin3_72
+    jz .Lhiae_aesni_skylake_avx512_fin3_72
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -2280,8 +2280,8 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm15, %xmm22, %xmm22
     vaesenc %xmm4, %xmm0, %xmm3
     vmovdqu8 %xmm15, 48(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin4_73
-.Lhiae_aesni_skx_t86:
+    jmp .Lhiae_aesni_skylake_avx512_fin4_73
+.Lhiae_aesni_skylake_avx512_t86:
     vpalignr $11, %xmm25, %xmm25, %xmm4
     vxorps %xmm17, %xmm16, %xmm5
     vxorps %xmm18, %xmm17, %xmm6
@@ -2317,11 +2317,11 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm5, %xmm22, %xmm22
     vmovdqu %xmm5, 48(%rsi)
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t90
+    jnz .Lhiae_aesni_skylake_avx512_t90
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t91
+    jnz .Lhiae_aesni_skylake_avx512_t91
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin4_73
+    jz .Lhiae_aesni_skylake_avx512_fin4_73
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -2336,8 +2336,8 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm15, %xmm23, %xmm23
     vaesenc %xmm4, %xmm1, %xmm0
     vmovdqu8 %xmm15, 64(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin5_74
-.Lhiae_aesni_skx_t91:
+    jmp .Lhiae_aesni_skylake_avx512_fin5_74
+.Lhiae_aesni_skylake_avx512_t91:
     vpalignr $11, %xmm29, %xmm29, %xmm4
     vxorps %xmm21, %xmm20, %xmm5
     vpxor 64(%rdx), %xmm4, %xmm4
@@ -2347,7 +2347,7 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm5, %xmm23, %xmm23
     vmovdqu %xmm5, 64(%rsi)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin5_74
+    jz .Lhiae_aesni_skylake_avx512_fin5_74
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -2362,8 +2362,8 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm15, %xmm24, %xmm24
     vaesenc %xmm4, %xmm2, %xmm1
     vmovdqu8 %xmm15, 80(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin6_75
-.Lhiae_aesni_skx_t90:
+    jmp .Lhiae_aesni_skylake_avx512_fin6_75
+.Lhiae_aesni_skylake_avx512_t90:
     vpalignr $11, %xmm29, %xmm29, %xmm4
     vxorps %xmm21, %xmm20, %xmm5
     vxorps %xmm22, %xmm21, %xmm6
@@ -2381,9 +2381,9 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm6, %xmm24, %xmm24
     vmovdqu %xmm6, 80(%rsi)
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t92
+    jnz .Lhiae_aesni_skylake_avx512_t92
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin6_75
+    jz .Lhiae_aesni_skylake_avx512_fin6_75
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -2398,8 +2398,8 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm15, %xmm25, %xmm25
     vaesenc %xmm4, %xmm3, %xmm2
     vmovdqu8 %xmm15, 96(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin7_76
-.Lhiae_aesni_skx_t92:
+    jmp .Lhiae_aesni_skylake_avx512_fin7_76
+.Lhiae_aesni_skylake_avx512_t92:
     vpalignr $11, %xmm31, %xmm31, %xmm4
     vxorps %xmm23, %xmm22, %xmm5
     vpxor 96(%rdx), %xmm4, %xmm4
@@ -2409,7 +2409,7 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm5, %xmm25, %xmm25
     vmovdqu %xmm5, 96(%rsi)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin7_76
+    jz .Lhiae_aesni_skylake_avx512_fin7_76
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -2424,8 +2424,8 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm15, %xmm26, %xmm26
     vaesenc %xmm4, %xmm0, %xmm3
     vmovdqu8 %xmm15, 112(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin8_77
-.Lhiae_aesni_skx_t85:
+    jmp .Lhiae_aesni_skylake_avx512_fin8_77
+.Lhiae_aesni_skylake_avx512_t85:
     vpalignr $11, %xmm25, %xmm25, %xmm4
     vxorps %xmm17, %xmm16, %xmm5
     vxorps %xmm18, %xmm17, %xmm6
@@ -2492,13 +2492,13 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm4, %xmm26, %xmm26
     vmovdqu %xmm4, 112(%rsi)
     test $64, %cl
-    jnz .Lhiae_aesni_skx_t93
+    jnz .Lhiae_aesni_skylake_avx512_t93
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t94
+    jnz .Lhiae_aesni_skylake_avx512_t94
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t95
+    jnz .Lhiae_aesni_skylake_avx512_t95
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin8_77
+    jz .Lhiae_aesni_skylake_avx512_fin8_77
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -2513,8 +2513,8 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm15, %xmm27, %xmm27
     vaesenc %xmm4, %xmm1, %xmm0
     vmovdqu8 %xmm15, 128(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin9_78
-.Lhiae_aesni_skx_t95:
+    jmp .Lhiae_aesni_skylake_avx512_fin9_78
+.Lhiae_aesni_skylake_avx512_t95:
     vpalignr $11, %xmm17, %xmm17, %xmm4
     vxorps %xmm25, %xmm24, %xmm5
     vpxor 128(%rdx), %xmm4, %xmm4
@@ -2524,7 +2524,7 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm5, %xmm27, %xmm27
     vmovdqu %xmm5, 128(%rsi)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin9_78
+    jz .Lhiae_aesni_skylake_avx512_fin9_78
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -2539,8 +2539,8 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm15, %xmm28, %xmm28
     vaesenc %xmm4, %xmm2, %xmm1
     vmovdqu8 %xmm15, 144(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin10_79
-.Lhiae_aesni_skx_t94:
+    jmp .Lhiae_aesni_skylake_avx512_fin10_79
+.Lhiae_aesni_skylake_avx512_t94:
     vpalignr $11, %xmm17, %xmm17, %xmm4
     vxorps %xmm25, %xmm24, %xmm5
     vxorps %xmm26, %xmm25, %xmm6
@@ -2558,9 +2558,9 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm6, %xmm28, %xmm28
     vmovdqu %xmm6, 144(%rsi)
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t96
+    jnz .Lhiae_aesni_skylake_avx512_t96
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin10_79
+    jz .Lhiae_aesni_skylake_avx512_fin10_79
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -2575,8 +2575,8 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm15, %xmm29, %xmm29
     vaesenc %xmm4, %xmm3, %xmm2
     vmovdqu8 %xmm15, 160(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin11_80
-.Lhiae_aesni_skx_t96:
+    jmp .Lhiae_aesni_skylake_avx512_fin11_80
+.Lhiae_aesni_skylake_avx512_t96:
     vpalignr $11, %xmm19, %xmm19, %xmm4
     vxorps %xmm27, %xmm26, %xmm5
     vpxor 160(%rdx), %xmm4, %xmm4
@@ -2586,7 +2586,7 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm5, %xmm29, %xmm29
     vmovdqu %xmm5, 160(%rsi)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin11_80
+    jz .Lhiae_aesni_skylake_avx512_fin11_80
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -2601,8 +2601,8 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm15, %xmm30, %xmm30
     vaesenc %xmm4, %xmm0, %xmm3
     vmovdqu8 %xmm15, 176(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin12_81
-.Lhiae_aesni_skx_t93:
+    jmp .Lhiae_aesni_skylake_avx512_fin12_81
+.Lhiae_aesni_skylake_avx512_t93:
     vpalignr $11, %xmm17, %xmm17, %xmm4
     vxorps %xmm25, %xmm24, %xmm5
     vxorps %xmm26, %xmm25, %xmm6
@@ -2638,11 +2638,11 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm5, %xmm30, %xmm30
     vmovdqu %xmm5, 176(%rsi)
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t97
+    jnz .Lhiae_aesni_skylake_avx512_t97
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t98
+    jnz .Lhiae_aesni_skylake_avx512_t98
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin12_81
+    jz .Lhiae_aesni_skylake_avx512_fin12_81
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -2657,8 +2657,8 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm15, %xmm31, %xmm31
     vaesenc %xmm4, %xmm1, %xmm0
     vmovdqu8 %xmm15, 192(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin13_82
-.Lhiae_aesni_skx_t98:
+    jmp .Lhiae_aesni_skylake_avx512_fin13_82
+.Lhiae_aesni_skylake_avx512_t98:
     vpalignr $11, %xmm21, %xmm21, %xmm4
     vxorps %xmm29, %xmm28, %xmm5
     vpxor 192(%rdx), %xmm4, %xmm4
@@ -2668,7 +2668,7 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm5, %xmm31, %xmm31
     vmovdqu %xmm5, 192(%rsi)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin13_82
+    jz .Lhiae_aesni_skylake_avx512_fin13_82
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -2683,8 +2683,8 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm15, %xmm16, %xmm16
     vaesenc %xmm4, %xmm2, %xmm1
     vmovdqu8 %xmm15, 208(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin14_83
-.Lhiae_aesni_skx_t97:
+    jmp .Lhiae_aesni_skylake_avx512_fin14_83
+.Lhiae_aesni_skylake_avx512_t97:
     vpalignr $11, %xmm21, %xmm21, %xmm4
     vxorps %xmm29, %xmm28, %xmm5
     vxorps %xmm30, %xmm29, %xmm6
@@ -2702,9 +2702,9 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm6, %xmm16, %xmm16
     vmovdqu %xmm6, 208(%rsi)
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t99
+    jnz .Lhiae_aesni_skylake_avx512_t99
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin14_83
+    jz .Lhiae_aesni_skylake_avx512_fin14_83
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -2719,8 +2719,8 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm15, %xmm17, %xmm17
     vaesenc %xmm4, %xmm3, %xmm2
     vmovdqu8 %xmm15, 224(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin15_84
-.Lhiae_aesni_skx_t99:
+    jmp .Lhiae_aesni_skylake_avx512_fin15_84
+.Lhiae_aesni_skylake_avx512_t99:
     vpalignr $11, %xmm23, %xmm23, %xmm4
     vxorps %xmm31, %xmm30, %xmm5
     vpxor 224(%rdx), %xmm4, %xmm4
@@ -2730,7 +2730,7 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm5, %xmm17, %xmm17
     vmovdqu %xmm5, 224(%rsi)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin15_84
+    jz .Lhiae_aesni_skylake_avx512_fin15_84
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -2745,8 +2745,8 @@ hiae_func hiae_k_aesni_skx_dec
     vpxorq %xmm15, %xmm18, %xmm18
     vaesenc %xmm4, %xmm0, %xmm3
     vmovdqu8 %xmm15, 240(%rsi){%k1}
-    jmp .Lhiae_aesni_skx_fin0_69
-.Lhiae_aesni_skx_fin0_69:
+    jmp .Lhiae_aesni_skylake_avx512_fin0_69
+.Lhiae_aesni_skylake_avx512_fin0_69:
     vmovdqu64 %xmm16, 0(%rdi)
     vmovdqu64 %xmm17, 16(%rdi)
     vmovdqu64 %xmm18, 32(%rdi)
@@ -2764,7 +2764,7 @@ hiae_func hiae_k_aesni_skx_dec
     vmovdqu %xmm2, 224(%rdi)
     vmovdqu %xmm3, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin1_70:
+.Lhiae_aesni_skylake_avx512_fin1_70:
     vmovdqu64 %xmm17, 0(%rdi)
     vmovdqu64 %xmm18, 16(%rdi)
     vmovdqu64 %xmm19, 32(%rdi)
@@ -2782,7 +2782,7 @@ hiae_func hiae_k_aesni_skx_dec
     vmovdqu %xmm3, 224(%rdi)
     vmovdqu %xmm0, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin2_71:
+.Lhiae_aesni_skylake_avx512_fin2_71:
     vmovdqu64 %xmm18, 0(%rdi)
     vmovdqu64 %xmm19, 16(%rdi)
     vmovdqu64 %xmm20, 32(%rdi)
@@ -2800,7 +2800,7 @@ hiae_func hiae_k_aesni_skx_dec
     vmovdqu %xmm0, 224(%rdi)
     vmovdqu %xmm1, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin3_72:
+.Lhiae_aesni_skylake_avx512_fin3_72:
     vmovdqu64 %xmm19, 0(%rdi)
     vmovdqu64 %xmm20, 16(%rdi)
     vmovdqu64 %xmm21, 32(%rdi)
@@ -2818,7 +2818,7 @@ hiae_func hiae_k_aesni_skx_dec
     vmovdqu %xmm1, 224(%rdi)
     vmovdqu %xmm2, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin4_73:
+.Lhiae_aesni_skylake_avx512_fin4_73:
     vmovdqu64 %xmm20, 0(%rdi)
     vmovdqu64 %xmm21, 16(%rdi)
     vmovdqu64 %xmm22, 32(%rdi)
@@ -2836,7 +2836,7 @@ hiae_func hiae_k_aesni_skx_dec
     vmovdqu %xmm2, 224(%rdi)
     vmovdqu %xmm3, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin5_74:
+.Lhiae_aesni_skylake_avx512_fin5_74:
     vmovdqu64 %xmm21, 0(%rdi)
     vmovdqu64 %xmm22, 16(%rdi)
     vmovdqu64 %xmm23, 32(%rdi)
@@ -2854,7 +2854,7 @@ hiae_func hiae_k_aesni_skx_dec
     vmovdqu %xmm3, 224(%rdi)
     vmovdqu %xmm0, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin6_75:
+.Lhiae_aesni_skylake_avx512_fin6_75:
     vmovdqu64 %xmm22, 0(%rdi)
     vmovdqu64 %xmm23, 16(%rdi)
     vmovdqu64 %xmm24, 32(%rdi)
@@ -2872,7 +2872,7 @@ hiae_func hiae_k_aesni_skx_dec
     vmovdqu %xmm0, 224(%rdi)
     vmovdqu %xmm1, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin7_76:
+.Lhiae_aesni_skylake_avx512_fin7_76:
     vmovdqu64 %xmm23, 0(%rdi)
     vmovdqu64 %xmm24, 16(%rdi)
     vmovdqu64 %xmm25, 32(%rdi)
@@ -2890,7 +2890,7 @@ hiae_func hiae_k_aesni_skx_dec
     vmovdqu %xmm1, 224(%rdi)
     vmovdqu %xmm2, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin8_77:
+.Lhiae_aesni_skylake_avx512_fin8_77:
     vmovdqu64 %xmm24, 0(%rdi)
     vmovdqu64 %xmm25, 16(%rdi)
     vmovdqu64 %xmm26, 32(%rdi)
@@ -2908,7 +2908,7 @@ hiae_func hiae_k_aesni_skx_dec
     vmovdqu %xmm2, 224(%rdi)
     vmovdqu %xmm3, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin9_78:
+.Lhiae_aesni_skylake_avx512_fin9_78:
     vmovdqu64 %xmm25, 0(%rdi)
     vmovdqu64 %xmm26, 16(%rdi)
     vmovdqu64 %xmm27, 32(%rdi)
@@ -2926,7 +2926,7 @@ hiae_func hiae_k_aesni_skx_dec
     vmovdqu %xmm3, 224(%rdi)
     vmovdqu %xmm0, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin10_79:
+.Lhiae_aesni_skylake_avx512_fin10_79:
     vmovdqu64 %xmm26, 0(%rdi)
     vmovdqu64 %xmm27, 16(%rdi)
     vmovdqu64 %xmm28, 32(%rdi)
@@ -2944,7 +2944,7 @@ hiae_func hiae_k_aesni_skx_dec
     vmovdqu %xmm0, 224(%rdi)
     vmovdqu %xmm1, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin11_80:
+.Lhiae_aesni_skylake_avx512_fin11_80:
     vmovdqu64 %xmm27, 0(%rdi)
     vmovdqu64 %xmm28, 16(%rdi)
     vmovdqu64 %xmm29, 32(%rdi)
@@ -2962,7 +2962,7 @@ hiae_func hiae_k_aesni_skx_dec
     vmovdqu %xmm1, 224(%rdi)
     vmovdqu %xmm2, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin12_81:
+.Lhiae_aesni_skylake_avx512_fin12_81:
     vmovdqu64 %xmm28, 0(%rdi)
     vmovdqu64 %xmm29, 16(%rdi)
     vmovdqu64 %xmm30, 32(%rdi)
@@ -2980,7 +2980,7 @@ hiae_func hiae_k_aesni_skx_dec
     vmovdqu %xmm2, 224(%rdi)
     vmovdqu %xmm3, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin13_82:
+.Lhiae_aesni_skylake_avx512_fin13_82:
     vmovdqu64 %xmm29, 0(%rdi)
     vmovdqu64 %xmm30, 16(%rdi)
     vmovdqu64 %xmm31, 32(%rdi)
@@ -2998,7 +2998,7 @@ hiae_func hiae_k_aesni_skx_dec
     vmovdqu %xmm3, 224(%rdi)
     vmovdqu %xmm0, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin14_83:
+.Lhiae_aesni_skylake_avx512_fin14_83:
     vmovdqu64 %xmm30, 0(%rdi)
     vmovdqu64 %xmm31, 16(%rdi)
     vmovdqu64 %xmm16, 32(%rdi)
@@ -3016,7 +3016,7 @@ hiae_func hiae_k_aesni_skx_dec
     vmovdqu %xmm0, 224(%rdi)
     vmovdqu %xmm1, 240(%rdi)
     ret
-.Lhiae_aesni_skx_fin15_84:
+.Lhiae_aesni_skylake_avx512_fin15_84:
     vmovdqu64 %xmm31, 0(%rdi)
     vmovdqu64 %xmm16, 16(%rdi)
     vmovdqu64 %xmm17, 32(%rdi)
@@ -3034,9 +3034,9 @@ hiae_func hiae_k_aesni_skx_dec
     vmovdqu %xmm1, 224(%rdi)
     vmovdqu %xmm2, 240(%rdi)
     ret
-hiae_endfunc hiae_k_aesni_skx_dec
+hiae_endfunc hiae_k_aesni_skylake_avx512_dec
 
-hiae_func hiae_k_aesni_skx_finalize
+hiae_func hiae_k_aesni_skylake_avx512_finalize
     shl $3, %rsi
     shl $3, %rdx
     vmovq %rsi, %xmm15
@@ -3061,18 +3061,18 @@ hiae_func hiae_k_aesni_skx_finalize
     vpxor %xmm2, %xmm1, %xmm1
     vpxor %xmm4, %xmm3, %xmm10
     vmovdqu 176(%rdi), %xmm11
-    vaesenc .Lhiae_aesni_skx_cz(%rip), %xmm6, %xmm6
+    vaesenc .Lhiae_aesni_skylake_avx512_cz(%rip), %xmm6, %xmm6
     vpxor %xmm3, %xmm2, %xmm2
     vmovdqu 192(%rdi), %xmm12
     vaesenc -16(%rsp), %xmm1, %xmm1
     vmovdqu 208(%rdi), %xmm13
-    vaesenc .Lhiae_aesni_skx_cz(%rip), %xmm14, %xmm3
+    vaesenc .Lhiae_aesni_skylake_avx512_cz(%rip), %xmm14, %xmm3
     vaesenc -16(%rsp), %xmm10, %xmm10
     vpxor %xmm0, %xmm6, %xmm0
     vmovdqu 96(%rdi), %xmm6
     vaesenc -16(%rsp), %xmm2, %xmm2
     vpxor %xmm1, %xmm3, %xmm1
-    vaesenc .Lhiae_aesni_skx_cz(%rip), %xmm15, %xmm3
+    vaesenc .Lhiae_aesni_skylake_avx512_cz(%rip), %xmm15, %xmm3
     vpxor %xmm2, %xmm3, %xmm2
     vaesenc %xmm10, %xmm0, %xmm3
     vmovdqu 160(%rdi), %xmm10
@@ -3178,30 +3178,30 @@ hiae_func hiae_k_aesni_skx_finalize
     vpxor %xmm15, %xmm6, %xmm0
     vmovdqu %xmm0, (%rcx)
     ret
-hiae_endfunc hiae_k_aesni_skx_finalize
+hiae_endfunc hiae_k_aesni_skylake_avx512_finalize
 
-hiae_func hiae_k_aesni_skx_seal
+hiae_func hiae_k_aesni_skylake_avx512_seal
     vmovdqu 0(%rdi), %xmm14
     vmovdqu 16(%rdi), %xmm15
-    vmovdqu64 .Lhiae_aesni_skx_c0(%rip), %xmm16
+    vmovdqu64 .Lhiae_aesni_skylake_avx512_c0(%rip), %xmm16
     vmovdqu64 0(%rsi), %xmm19
     vmovdqa64 %xmm14, %xmm17
     vmovdqa64 %xmm15, %xmm20
-    vmovdqu64 .Lhiae_aesni_skx_c0(%rip), %xmm18
-    vmovdqu64 .Lhiae_aesni_skx_c1(%rip), %xmm23
+    vmovdqu64 .Lhiae_aesni_skylake_avx512_c0(%rip), %xmm18
+    vmovdqu64 .Lhiae_aesni_skylake_avx512_c1(%rip), %xmm23
     vmovdqa64 %xmm20, %xmm4
     vmovdqa64 %xmm15, %xmm22
-    vaesenc .Lhiae_aesni_skx_cz(%rip), %xmm15, %xmm5
+    vaesenc .Lhiae_aesni_skylake_avx512_cz(%rip), %xmm15, %xmm5
     vmovdqu64 0(%rsi), %xmm26
     vmovdqa64 %xmm22, %xmm6
     vmovdqa64 %xmm14, %xmm25
     vaesenc %xmm14, %xmm4, %xmm4
-    vmovdqu64 .Lhiae_aesni_skx_c1(%rip), %xmm28
+    vmovdqu64 .Lhiae_aesni_skylake_avx512_c1(%rip), %xmm28
     vmovdqa64 %xmm25, %xmm7
-    vmovdqu64 .Lhiae_aesni_skx_c2(%rip), %xmm31
+    vmovdqu64 .Lhiae_aesni_skylake_avx512_c2(%rip), %xmm31
     vaesenc %xmm15, %xmm6, %xmm6
-    vpxor .Lhiae_aesni_skx_c6(%rip), %xmm14, %xmm8
-    vpxor .Lhiae_aesni_skx_c5(%rip), %xmm14, %xmm9
+    vpxor .Lhiae_aesni_skylake_avx512_c6(%rip), %xmm14, %xmm8
+    vpxor .Lhiae_aesni_skylake_avx512_c5(%rip), %xmm14, %xmm9
     vpxorq %xmm17, %xmm16, %xmm27
     vpxorq %xmm14, %xmm19, %xmm19
     vpxorq %xmm20, %xmm19, %xmm10
@@ -3221,12 +3221,12 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm14, %xmm7, %xmm7
     vaesenc %xmm14, %xmm2, %xmm2
     vaesenc %xmm15, %xmm1, %xmm1
-    vpxor .Lhiae_aesni_skx_c4(%rip), %xmm12, %xmm12
+    vpxor .Lhiae_aesni_skylake_avx512_c4(%rip), %xmm12, %xmm12
     vaesenc %xmm15, %xmm3, %xmm3
     vmovdqa64 %xmm12, %xmm17
     vaesenc %xmm15, %xmm0, %xmm0
     vpxor %xmm11, %xmm5, %xmm5
-    vpxor .Lhiae_aesni_skx_c5(%rip), %xmm13, %xmm11
+    vpxor .Lhiae_aesni_skylake_avx512_c5(%rip), %xmm13, %xmm11
     vaesenc %xmm10, %xmm5, %xmm10
     vmovdqa64 %xmm5, %xmm16
     vmovdqa64 %xmm11, %xmm18
@@ -3331,12 +3331,12 @@ hiae_func hiae_k_aesni_skx_seal
     mov %rcx, %rdi
     mov 8(%rsp), %rsi
     test %rcx, %rcx
-    jz .Lhiae_aesni_skx_msg101
+    jz .Lhiae_aesni_skylake_avx512_msg101
     mov %rcx, %rax
     shr $8, %rax
-    jz .Lhiae_aesni_skx_tail102
+    jz .Lhiae_aesni_skylake_avx512_tail102
     .p2align 5
-.Lhiae_aesni_skx_loop103:
+.Lhiae_aesni_skylake_avx512_loop103:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq 0(%rdx), %xmm19, %xmm19
     vpxorq 16(%rdx), %xmm20, %xmm20
@@ -3419,21 +3419,21 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm5, %xmm0, %xmm3
     add $256, %rdx
     dec %rax
-    jnz .Lhiae_aesni_skx_loop103
-.Lhiae_aesni_skx_tail102:
+    jnz .Lhiae_aesni_skylake_avx512_loop103
+.Lhiae_aesni_skylake_avx512_tail102:
     mov %ecx, %r11d
     and $15, %r11d
     and $255, %ecx
     test $128, %cl
-    jnz .Lhiae_aesni_skx_t120
+    jnz .Lhiae_aesni_skylake_avx512_t120
     test $64, %cl
-    jnz .Lhiae_aesni_skx_t121
+    jnz .Lhiae_aesni_skylake_avx512_t121
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t122
+    jnz .Lhiae_aesni_skylake_avx512_t122
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t123
+    jnz .Lhiae_aesni_skylake_avx512_t123
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin0_104
+    jz .Lhiae_aesni_skylake_avx512_fin0_104
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -3443,15 +3443,15 @@ hiae_func hiae_k_aesni_skx_seal
     vpxorq %xmm15, %xmm1, %xmm29
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
-    jmp .Lhiae_aesni_skx_fin1_105
-.Lhiae_aesni_skx_t123:
+    jmp .Lhiae_aesni_skylake_avx512_fin1_105
+.Lhiae_aesni_skylake_avx512_t123:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq 0(%rdx), %xmm19, %xmm19
     vpxorq 0(%rdx), %xmm1, %xmm29
     vaesenc 0(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin1_105
+    jz .Lhiae_aesni_skylake_avx512_fin1_105
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -3461,8 +3461,8 @@ hiae_func hiae_k_aesni_skx_seal
     vpxorq %xmm15, %xmm2, %xmm30
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm2, %xmm1
-    jmp .Lhiae_aesni_skx_fin2_106
-.Lhiae_aesni_skx_t122:
+    jmp .Lhiae_aesni_skylake_avx512_fin2_106
+.Lhiae_aesni_skylake_avx512_t122:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq %xmm18, %xmm17, %xmm5
     vpxorq 0(%rdx), %xmm19, %xmm19
@@ -3474,9 +3474,9 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm4, %xmm1, %xmm0
     vaesenc %xmm5, %xmm2, %xmm1
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t124
+    jnz .Lhiae_aesni_skylake_avx512_t124
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin2_106
+    jz .Lhiae_aesni_skylake_avx512_fin2_106
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -3486,15 +3486,15 @@ hiae_func hiae_k_aesni_skx_seal
     vpxorq %xmm15, %xmm3, %xmm31
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
-    jmp .Lhiae_aesni_skx_fin3_107
-.Lhiae_aesni_skx_t124:
+    jmp .Lhiae_aesni_skylake_avx512_fin3_107
+.Lhiae_aesni_skylake_avx512_t124:
     vpxorq %xmm19, %xmm18, %xmm4
     vpxorq 32(%rdx), %xmm21, %xmm21
     vpxorq 32(%rdx), %xmm3, %xmm31
     vaesenc 32(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin3_107
+    jz .Lhiae_aesni_skylake_avx512_fin3_107
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -3504,8 +3504,8 @@ hiae_func hiae_k_aesni_skx_seal
     vpxorq %xmm15, %xmm0, %xmm16
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_fin4_108
-.Lhiae_aesni_skx_t121:
+    jmp .Lhiae_aesni_skylake_avx512_fin4_108
+.Lhiae_aesni_skylake_avx512_t121:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq 0(%rdx), %xmm19, %xmm19
     vpxorq 16(%rdx), %xmm20, %xmm20
@@ -3527,11 +3527,11 @@ hiae_func hiae_k_aesni_skx_seal
     vpxorq 48(%rdx), %xmm0, %xmm16
     vaesenc %xmm4, %xmm0, %xmm3
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t125
+    jnz .Lhiae_aesni_skylake_avx512_t125
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t126
+    jnz .Lhiae_aesni_skylake_avx512_t126
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin4_108
+    jz .Lhiae_aesni_skylake_avx512_fin4_108
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -3541,15 +3541,15 @@ hiae_func hiae_k_aesni_skx_seal
     vpxorq %xmm15, %xmm1, %xmm17
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
-    jmp .Lhiae_aesni_skx_fin5_109
-.Lhiae_aesni_skx_t126:
+    jmp .Lhiae_aesni_skylake_avx512_fin5_109
+.Lhiae_aesni_skylake_avx512_t126:
     vpxorq %xmm21, %xmm20, %xmm4
     vpxorq 64(%rdx), %xmm23, %xmm23
     vpxorq 64(%rdx), %xmm1, %xmm17
     vaesenc 64(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin5_109
+    jz .Lhiae_aesni_skylake_avx512_fin5_109
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -3559,8 +3559,8 @@ hiae_func hiae_k_aesni_skx_seal
     vpxorq %xmm15, %xmm2, %xmm18
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm2, %xmm1
-    jmp .Lhiae_aesni_skx_fin6_110
-.Lhiae_aesni_skx_t125:
+    jmp .Lhiae_aesni_skylake_avx512_fin6_110
+.Lhiae_aesni_skylake_avx512_t125:
     vpxorq %xmm21, %xmm20, %xmm4
     vpxorq %xmm22, %xmm21, %xmm5
     vpxorq 64(%rdx), %xmm23, %xmm23
@@ -3572,9 +3572,9 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm4, %xmm1, %xmm0
     vaesenc %xmm5, %xmm2, %xmm1
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t127
+    jnz .Lhiae_aesni_skylake_avx512_t127
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin6_110
+    jz .Lhiae_aesni_skylake_avx512_fin6_110
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -3584,15 +3584,15 @@ hiae_func hiae_k_aesni_skx_seal
     vpxorq %xmm15, %xmm3, %xmm19
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
-    jmp .Lhiae_aesni_skx_fin7_111
-.Lhiae_aesni_skx_t127:
+    jmp .Lhiae_aesni_skylake_avx512_fin7_111
+.Lhiae_aesni_skylake_avx512_t127:
     vpxorq %xmm23, %xmm22, %xmm4
     vpxorq 96(%rdx), %xmm25, %xmm25
     vpxorq 96(%rdx), %xmm3, %xmm19
     vaesenc 96(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin7_111
+    jz .Lhiae_aesni_skylake_avx512_fin7_111
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -3602,8 +3602,8 @@ hiae_func hiae_k_aesni_skx_seal
     vpxorq %xmm15, %xmm0, %xmm20
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_fin8_112
-.Lhiae_aesni_skx_t120:
+    jmp .Lhiae_aesni_skylake_avx512_fin8_112
+.Lhiae_aesni_skylake_avx512_t120:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq %xmm18, %xmm17, %xmm5
     vpxorq 0(%rdx), %xmm19, %xmm19
@@ -3645,13 +3645,13 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm5, %xmm3, %xmm2
     vaesenc %xmm6, %xmm0, %xmm3
     test $64, %cl
-    jnz .Lhiae_aesni_skx_t128
+    jnz .Lhiae_aesni_skylake_avx512_t128
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t129
+    jnz .Lhiae_aesni_skylake_avx512_t129
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t130
+    jnz .Lhiae_aesni_skylake_avx512_t130
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin8_112
+    jz .Lhiae_aesni_skylake_avx512_fin8_112
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -3661,15 +3661,15 @@ hiae_func hiae_k_aesni_skx_seal
     vpxorq %xmm15, %xmm1, %xmm21
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
-    jmp .Lhiae_aesni_skx_fin9_113
-.Lhiae_aesni_skx_t130:
+    jmp .Lhiae_aesni_skylake_avx512_fin9_113
+.Lhiae_aesni_skylake_avx512_t130:
     vpxorq %xmm25, %xmm24, %xmm4
     vpxorq 128(%rdx), %xmm27, %xmm27
     vpxorq 128(%rdx), %xmm1, %xmm21
     vaesenc 128(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin9_113
+    jz .Lhiae_aesni_skylake_avx512_fin9_113
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -3679,8 +3679,8 @@ hiae_func hiae_k_aesni_skx_seal
     vpxorq %xmm15, %xmm2, %xmm22
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm2, %xmm1
-    jmp .Lhiae_aesni_skx_fin10_114
-.Lhiae_aesni_skx_t129:
+    jmp .Lhiae_aesni_skylake_avx512_fin10_114
+.Lhiae_aesni_skylake_avx512_t129:
     vpxorq %xmm25, %xmm24, %xmm4
     vpxorq %xmm26, %xmm25, %xmm5
     vpxorq 128(%rdx), %xmm27, %xmm27
@@ -3692,9 +3692,9 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm4, %xmm1, %xmm0
     vaesenc %xmm5, %xmm2, %xmm1
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t131
+    jnz .Lhiae_aesni_skylake_avx512_t131
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin10_114
+    jz .Lhiae_aesni_skylake_avx512_fin10_114
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -3704,15 +3704,15 @@ hiae_func hiae_k_aesni_skx_seal
     vpxorq %xmm15, %xmm3, %xmm23
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
-    jmp .Lhiae_aesni_skx_fin11_115
-.Lhiae_aesni_skx_t131:
+    jmp .Lhiae_aesni_skylake_avx512_fin11_115
+.Lhiae_aesni_skylake_avx512_t131:
     vpxorq %xmm27, %xmm26, %xmm4
     vpxorq 160(%rdx), %xmm29, %xmm29
     vpxorq 160(%rdx), %xmm3, %xmm23
     vaesenc 160(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin11_115
+    jz .Lhiae_aesni_skylake_avx512_fin11_115
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -3722,8 +3722,8 @@ hiae_func hiae_k_aesni_skx_seal
     vpxorq %xmm15, %xmm0, %xmm24
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_fin12_116
-.Lhiae_aesni_skx_t128:
+    jmp .Lhiae_aesni_skylake_avx512_fin12_116
+.Lhiae_aesni_skylake_avx512_t128:
     vpxorq %xmm25, %xmm24, %xmm4
     vpxorq 128(%rdx), %xmm27, %xmm27
     vpxorq 144(%rdx), %xmm28, %xmm28
@@ -3745,11 +3745,11 @@ hiae_func hiae_k_aesni_skx_seal
     vpxorq 176(%rdx), %xmm0, %xmm24
     vaesenc %xmm4, %xmm0, %xmm3
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t132
+    jnz .Lhiae_aesni_skylake_avx512_t132
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t133
+    jnz .Lhiae_aesni_skylake_avx512_t133
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin12_116
+    jz .Lhiae_aesni_skylake_avx512_fin12_116
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -3759,15 +3759,15 @@ hiae_func hiae_k_aesni_skx_seal
     vpxorq %xmm15, %xmm1, %xmm25
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
-    jmp .Lhiae_aesni_skx_fin13_117
-.Lhiae_aesni_skx_t133:
+    jmp .Lhiae_aesni_skylake_avx512_fin13_117
+.Lhiae_aesni_skylake_avx512_t133:
     vpxorq %xmm29, %xmm28, %xmm4
     vpxorq 192(%rdx), %xmm31, %xmm31
     vpxorq 192(%rdx), %xmm1, %xmm25
     vaesenc 192(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin13_117
+    jz .Lhiae_aesni_skylake_avx512_fin13_117
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -3777,8 +3777,8 @@ hiae_func hiae_k_aesni_skx_seal
     vpxorq %xmm15, %xmm2, %xmm26
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm2, %xmm1
-    jmp .Lhiae_aesni_skx_fin14_118
-.Lhiae_aesni_skx_t132:
+    jmp .Lhiae_aesni_skylake_avx512_fin14_118
+.Lhiae_aesni_skylake_avx512_t132:
     vpxorq %xmm29, %xmm28, %xmm4
     vpxorq %xmm30, %xmm29, %xmm5
     vpxorq 192(%rdx), %xmm31, %xmm31
@@ -3790,9 +3790,9 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm4, %xmm1, %xmm0
     vaesenc %xmm5, %xmm2, %xmm1
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t134
+    jnz .Lhiae_aesni_skylake_avx512_t134
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin14_118
+    jz .Lhiae_aesni_skylake_avx512_fin14_118
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -3802,15 +3802,15 @@ hiae_func hiae_k_aesni_skx_seal
     vpxorq %xmm15, %xmm3, %xmm27
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
-    jmp .Lhiae_aesni_skx_fin15_119
-.Lhiae_aesni_skx_t134:
+    jmp .Lhiae_aesni_skylake_avx512_fin15_119
+.Lhiae_aesni_skylake_avx512_t134:
     vpxorq %xmm31, %xmm30, %xmm4
     vpxorq 224(%rdx), %xmm17, %xmm17
     vpxorq 224(%rdx), %xmm3, %xmm27
     vaesenc 224(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin15_119
+    jz .Lhiae_aesni_skylake_avx512_fin15_119
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -3820,10 +3820,10 @@ hiae_func hiae_k_aesni_skx_seal
     vpxorq %xmm15, %xmm0, %xmm28
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_fin0_104
-.Lhiae_aesni_skx_fin0_104:
-    jmp .Lhiae_aesni_skx_msg101
-.Lhiae_aesni_skx_fin1_105:
+    jmp .Lhiae_aesni_skylake_avx512_fin0_104
+.Lhiae_aesni_skylake_avx512_fin0_104:
+    jmp .Lhiae_aesni_skylake_avx512_msg101
+.Lhiae_aesni_skylake_avx512_fin1_105:
     vmovdqa64 %xmm17, %xmm16
     vmovdqa64 %xmm18, %xmm17
     vmovdqa64 %xmm19, %xmm18
@@ -3840,8 +3840,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm2, %xmm1
     vmovdqa %xmm3, %xmm2
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_msg101
-.Lhiae_aesni_skx_fin2_106:
+    jmp .Lhiae_aesni_skylake_avx512_msg101
+.Lhiae_aesni_skylake_avx512_fin2_106:
     vmovdqa64 %xmm18, %xmm16
     vmovdqa64 %xmm19, %xmm17
     vmovdqa64 %xmm20, %xmm18
@@ -3859,8 +3859,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_msg101
-.Lhiae_aesni_skx_fin3_107:
+    jmp .Lhiae_aesni_skylake_avx512_msg101
+.Lhiae_aesni_skylake_avx512_fin3_107:
     vmovdqa64 %xmm19, %xmm16
     vmovdqa64 %xmm20, %xmm17
     vmovdqa64 %xmm21, %xmm18
@@ -3877,8 +3877,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_msg101
-.Lhiae_aesni_skx_fin4_108:
+    jmp .Lhiae_aesni_skylake_avx512_msg101
+.Lhiae_aesni_skylake_avx512_fin4_108:
     vmovdqa64 %xmm21, %xmm17
     vmovdqa64 %xmm22, %xmm18
     vmovdqa64 %xmm23, %xmm19
@@ -3893,8 +3893,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa64 %xmm28, %xmm24
     vmovdqa64 %xmm16, %xmm28
     vmovdqa64 %xmm0, %xmm16
-    jmp .Lhiae_aesni_skx_msg101
-.Lhiae_aesni_skx_fin5_109:
+    jmp .Lhiae_aesni_skylake_avx512_msg101
+.Lhiae_aesni_skylake_avx512_fin5_109:
     vmovdqa64 %xmm23, %xmm18
     vmovdqa64 %xmm24, %xmm19
     vmovdqa64 %xmm25, %xmm20
@@ -3911,8 +3911,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm2, %xmm1
     vmovdqa %xmm3, %xmm2
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_msg101
-.Lhiae_aesni_skx_fin6_110:
+    jmp .Lhiae_aesni_skylake_avx512_msg101
+.Lhiae_aesni_skylake_avx512_fin6_110:
     vmovdqa64 %xmm25, %xmm19
     vmovdqa64 %xmm26, %xmm20
     vmovdqa64 %xmm27, %xmm21
@@ -3930,8 +3930,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_msg101
-.Lhiae_aesni_skx_fin7_111:
+    jmp .Lhiae_aesni_skylake_avx512_msg101
+.Lhiae_aesni_skylake_avx512_fin7_111:
     vmovdqa64 %xmm27, %xmm20
     vmovdqa64 %xmm28, %xmm21
     vmovdqa64 %xmm29, %xmm22
@@ -3948,8 +3948,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_msg101
-.Lhiae_aesni_skx_fin8_112:
+    jmp .Lhiae_aesni_skylake_avx512_msg101
+.Lhiae_aesni_skylake_avx512_fin8_112:
     vmovdqa64 %xmm29, %xmm21
     vmovdqa64 %xmm30, %xmm22
     vmovdqa64 %xmm31, %xmm23
@@ -3968,8 +3968,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa64 %xmm28, %xmm0
     vmovdqa64 %xmm20, %xmm28
     vmovdqa64 %xmm0, %xmm20
-    jmp .Lhiae_aesni_skx_msg101
-.Lhiae_aesni_skx_fin9_113:
+    jmp .Lhiae_aesni_skylake_avx512_msg101
+.Lhiae_aesni_skylake_avx512_fin9_113:
     vmovdqa64 %xmm31, %xmm22
     vmovdqa64 %xmm16, %xmm23
     vmovdqa64 %xmm25, %xmm16
@@ -3986,8 +3986,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm2, %xmm1
     vmovdqa %xmm3, %xmm2
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_msg101
-.Lhiae_aesni_skx_fin10_114:
+    jmp .Lhiae_aesni_skylake_avx512_msg101
+.Lhiae_aesni_skylake_avx512_fin10_114:
     vmovdqa64 %xmm17, %xmm23
     vmovdqa64 %xmm27, %xmm17
     vmovdqa64 %xmm18, %xmm24
@@ -4005,8 +4005,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_msg101
-.Lhiae_aesni_skx_fin11_115:
+    jmp .Lhiae_aesni_skylake_avx512_msg101
+.Lhiae_aesni_skylake_avx512_fin11_115:
     vmovdqa64 %xmm19, %xmm24
     vmovdqa64 %xmm30, %xmm19
     vmovdqa64 %xmm20, %xmm25
@@ -4023,8 +4023,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_msg101
-.Lhiae_aesni_skx_fin12_116:
+    jmp .Lhiae_aesni_skylake_avx512_msg101
+.Lhiae_aesni_skylake_avx512_fin12_116:
     vmovdqa64 %xmm21, %xmm25
     vmovdqa64 %xmm17, %xmm21
     vmovdqa64 %xmm29, %xmm17
@@ -4039,8 +4039,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa64 %xmm20, %xmm24
     vmovdqa64 %xmm16, %xmm20
     vmovdqa64 %xmm0, %xmm16
-    jmp .Lhiae_aesni_skx_msg101
-.Lhiae_aesni_skx_fin13_117:
+    jmp .Lhiae_aesni_skylake_avx512_msg101
+.Lhiae_aesni_skylake_avx512_fin13_117:
     vmovdqa64 %xmm23, %xmm26
     vmovdqa64 %xmm20, %xmm23
     vmovdqa64 %xmm17, %xmm20
@@ -4057,8 +4057,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm2, %xmm1
     vmovdqa %xmm3, %xmm2
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_msg101
-.Lhiae_aesni_skx_fin14_118:
+    jmp .Lhiae_aesni_skylake_avx512_msg101
+.Lhiae_aesni_skylake_avx512_fin14_118:
     vmovdqa64 %xmm25, %xmm27
     vmovdqa64 %xmm23, %xmm25
     vmovdqa64 %xmm21, %xmm23
@@ -4076,8 +4076,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_msg101
-.Lhiae_aesni_skx_fin15_119:
+    jmp .Lhiae_aesni_skylake_avx512_msg101
+.Lhiae_aesni_skylake_avx512_fin15_119:
     vmovdqa64 %xmm27, %xmm28
     vmovdqa64 %xmm26, %xmm27
     vmovdqa64 %xmm25, %xmm26
@@ -4094,16 +4094,16 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_msg101
-.Lhiae_aesni_skx_msg101:
+    jmp .Lhiae_aesni_skylake_avx512_msg101
+.Lhiae_aesni_skylake_avx512_msg101:
     mov %rsi, %rcx
     test %rcx, %rcx
-    jz .Lhiae_aesni_skx_final100
+    jz .Lhiae_aesni_skylake_avx512_final100
     mov %rcx, %rax
     shr $8, %rax
-    jz .Lhiae_aesni_skx_tail135
+    jz .Lhiae_aesni_skylake_avx512_tail135
     .p2align 5
-.Lhiae_aesni_skx_loop136:
+.Lhiae_aesni_skylake_avx512_loop136:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq 0(%r8), %xmm19, %xmm19
     vpxorq 16(%r8), %xmm20, %xmm20
@@ -4235,21 +4235,21 @@ hiae_func hiae_k_aesni_skx_seal
     add $256, %r8
     add $256, %r9
     dec %rax
-    jnz .Lhiae_aesni_skx_loop136
-.Lhiae_aesni_skx_tail135:
+    jnz .Lhiae_aesni_skylake_avx512_loop136
+.Lhiae_aesni_skylake_avx512_tail135:
     mov %ecx, %r11d
     and $15, %r11d
     and $255, %ecx
     test $128, %cl
-    jnz .Lhiae_aesni_skx_t153
+    jnz .Lhiae_aesni_skylake_avx512_t153
     test $64, %cl
-    jnz .Lhiae_aesni_skx_t154
+    jnz .Lhiae_aesni_skylake_avx512_t154
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t155
+    jnz .Lhiae_aesni_skylake_avx512_t155
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t156
+    jnz .Lhiae_aesni_skylake_avx512_t156
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin0_137
+    jz .Lhiae_aesni_skylake_avx512_fin0_137
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -4262,8 +4262,8 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm4, %xmm1, %xmm0
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 0(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin1_138
-.Lhiae_aesni_skx_t156:
+    jmp .Lhiae_aesni_skylake_avx512_fin1_138
+.Lhiae_aesni_skylake_avx512_t156:
     vpxorq %xmm17, %xmm16, %xmm4
     vpalignr $11, %xmm25, %xmm25, %xmm5
     vpxorq 0(%r8), %xmm19, %xmm19
@@ -4273,7 +4273,7 @@ hiae_func hiae_k_aesni_skx_seal
     vpxor %xmm5, %xmm4, %xmm4
     vmovdqu %xmm4, 0(%r9)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin1_138
+    jz .Lhiae_aesni_skylake_avx512_fin1_138
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -4286,8 +4286,8 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm4, %xmm2, %xmm1
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 16(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin2_139
-.Lhiae_aesni_skx_t155:
+    jmp .Lhiae_aesni_skylake_avx512_fin2_139
+.Lhiae_aesni_skylake_avx512_t155:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq %xmm18, %xmm17, %xmm5
     vpalignr $11, %xmm25, %xmm25, %xmm6
@@ -4305,9 +4305,9 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqu %xmm4, 0(%r9)
     vmovdqu %xmm5, 16(%r9)
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t157
+    jnz .Lhiae_aesni_skylake_avx512_t157
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin2_139
+    jz .Lhiae_aesni_skylake_avx512_fin2_139
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -4320,8 +4320,8 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm4, %xmm3, %xmm2
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 32(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin3_140
-.Lhiae_aesni_skx_t157:
+    jmp .Lhiae_aesni_skylake_avx512_fin3_140
+.Lhiae_aesni_skylake_avx512_t157:
     vpxorq %xmm19, %xmm18, %xmm4
     vpalignr $11, %xmm27, %xmm27, %xmm5
     vpxorq 32(%r8), %xmm21, %xmm21
@@ -4331,7 +4331,7 @@ hiae_func hiae_k_aesni_skx_seal
     vpxor %xmm5, %xmm4, %xmm4
     vmovdqu %xmm4, 32(%r9)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin3_140
+    jz .Lhiae_aesni_skylake_avx512_fin3_140
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -4344,8 +4344,8 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm4, %xmm0, %xmm3
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 48(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin4_141
-.Lhiae_aesni_skx_t154:
+    jmp .Lhiae_aesni_skylake_avx512_fin4_141
+.Lhiae_aesni_skylake_avx512_t154:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq 0(%r8), %xmm19, %xmm19
     vpxorq 16(%r8), %xmm20, %xmm20
@@ -4379,11 +4379,11 @@ hiae_func hiae_k_aesni_skx_seal
     vpxor %xmm11, %xmm7, %xmm4
     vmovdqu %xmm4, 48(%r9)
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t158
+    jnz .Lhiae_aesni_skylake_avx512_t158
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t159
+    jnz .Lhiae_aesni_skylake_avx512_t159
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin4_141
+    jz .Lhiae_aesni_skylake_avx512_fin4_141
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -4396,8 +4396,8 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm4, %xmm1, %xmm0
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 64(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin5_142
-.Lhiae_aesni_skx_t159:
+    jmp .Lhiae_aesni_skylake_avx512_fin5_142
+.Lhiae_aesni_skylake_avx512_t159:
     vpxorq %xmm21, %xmm20, %xmm4
     vpalignr $11, %xmm29, %xmm29, %xmm5
     vpxorq 64(%r8), %xmm23, %xmm23
@@ -4407,7 +4407,7 @@ hiae_func hiae_k_aesni_skx_seal
     vpxor %xmm5, %xmm4, %xmm4
     vmovdqu %xmm4, 64(%r9)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin5_142
+    jz .Lhiae_aesni_skylake_avx512_fin5_142
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -4420,8 +4420,8 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm4, %xmm2, %xmm1
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 80(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin6_143
-.Lhiae_aesni_skx_t158:
+    jmp .Lhiae_aesni_skylake_avx512_fin6_143
+.Lhiae_aesni_skylake_avx512_t158:
     vpxorq %xmm21, %xmm20, %xmm4
     vpxorq %xmm22, %xmm21, %xmm5
     vpalignr $11, %xmm29, %xmm29, %xmm6
@@ -4439,9 +4439,9 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqu %xmm4, 64(%r9)
     vmovdqu %xmm5, 80(%r9)
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t160
+    jnz .Lhiae_aesni_skylake_avx512_t160
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin6_143
+    jz .Lhiae_aesni_skylake_avx512_fin6_143
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -4454,8 +4454,8 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm4, %xmm3, %xmm2
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 96(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin7_144
-.Lhiae_aesni_skx_t160:
+    jmp .Lhiae_aesni_skylake_avx512_fin7_144
+.Lhiae_aesni_skylake_avx512_t160:
     vpxorq %xmm23, %xmm22, %xmm4
     vpalignr $11, %xmm31, %xmm31, %xmm5
     vpxorq 96(%r8), %xmm25, %xmm25
@@ -4465,7 +4465,7 @@ hiae_func hiae_k_aesni_skx_seal
     vpxor %xmm5, %xmm4, %xmm4
     vmovdqu %xmm4, 96(%r9)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin7_144
+    jz .Lhiae_aesni_skylake_avx512_fin7_144
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -4478,8 +4478,8 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm4, %xmm0, %xmm3
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 112(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin8_145
-.Lhiae_aesni_skx_t153:
+    jmp .Lhiae_aesni_skylake_avx512_fin8_145
+.Lhiae_aesni_skylake_avx512_t153:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq %xmm18, %xmm17, %xmm5
     vpxorq 0(%r8), %xmm19, %xmm19
@@ -4545,13 +4545,13 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqu %xmm4, 96(%r9)
     vmovdqu %xmm5, 112(%r9)
     test $64, %cl
-    jnz .Lhiae_aesni_skx_t161
+    jnz .Lhiae_aesni_skylake_avx512_t161
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t162
+    jnz .Lhiae_aesni_skylake_avx512_t162
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t163
+    jnz .Lhiae_aesni_skylake_avx512_t163
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin8_145
+    jz .Lhiae_aesni_skylake_avx512_fin8_145
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -4564,8 +4564,8 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm4, %xmm1, %xmm0
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 128(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin9_146
-.Lhiae_aesni_skx_t163:
+    jmp .Lhiae_aesni_skylake_avx512_fin9_146
+.Lhiae_aesni_skylake_avx512_t163:
     vpxorq %xmm25, %xmm24, %xmm4
     vpalignr $11, %xmm17, %xmm17, %xmm5
     vpxorq 128(%r8), %xmm27, %xmm27
@@ -4575,7 +4575,7 @@ hiae_func hiae_k_aesni_skx_seal
     vpxor %xmm5, %xmm4, %xmm4
     vmovdqu %xmm4, 128(%r9)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin9_146
+    jz .Lhiae_aesni_skylake_avx512_fin9_146
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -4588,8 +4588,8 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm4, %xmm2, %xmm1
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 144(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin10_147
-.Lhiae_aesni_skx_t162:
+    jmp .Lhiae_aesni_skylake_avx512_fin10_147
+.Lhiae_aesni_skylake_avx512_t162:
     vpxorq %xmm25, %xmm24, %xmm4
     vpxorq %xmm26, %xmm25, %xmm5
     vpalignr $11, %xmm17, %xmm17, %xmm6
@@ -4607,9 +4607,9 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqu %xmm4, 128(%r9)
     vmovdqu %xmm5, 144(%r9)
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t164
+    jnz .Lhiae_aesni_skylake_avx512_t164
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin10_147
+    jz .Lhiae_aesni_skylake_avx512_fin10_147
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -4622,8 +4622,8 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm4, %xmm3, %xmm2
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 160(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin11_148
-.Lhiae_aesni_skx_t164:
+    jmp .Lhiae_aesni_skylake_avx512_fin11_148
+.Lhiae_aesni_skylake_avx512_t164:
     vpxorq %xmm27, %xmm26, %xmm4
     vpalignr $11, %xmm19, %xmm19, %xmm5
     vpxorq 160(%r8), %xmm29, %xmm29
@@ -4633,7 +4633,7 @@ hiae_func hiae_k_aesni_skx_seal
     vpxor %xmm5, %xmm4, %xmm4
     vmovdqu %xmm4, 160(%r9)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin11_148
+    jz .Lhiae_aesni_skylake_avx512_fin11_148
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -4646,8 +4646,8 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm4, %xmm0, %xmm3
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 176(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin12_149
-.Lhiae_aesni_skx_t161:
+    jmp .Lhiae_aesni_skylake_avx512_fin12_149
+.Lhiae_aesni_skylake_avx512_t161:
     vpxorq %xmm25, %xmm24, %xmm4
     vpxorq 128(%r8), %xmm27, %xmm27
     vpxorq 144(%r8), %xmm28, %xmm28
@@ -4681,11 +4681,11 @@ hiae_func hiae_k_aesni_skx_seal
     vpxor %xmm11, %xmm7, %xmm4
     vmovdqu %xmm4, 176(%r9)
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t165
+    jnz .Lhiae_aesni_skylake_avx512_t165
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t166
+    jnz .Lhiae_aesni_skylake_avx512_t166
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin12_149
+    jz .Lhiae_aesni_skylake_avx512_fin12_149
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -4698,8 +4698,8 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm4, %xmm1, %xmm0
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 192(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin13_150
-.Lhiae_aesni_skx_t166:
+    jmp .Lhiae_aesni_skylake_avx512_fin13_150
+.Lhiae_aesni_skylake_avx512_t166:
     vpxorq %xmm29, %xmm28, %xmm4
     vpalignr $11, %xmm21, %xmm21, %xmm5
     vpxorq 192(%r8), %xmm31, %xmm31
@@ -4709,7 +4709,7 @@ hiae_func hiae_k_aesni_skx_seal
     vpxor %xmm5, %xmm4, %xmm4
     vmovdqu %xmm4, 192(%r9)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin13_150
+    jz .Lhiae_aesni_skylake_avx512_fin13_150
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -4722,8 +4722,8 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm4, %xmm2, %xmm1
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 208(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin14_151
-.Lhiae_aesni_skx_t165:
+    jmp .Lhiae_aesni_skylake_avx512_fin14_151
+.Lhiae_aesni_skylake_avx512_t165:
     vpxorq %xmm29, %xmm28, %xmm4
     vpxorq %xmm30, %xmm29, %xmm5
     vpalignr $11, %xmm21, %xmm21, %xmm6
@@ -4741,9 +4741,9 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqu %xmm4, 192(%r9)
     vmovdqu %xmm5, 208(%r9)
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t167
+    jnz .Lhiae_aesni_skylake_avx512_t167
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin14_151
+    jz .Lhiae_aesni_skylake_avx512_fin14_151
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -4756,8 +4756,8 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm4, %xmm3, %xmm2
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 224(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin15_152
-.Lhiae_aesni_skx_t167:
+    jmp .Lhiae_aesni_skylake_avx512_fin15_152
+.Lhiae_aesni_skylake_avx512_t167:
     vpxorq %xmm31, %xmm30, %xmm4
     vpalignr $11, %xmm23, %xmm23, %xmm5
     vpxorq 224(%r8), %xmm17, %xmm17
@@ -4767,7 +4767,7 @@ hiae_func hiae_k_aesni_skx_seal
     vpxor %xmm5, %xmm4, %xmm4
     vmovdqu %xmm4, 224(%r9)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin15_152
+    jz .Lhiae_aesni_skylake_avx512_fin15_152
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -4780,10 +4780,10 @@ hiae_func hiae_k_aesni_skx_seal
     vaesenc %xmm4, %xmm0, %xmm3
     vpxor %xmm5, %xmm4, %xmm15
     vmovdqu8 %xmm15, 240(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin0_137
-.Lhiae_aesni_skx_fin0_137:
-    jmp .Lhiae_aesni_skx_final100
-.Lhiae_aesni_skx_fin1_138:
+    jmp .Lhiae_aesni_skylake_avx512_fin0_137
+.Lhiae_aesni_skylake_avx512_fin0_137:
+    jmp .Lhiae_aesni_skylake_avx512_final100
+.Lhiae_aesni_skylake_avx512_fin1_138:
     vmovdqa64 %xmm17, %xmm16
     vmovdqa64 %xmm18, %xmm17
     vmovdqa64 %xmm19, %xmm18
@@ -4800,8 +4800,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm2, %xmm1
     vmovdqa %xmm3, %xmm2
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_final100
-.Lhiae_aesni_skx_fin2_139:
+    jmp .Lhiae_aesni_skylake_avx512_final100
+.Lhiae_aesni_skylake_avx512_fin2_139:
     vmovdqa64 %xmm18, %xmm16
     vmovdqa64 %xmm19, %xmm17
     vmovdqa64 %xmm20, %xmm18
@@ -4819,8 +4819,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final100
-.Lhiae_aesni_skx_fin3_140:
+    jmp .Lhiae_aesni_skylake_avx512_final100
+.Lhiae_aesni_skylake_avx512_fin3_140:
     vmovdqa64 %xmm19, %xmm16
     vmovdqa64 %xmm20, %xmm17
     vmovdqa64 %xmm21, %xmm18
@@ -4837,8 +4837,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final100
-.Lhiae_aesni_skx_fin4_141:
+    jmp .Lhiae_aesni_skylake_avx512_final100
+.Lhiae_aesni_skylake_avx512_fin4_141:
     vmovdqa64 %xmm21, %xmm17
     vmovdqa64 %xmm22, %xmm18
     vmovdqa64 %xmm23, %xmm19
@@ -4853,8 +4853,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa64 %xmm28, %xmm24
     vmovdqa64 %xmm16, %xmm28
     vmovdqa64 %xmm0, %xmm16
-    jmp .Lhiae_aesni_skx_final100
-.Lhiae_aesni_skx_fin5_142:
+    jmp .Lhiae_aesni_skylake_avx512_final100
+.Lhiae_aesni_skylake_avx512_fin5_142:
     vmovdqa64 %xmm23, %xmm18
     vmovdqa64 %xmm24, %xmm19
     vmovdqa64 %xmm25, %xmm20
@@ -4871,8 +4871,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm2, %xmm1
     vmovdqa %xmm3, %xmm2
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_final100
-.Lhiae_aesni_skx_fin6_143:
+    jmp .Lhiae_aesni_skylake_avx512_final100
+.Lhiae_aesni_skylake_avx512_fin6_143:
     vmovdqa64 %xmm25, %xmm19
     vmovdqa64 %xmm26, %xmm20
     vmovdqa64 %xmm27, %xmm21
@@ -4890,8 +4890,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final100
-.Lhiae_aesni_skx_fin7_144:
+    jmp .Lhiae_aesni_skylake_avx512_final100
+.Lhiae_aesni_skylake_avx512_fin7_144:
     vmovdqa64 %xmm27, %xmm20
     vmovdqa64 %xmm28, %xmm21
     vmovdqa64 %xmm29, %xmm22
@@ -4908,8 +4908,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final100
-.Lhiae_aesni_skx_fin8_145:
+    jmp .Lhiae_aesni_skylake_avx512_final100
+.Lhiae_aesni_skylake_avx512_fin8_145:
     vmovdqa64 %xmm29, %xmm21
     vmovdqa64 %xmm30, %xmm22
     vmovdqa64 %xmm31, %xmm23
@@ -4928,8 +4928,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa64 %xmm28, %xmm0
     vmovdqa64 %xmm20, %xmm28
     vmovdqa64 %xmm0, %xmm20
-    jmp .Lhiae_aesni_skx_final100
-.Lhiae_aesni_skx_fin9_146:
+    jmp .Lhiae_aesni_skylake_avx512_final100
+.Lhiae_aesni_skylake_avx512_fin9_146:
     vmovdqa64 %xmm31, %xmm22
     vmovdqa64 %xmm16, %xmm23
     vmovdqa64 %xmm25, %xmm16
@@ -4946,8 +4946,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm2, %xmm1
     vmovdqa %xmm3, %xmm2
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_final100
-.Lhiae_aesni_skx_fin10_147:
+    jmp .Lhiae_aesni_skylake_avx512_final100
+.Lhiae_aesni_skylake_avx512_fin10_147:
     vmovdqa64 %xmm17, %xmm23
     vmovdqa64 %xmm27, %xmm17
     vmovdqa64 %xmm18, %xmm24
@@ -4965,8 +4965,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final100
-.Lhiae_aesni_skx_fin11_148:
+    jmp .Lhiae_aesni_skylake_avx512_final100
+.Lhiae_aesni_skylake_avx512_fin11_148:
     vmovdqa64 %xmm19, %xmm24
     vmovdqa64 %xmm30, %xmm19
     vmovdqa64 %xmm20, %xmm25
@@ -4983,8 +4983,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final100
-.Lhiae_aesni_skx_fin12_149:
+    jmp .Lhiae_aesni_skylake_avx512_final100
+.Lhiae_aesni_skylake_avx512_fin12_149:
     vmovdqa64 %xmm21, %xmm25
     vmovdqa64 %xmm17, %xmm21
     vmovdqa64 %xmm29, %xmm17
@@ -4999,8 +4999,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa64 %xmm20, %xmm24
     vmovdqa64 %xmm16, %xmm20
     vmovdqa64 %xmm0, %xmm16
-    jmp .Lhiae_aesni_skx_final100
-.Lhiae_aesni_skx_fin13_150:
+    jmp .Lhiae_aesni_skylake_avx512_final100
+.Lhiae_aesni_skylake_avx512_fin13_150:
     vmovdqa64 %xmm23, %xmm26
     vmovdqa64 %xmm20, %xmm23
     vmovdqa64 %xmm17, %xmm20
@@ -5017,8 +5017,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm2, %xmm1
     vmovdqa %xmm3, %xmm2
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_final100
-.Lhiae_aesni_skx_fin14_151:
+    jmp .Lhiae_aesni_skylake_avx512_final100
+.Lhiae_aesni_skylake_avx512_fin14_151:
     vmovdqa64 %xmm25, %xmm27
     vmovdqa64 %xmm23, %xmm25
     vmovdqa64 %xmm21, %xmm23
@@ -5036,8 +5036,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final100
-.Lhiae_aesni_skx_fin15_152:
+    jmp .Lhiae_aesni_skylake_avx512_final100
+.Lhiae_aesni_skylake_avx512_fin15_152:
     vmovdqa64 %xmm27, %xmm28
     vmovdqa64 %xmm26, %xmm27
     vmovdqa64 %xmm25, %xmm26
@@ -5054,8 +5054,8 @@ hiae_func hiae_k_aesni_skx_seal
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final100
-.Lhiae_aesni_skx_final100:
+    jmp .Lhiae_aesni_skylake_avx512_final100
+.Lhiae_aesni_skylake_avx512_final100:
     shl $3, %rdi
     shl $3, %rsi
     vmovq %rdi, %xmm15
@@ -5194,30 +5194,30 @@ hiae_func hiae_k_aesni_skx_seal
     vpxor %xmm15, %xmm6, %xmm0
     vmovdqu %xmm0, (%rax)
     ret
-hiae_endfunc hiae_k_aesni_skx_seal
+hiae_endfunc hiae_k_aesni_skylake_avx512_seal
 
-hiae_func hiae_k_aesni_skx_open
+hiae_func hiae_k_aesni_skylake_avx512_open
     vmovdqu 0(%rdi), %xmm14
     vmovdqu 16(%rdi), %xmm15
-    vmovdqu64 .Lhiae_aesni_skx_c0(%rip), %xmm16
+    vmovdqu64 .Lhiae_aesni_skylake_avx512_c0(%rip), %xmm16
     vmovdqu64 0(%rsi), %xmm19
     vmovdqa64 %xmm14, %xmm17
     vmovdqa64 %xmm15, %xmm20
-    vmovdqu64 .Lhiae_aesni_skx_c0(%rip), %xmm18
-    vmovdqu64 .Lhiae_aesni_skx_c1(%rip), %xmm23
+    vmovdqu64 .Lhiae_aesni_skylake_avx512_c0(%rip), %xmm18
+    vmovdqu64 .Lhiae_aesni_skylake_avx512_c1(%rip), %xmm23
     vmovdqa64 %xmm20, %xmm4
     vmovdqa64 %xmm15, %xmm22
-    vaesenc .Lhiae_aesni_skx_cz(%rip), %xmm15, %xmm5
+    vaesenc .Lhiae_aesni_skylake_avx512_cz(%rip), %xmm15, %xmm5
     vmovdqu64 0(%rsi), %xmm26
     vmovdqa64 %xmm22, %xmm6
     vmovdqa64 %xmm14, %xmm25
     vaesenc %xmm14, %xmm4, %xmm4
-    vmovdqu64 .Lhiae_aesni_skx_c1(%rip), %xmm28
+    vmovdqu64 .Lhiae_aesni_skylake_avx512_c1(%rip), %xmm28
     vmovdqa64 %xmm25, %xmm7
-    vmovdqu64 .Lhiae_aesni_skx_c2(%rip), %xmm31
+    vmovdqu64 .Lhiae_aesni_skylake_avx512_c2(%rip), %xmm31
     vaesenc %xmm15, %xmm6, %xmm6
-    vpxor .Lhiae_aesni_skx_c6(%rip), %xmm14, %xmm8
-    vpxor .Lhiae_aesni_skx_c5(%rip), %xmm14, %xmm9
+    vpxor .Lhiae_aesni_skylake_avx512_c6(%rip), %xmm14, %xmm8
+    vpxor .Lhiae_aesni_skylake_avx512_c5(%rip), %xmm14, %xmm9
     vpxorq %xmm17, %xmm16, %xmm27
     vpxorq %xmm14, %xmm19, %xmm19
     vpxorq %xmm20, %xmm19, %xmm10
@@ -5237,12 +5237,12 @@ hiae_func hiae_k_aesni_skx_open
     vaesenc %xmm14, %xmm7, %xmm7
     vaesenc %xmm14, %xmm2, %xmm2
     vaesenc %xmm15, %xmm1, %xmm1
-    vpxor .Lhiae_aesni_skx_c4(%rip), %xmm12, %xmm12
+    vpxor .Lhiae_aesni_skylake_avx512_c4(%rip), %xmm12, %xmm12
     vaesenc %xmm15, %xmm3, %xmm3
     vmovdqa64 %xmm12, %xmm17
     vaesenc %xmm15, %xmm0, %xmm0
     vpxor %xmm11, %xmm5, %xmm5
-    vpxor .Lhiae_aesni_skx_c5(%rip), %xmm13, %xmm11
+    vpxor .Lhiae_aesni_skylake_avx512_c5(%rip), %xmm13, %xmm11
     vaesenc %xmm10, %xmm5, %xmm10
     vmovdqa64 %xmm5, %xmm16
     vmovdqa64 %xmm11, %xmm18
@@ -5347,12 +5347,12 @@ hiae_func hiae_k_aesni_skx_open
     mov %rcx, %rdi
     mov 8(%rsp), %rsi
     test %rcx, %rcx
-    jz .Lhiae_aesni_skx_msg169
+    jz .Lhiae_aesni_skylake_avx512_msg169
     mov %rcx, %rax
     shr $8, %rax
-    jz .Lhiae_aesni_skx_tail170
+    jz .Lhiae_aesni_skylake_avx512_tail170
     .p2align 5
-.Lhiae_aesni_skx_loop171:
+.Lhiae_aesni_skylake_avx512_loop171:
     vxorps %xmm17, %xmm16, %xmm4
     vmovdqa64 %xmm19, %xmm5
     vpternlogq $0x96, 0(%rdx), %xmm20, %xmm5
@@ -5437,21 +5437,21 @@ hiae_func hiae_k_aesni_skx_open
     vaesenc %xmm5, %xmm0, %xmm3
     add $256, %rdx
     dec %rax
-    jnz .Lhiae_aesni_skx_loop171
-.Lhiae_aesni_skx_tail170:
+    jnz .Lhiae_aesni_skylake_avx512_loop171
+.Lhiae_aesni_skylake_avx512_tail170:
     mov %ecx, %r11d
     and $15, %r11d
     and $255, %ecx
     test $128, %cl
-    jnz .Lhiae_aesni_skx_t188
+    jnz .Lhiae_aesni_skylake_avx512_t188
     test $64, %cl
-    jnz .Lhiae_aesni_skx_t189
+    jnz .Lhiae_aesni_skylake_avx512_t189
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t190
+    jnz .Lhiae_aesni_skylake_avx512_t190
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t191
+    jnz .Lhiae_aesni_skylake_avx512_t191
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin0_172
+    jz .Lhiae_aesni_skylake_avx512_fin0_172
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -5461,15 +5461,15 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm19, %xmm19
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
-    jmp .Lhiae_aesni_skx_fin1_173
-.Lhiae_aesni_skx_t191:
+    jmp .Lhiae_aesni_skylake_avx512_fin1_173
+.Lhiae_aesni_skylake_avx512_t191:
     vxorps %xmm17, %xmm16, %xmm4
     vpxorq 0(%rdx), %xmm1, %xmm29
     vpxorq 0(%rdx), %xmm19, %xmm19
     vaesenc 0(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin1_173
+    jz .Lhiae_aesni_skylake_avx512_fin1_173
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -5479,8 +5479,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm20, %xmm20
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm2, %xmm1
-    jmp .Lhiae_aesni_skx_fin2_174
-.Lhiae_aesni_skx_t190:
+    jmp .Lhiae_aesni_skylake_avx512_fin2_174
+.Lhiae_aesni_skylake_avx512_t190:
     vxorps %xmm17, %xmm16, %xmm4
     vxorps %xmm18, %xmm17, %xmm5
     vpxorq 0(%rdx), %xmm1, %xmm29
@@ -5492,9 +5492,9 @@ hiae_func hiae_k_aesni_skx_open
     vaesenc %xmm4, %xmm1, %xmm0
     vaesenc %xmm5, %xmm2, %xmm1
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t192
+    jnz .Lhiae_aesni_skylake_avx512_t192
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin2_174
+    jz .Lhiae_aesni_skylake_avx512_fin2_174
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -5504,15 +5504,15 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm21, %xmm21
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
-    jmp .Lhiae_aesni_skx_fin3_175
-.Lhiae_aesni_skx_t192:
+    jmp .Lhiae_aesni_skylake_avx512_fin3_175
+.Lhiae_aesni_skylake_avx512_t192:
     vxorps %xmm19, %xmm18, %xmm4
     vpxorq 32(%rdx), %xmm3, %xmm31
     vpxorq 32(%rdx), %xmm21, %xmm21
     vaesenc 32(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin3_175
+    jz .Lhiae_aesni_skylake_avx512_fin3_175
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -5522,8 +5522,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm22, %xmm22
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_fin4_176
-.Lhiae_aesni_skx_t189:
+    jmp .Lhiae_aesni_skylake_avx512_fin4_176
+.Lhiae_aesni_skylake_avx512_t189:
     vxorps %xmm17, %xmm16, %xmm4
     vmovdqa64 %xmm19, %xmm5
     vpternlogq $0x96, 0(%rdx), %xmm20, %xmm5
@@ -5547,11 +5547,11 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq 48(%rdx), %xmm0, %xmm16
     vaesenc %xmm4, %xmm0, %xmm3
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t193
+    jnz .Lhiae_aesni_skylake_avx512_t193
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t194
+    jnz .Lhiae_aesni_skylake_avx512_t194
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin4_176
+    jz .Lhiae_aesni_skylake_avx512_fin4_176
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -5561,15 +5561,15 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm23, %xmm23
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
-    jmp .Lhiae_aesni_skx_fin5_177
-.Lhiae_aesni_skx_t194:
+    jmp .Lhiae_aesni_skylake_avx512_fin5_177
+.Lhiae_aesni_skylake_avx512_t194:
     vxorps %xmm21, %xmm20, %xmm4
     vpxorq 64(%rdx), %xmm1, %xmm17
     vpxorq 64(%rdx), %xmm23, %xmm23
     vaesenc 64(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin5_177
+    jz .Lhiae_aesni_skylake_avx512_fin5_177
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -5579,8 +5579,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm24, %xmm24
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm2, %xmm1
-    jmp .Lhiae_aesni_skx_fin6_178
-.Lhiae_aesni_skx_t193:
+    jmp .Lhiae_aesni_skylake_avx512_fin6_178
+.Lhiae_aesni_skylake_avx512_t193:
     vxorps %xmm21, %xmm20, %xmm4
     vxorps %xmm22, %xmm21, %xmm5
     vpxorq 64(%rdx), %xmm1, %xmm17
@@ -5592,9 +5592,9 @@ hiae_func hiae_k_aesni_skx_open
     vaesenc %xmm4, %xmm1, %xmm0
     vaesenc %xmm5, %xmm2, %xmm1
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t195
+    jnz .Lhiae_aesni_skylake_avx512_t195
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin6_178
+    jz .Lhiae_aesni_skylake_avx512_fin6_178
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -5604,15 +5604,15 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm25, %xmm25
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
-    jmp .Lhiae_aesni_skx_fin7_179
-.Lhiae_aesni_skx_t195:
+    jmp .Lhiae_aesni_skylake_avx512_fin7_179
+.Lhiae_aesni_skylake_avx512_t195:
     vxorps %xmm23, %xmm22, %xmm4
     vpxorq 96(%rdx), %xmm3, %xmm19
     vpxorq 96(%rdx), %xmm25, %xmm25
     vaesenc 96(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin7_179
+    jz .Lhiae_aesni_skylake_avx512_fin7_179
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -5622,8 +5622,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm26, %xmm26
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_fin8_180
-.Lhiae_aesni_skx_t188:
+    jmp .Lhiae_aesni_skylake_avx512_fin8_180
+.Lhiae_aesni_skylake_avx512_t188:
     vxorps %xmm17, %xmm16, %xmm4
     vxorps %xmm18, %xmm17, %xmm5
     vmovdqa64 %xmm19, %xmm6
@@ -5667,13 +5667,13 @@ hiae_func hiae_k_aesni_skx_open
     vaesenc %xmm5, %xmm3, %xmm2
     vaesenc %xmm6, %xmm0, %xmm3
     test $64, %cl
-    jnz .Lhiae_aesni_skx_t196
+    jnz .Lhiae_aesni_skylake_avx512_t196
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t197
+    jnz .Lhiae_aesni_skylake_avx512_t197
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t198
+    jnz .Lhiae_aesni_skylake_avx512_t198
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin8_180
+    jz .Lhiae_aesni_skylake_avx512_fin8_180
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -5683,15 +5683,15 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm27, %xmm27
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
-    jmp .Lhiae_aesni_skx_fin9_181
-.Lhiae_aesni_skx_t198:
+    jmp .Lhiae_aesni_skylake_avx512_fin9_181
+.Lhiae_aesni_skylake_avx512_t198:
     vxorps %xmm25, %xmm24, %xmm4
     vpxorq 128(%rdx), %xmm1, %xmm21
     vpxorq 128(%rdx), %xmm27, %xmm27
     vaesenc 128(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin9_181
+    jz .Lhiae_aesni_skylake_avx512_fin9_181
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -5701,8 +5701,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm28, %xmm28
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm2, %xmm1
-    jmp .Lhiae_aesni_skx_fin10_182
-.Lhiae_aesni_skx_t197:
+    jmp .Lhiae_aesni_skylake_avx512_fin10_182
+.Lhiae_aesni_skylake_avx512_t197:
     vxorps %xmm25, %xmm24, %xmm4
     vxorps %xmm26, %xmm25, %xmm5
     vpxorq 128(%rdx), %xmm1, %xmm21
@@ -5714,9 +5714,9 @@ hiae_func hiae_k_aesni_skx_open
     vaesenc %xmm4, %xmm1, %xmm0
     vaesenc %xmm5, %xmm2, %xmm1
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t199
+    jnz .Lhiae_aesni_skylake_avx512_t199
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin10_182
+    jz .Lhiae_aesni_skylake_avx512_fin10_182
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -5726,15 +5726,15 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm29, %xmm29
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
-    jmp .Lhiae_aesni_skx_fin11_183
-.Lhiae_aesni_skx_t199:
+    jmp .Lhiae_aesni_skylake_avx512_fin11_183
+.Lhiae_aesni_skylake_avx512_t199:
     vxorps %xmm27, %xmm26, %xmm4
     vpxorq 160(%rdx), %xmm3, %xmm23
     vpxorq 160(%rdx), %xmm29, %xmm29
     vaesenc 160(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin11_183
+    jz .Lhiae_aesni_skylake_avx512_fin11_183
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -5744,8 +5744,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm30, %xmm30
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_fin12_184
-.Lhiae_aesni_skx_t196:
+    jmp .Lhiae_aesni_skylake_avx512_fin12_184
+.Lhiae_aesni_skylake_avx512_t196:
     vxorps %xmm25, %xmm24, %xmm4
     vmovdqa64 %xmm27, %xmm5
     vpternlogq $0x96, 128(%rdx), %xmm28, %xmm5
@@ -5769,11 +5769,11 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq 176(%rdx), %xmm0, %xmm24
     vaesenc %xmm4, %xmm0, %xmm3
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t200
+    jnz .Lhiae_aesni_skylake_avx512_t200
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t201
+    jnz .Lhiae_aesni_skylake_avx512_t201
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin12_184
+    jz .Lhiae_aesni_skylake_avx512_fin12_184
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -5783,15 +5783,15 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm31, %xmm31
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
-    jmp .Lhiae_aesni_skx_fin13_185
-.Lhiae_aesni_skx_t201:
+    jmp .Lhiae_aesni_skylake_avx512_fin13_185
+.Lhiae_aesni_skylake_avx512_t201:
     vxorps %xmm29, %xmm28, %xmm4
     vpxorq 192(%rdx), %xmm1, %xmm25
     vpxorq 192(%rdx), %xmm31, %xmm31
     vaesenc 192(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin13_185
+    jz .Lhiae_aesni_skylake_avx512_fin13_185
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -5801,8 +5801,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm16, %xmm16
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm2, %xmm1
-    jmp .Lhiae_aesni_skx_fin14_186
-.Lhiae_aesni_skx_t200:
+    jmp .Lhiae_aesni_skylake_avx512_fin14_186
+.Lhiae_aesni_skylake_avx512_t200:
     vxorps %xmm29, %xmm28, %xmm4
     vxorps %xmm30, %xmm29, %xmm5
     vpxorq 192(%rdx), %xmm1, %xmm25
@@ -5814,9 +5814,9 @@ hiae_func hiae_k_aesni_skx_open
     vaesenc %xmm4, %xmm1, %xmm0
     vaesenc %xmm5, %xmm2, %xmm1
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t202
+    jnz .Lhiae_aesni_skylake_avx512_t202
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin14_186
+    jz .Lhiae_aesni_skylake_avx512_fin14_186
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -5826,15 +5826,15 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm17, %xmm17
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
-    jmp .Lhiae_aesni_skx_fin15_187
-.Lhiae_aesni_skx_t202:
+    jmp .Lhiae_aesni_skylake_avx512_fin15_187
+.Lhiae_aesni_skylake_avx512_t202:
     vxorps %xmm31, %xmm30, %xmm4
     vpxorq 224(%rdx), %xmm3, %xmm27
     vpxorq 224(%rdx), %xmm17, %xmm17
     vaesenc 224(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin15_187
+    jz .Lhiae_aesni_skylake_avx512_fin15_187
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -5844,10 +5844,10 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm18, %xmm18
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_fin0_172
-.Lhiae_aesni_skx_fin0_172:
-    jmp .Lhiae_aesni_skx_msg169
-.Lhiae_aesni_skx_fin1_173:
+    jmp .Lhiae_aesni_skylake_avx512_fin0_172
+.Lhiae_aesni_skylake_avx512_fin0_172:
+    jmp .Lhiae_aesni_skylake_avx512_msg169
+.Lhiae_aesni_skylake_avx512_fin1_173:
     vmovdqa64 %xmm17, %xmm16
     vmovdqa64 %xmm18, %xmm17
     vmovdqa64 %xmm19, %xmm18
@@ -5864,8 +5864,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm2, %xmm1
     vmovdqa %xmm3, %xmm2
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_msg169
-.Lhiae_aesni_skx_fin2_174:
+    jmp .Lhiae_aesni_skylake_avx512_msg169
+.Lhiae_aesni_skylake_avx512_fin2_174:
     vmovdqa64 %xmm18, %xmm16
     vmovdqa64 %xmm19, %xmm17
     vmovdqa64 %xmm20, %xmm18
@@ -5883,8 +5883,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_msg169
-.Lhiae_aesni_skx_fin3_175:
+    jmp .Lhiae_aesni_skylake_avx512_msg169
+.Lhiae_aesni_skylake_avx512_fin3_175:
     vmovdqa64 %xmm19, %xmm16
     vmovdqa64 %xmm20, %xmm17
     vmovdqa64 %xmm21, %xmm18
@@ -5901,8 +5901,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_msg169
-.Lhiae_aesni_skx_fin4_176:
+    jmp .Lhiae_aesni_skylake_avx512_msg169
+.Lhiae_aesni_skylake_avx512_fin4_176:
     vmovdqa64 %xmm21, %xmm17
     vmovdqa64 %xmm22, %xmm18
     vmovdqa64 %xmm23, %xmm19
@@ -5917,8 +5917,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa64 %xmm28, %xmm24
     vmovdqa64 %xmm16, %xmm28
     vmovdqa64 %xmm0, %xmm16
-    jmp .Lhiae_aesni_skx_msg169
-.Lhiae_aesni_skx_fin5_177:
+    jmp .Lhiae_aesni_skylake_avx512_msg169
+.Lhiae_aesni_skylake_avx512_fin5_177:
     vmovdqa64 %xmm23, %xmm18
     vmovdqa64 %xmm24, %xmm19
     vmovdqa64 %xmm25, %xmm20
@@ -5935,8 +5935,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm2, %xmm1
     vmovdqa %xmm3, %xmm2
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_msg169
-.Lhiae_aesni_skx_fin6_178:
+    jmp .Lhiae_aesni_skylake_avx512_msg169
+.Lhiae_aesni_skylake_avx512_fin6_178:
     vmovdqa64 %xmm25, %xmm19
     vmovdqa64 %xmm26, %xmm20
     vmovdqa64 %xmm27, %xmm21
@@ -5954,8 +5954,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_msg169
-.Lhiae_aesni_skx_fin7_179:
+    jmp .Lhiae_aesni_skylake_avx512_msg169
+.Lhiae_aesni_skylake_avx512_fin7_179:
     vmovdqa64 %xmm27, %xmm20
     vmovdqa64 %xmm28, %xmm21
     vmovdqa64 %xmm29, %xmm22
@@ -5972,8 +5972,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_msg169
-.Lhiae_aesni_skx_fin8_180:
+    jmp .Lhiae_aesni_skylake_avx512_msg169
+.Lhiae_aesni_skylake_avx512_fin8_180:
     vmovdqa64 %xmm29, %xmm21
     vmovdqa64 %xmm30, %xmm22
     vmovdqa64 %xmm31, %xmm23
@@ -5992,8 +5992,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa64 %xmm28, %xmm0
     vmovdqa64 %xmm20, %xmm28
     vmovdqa64 %xmm0, %xmm20
-    jmp .Lhiae_aesni_skx_msg169
-.Lhiae_aesni_skx_fin9_181:
+    jmp .Lhiae_aesni_skylake_avx512_msg169
+.Lhiae_aesni_skylake_avx512_fin9_181:
     vmovdqa64 %xmm31, %xmm22
     vmovdqa64 %xmm16, %xmm23
     vmovdqa64 %xmm25, %xmm16
@@ -6010,8 +6010,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm2, %xmm1
     vmovdqa %xmm3, %xmm2
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_msg169
-.Lhiae_aesni_skx_fin10_182:
+    jmp .Lhiae_aesni_skylake_avx512_msg169
+.Lhiae_aesni_skylake_avx512_fin10_182:
     vmovdqa64 %xmm17, %xmm23
     vmovdqa64 %xmm27, %xmm17
     vmovdqa64 %xmm18, %xmm24
@@ -6029,8 +6029,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_msg169
-.Lhiae_aesni_skx_fin11_183:
+    jmp .Lhiae_aesni_skylake_avx512_msg169
+.Lhiae_aesni_skylake_avx512_fin11_183:
     vmovdqa64 %xmm19, %xmm24
     vmovdqa64 %xmm30, %xmm19
     vmovdqa64 %xmm20, %xmm25
@@ -6047,8 +6047,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_msg169
-.Lhiae_aesni_skx_fin12_184:
+    jmp .Lhiae_aesni_skylake_avx512_msg169
+.Lhiae_aesni_skylake_avx512_fin12_184:
     vmovdqa64 %xmm21, %xmm25
     vmovdqa64 %xmm17, %xmm21
     vmovdqa64 %xmm29, %xmm17
@@ -6063,8 +6063,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa64 %xmm20, %xmm24
     vmovdqa64 %xmm16, %xmm20
     vmovdqa64 %xmm0, %xmm16
-    jmp .Lhiae_aesni_skx_msg169
-.Lhiae_aesni_skx_fin13_185:
+    jmp .Lhiae_aesni_skylake_avx512_msg169
+.Lhiae_aesni_skylake_avx512_fin13_185:
     vmovdqa64 %xmm23, %xmm26
     vmovdqa64 %xmm20, %xmm23
     vmovdqa64 %xmm17, %xmm20
@@ -6081,8 +6081,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm2, %xmm1
     vmovdqa %xmm3, %xmm2
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_msg169
-.Lhiae_aesni_skx_fin14_186:
+    jmp .Lhiae_aesni_skylake_avx512_msg169
+.Lhiae_aesni_skylake_avx512_fin14_186:
     vmovdqa64 %xmm25, %xmm27
     vmovdqa64 %xmm23, %xmm25
     vmovdqa64 %xmm21, %xmm23
@@ -6100,8 +6100,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_msg169
-.Lhiae_aesni_skx_fin15_187:
+    jmp .Lhiae_aesni_skylake_avx512_msg169
+.Lhiae_aesni_skylake_avx512_fin15_187:
     vmovdqa64 %xmm27, %xmm28
     vmovdqa64 %xmm26, %xmm27
     vmovdqa64 %xmm25, %xmm26
@@ -6118,16 +6118,16 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_msg169
-.Lhiae_aesni_skx_msg169:
+    jmp .Lhiae_aesni_skylake_avx512_msg169
+.Lhiae_aesni_skylake_avx512_msg169:
     mov %rsi, %rcx
     test %rcx, %rcx
-    jz .Lhiae_aesni_skx_final168
+    jz .Lhiae_aesni_skylake_avx512_final168
     mov %rcx, %rax
     shr $8, %rax
-    jz .Lhiae_aesni_skx_tail203
+    jz .Lhiae_aesni_skylake_avx512_tail203
     .p2align 5
-.Lhiae_aesni_skx_loop204:
+.Lhiae_aesni_skylake_avx512_loop204:
     vpalignr $11, %xmm25, %xmm25, %xmm4
     vxorps %xmm17, %xmm16, %xmm5
     vxorps %xmm18, %xmm17, %xmm6
@@ -6260,21 +6260,21 @@ hiae_func hiae_k_aesni_skx_open
     add $256, %r8
     add $256, %r9
     dec %rax
-    jnz .Lhiae_aesni_skx_loop204
-.Lhiae_aesni_skx_tail203:
+    jnz .Lhiae_aesni_skylake_avx512_loop204
+.Lhiae_aesni_skylake_avx512_tail203:
     mov %ecx, %r11d
     and $15, %r11d
     and $255, %ecx
     test $128, %cl
-    jnz .Lhiae_aesni_skx_t221
+    jnz .Lhiae_aesni_skylake_avx512_t221
     test $64, %cl
-    jnz .Lhiae_aesni_skx_t222
+    jnz .Lhiae_aesni_skylake_avx512_t222
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t223
+    jnz .Lhiae_aesni_skylake_avx512_t223
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t224
+    jnz .Lhiae_aesni_skylake_avx512_t224
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin0_205
+    jz .Lhiae_aesni_skylake_avx512_fin0_205
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -6289,8 +6289,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm19, %xmm19
     vaesenc %xmm4, %xmm1, %xmm0
     vmovdqu8 %xmm15, 0(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin1_206
-.Lhiae_aesni_skx_t224:
+    jmp .Lhiae_aesni_skylake_avx512_fin1_206
+.Lhiae_aesni_skylake_avx512_t224:
     vpalignr $11, %xmm25, %xmm25, %xmm4
     vxorps %xmm17, %xmm16, %xmm5
     vpxor 0(%r8), %xmm4, %xmm4
@@ -6300,7 +6300,7 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm5, %xmm19, %xmm19
     vmovdqu %xmm5, 0(%r9)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin1_206
+    jz .Lhiae_aesni_skylake_avx512_fin1_206
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -6315,8 +6315,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm20, %xmm20
     vaesenc %xmm4, %xmm2, %xmm1
     vmovdqu8 %xmm15, 16(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin2_207
-.Lhiae_aesni_skx_t223:
+    jmp .Lhiae_aesni_skylake_avx512_fin2_207
+.Lhiae_aesni_skylake_avx512_t223:
     vpalignr $11, %xmm25, %xmm25, %xmm4
     vxorps %xmm17, %xmm16, %xmm5
     vxorps %xmm18, %xmm17, %xmm6
@@ -6334,9 +6334,9 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm6, %xmm20, %xmm20
     vmovdqu %xmm6, 16(%r9)
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t225
+    jnz .Lhiae_aesni_skylake_avx512_t225
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin2_207
+    jz .Lhiae_aesni_skylake_avx512_fin2_207
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -6351,8 +6351,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm21, %xmm21
     vaesenc %xmm4, %xmm3, %xmm2
     vmovdqu8 %xmm15, 32(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin3_208
-.Lhiae_aesni_skx_t225:
+    jmp .Lhiae_aesni_skylake_avx512_fin3_208
+.Lhiae_aesni_skylake_avx512_t225:
     vpalignr $11, %xmm27, %xmm27, %xmm4
     vxorps %xmm19, %xmm18, %xmm5
     vpxor 32(%r8), %xmm4, %xmm4
@@ -6362,7 +6362,7 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm5, %xmm21, %xmm21
     vmovdqu %xmm5, 32(%r9)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin3_208
+    jz .Lhiae_aesni_skylake_avx512_fin3_208
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -6377,8 +6377,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm22, %xmm22
     vaesenc %xmm4, %xmm0, %xmm3
     vmovdqu8 %xmm15, 48(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin4_209
-.Lhiae_aesni_skx_t222:
+    jmp .Lhiae_aesni_skylake_avx512_fin4_209
+.Lhiae_aesni_skylake_avx512_t222:
     vpalignr $11, %xmm25, %xmm25, %xmm4
     vxorps %xmm17, %xmm16, %xmm5
     vxorps %xmm18, %xmm17, %xmm6
@@ -6414,11 +6414,11 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm5, %xmm22, %xmm22
     vmovdqu %xmm5, 48(%r9)
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t226
+    jnz .Lhiae_aesni_skylake_avx512_t226
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t227
+    jnz .Lhiae_aesni_skylake_avx512_t227
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin4_209
+    jz .Lhiae_aesni_skylake_avx512_fin4_209
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -6433,8 +6433,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm23, %xmm23
     vaesenc %xmm4, %xmm1, %xmm0
     vmovdqu8 %xmm15, 64(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin5_210
-.Lhiae_aesni_skx_t227:
+    jmp .Lhiae_aesni_skylake_avx512_fin5_210
+.Lhiae_aesni_skylake_avx512_t227:
     vpalignr $11, %xmm29, %xmm29, %xmm4
     vxorps %xmm21, %xmm20, %xmm5
     vpxor 64(%r8), %xmm4, %xmm4
@@ -6444,7 +6444,7 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm5, %xmm23, %xmm23
     vmovdqu %xmm5, 64(%r9)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin5_210
+    jz .Lhiae_aesni_skylake_avx512_fin5_210
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -6459,8 +6459,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm24, %xmm24
     vaesenc %xmm4, %xmm2, %xmm1
     vmovdqu8 %xmm15, 80(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin6_211
-.Lhiae_aesni_skx_t226:
+    jmp .Lhiae_aesni_skylake_avx512_fin6_211
+.Lhiae_aesni_skylake_avx512_t226:
     vpalignr $11, %xmm29, %xmm29, %xmm4
     vxorps %xmm21, %xmm20, %xmm5
     vxorps %xmm22, %xmm21, %xmm6
@@ -6478,9 +6478,9 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm6, %xmm24, %xmm24
     vmovdqu %xmm6, 80(%r9)
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t228
+    jnz .Lhiae_aesni_skylake_avx512_t228
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin6_211
+    jz .Lhiae_aesni_skylake_avx512_fin6_211
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -6495,8 +6495,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm25, %xmm25
     vaesenc %xmm4, %xmm3, %xmm2
     vmovdqu8 %xmm15, 96(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin7_212
-.Lhiae_aesni_skx_t228:
+    jmp .Lhiae_aesni_skylake_avx512_fin7_212
+.Lhiae_aesni_skylake_avx512_t228:
     vpalignr $11, %xmm31, %xmm31, %xmm4
     vxorps %xmm23, %xmm22, %xmm5
     vpxor 96(%r8), %xmm4, %xmm4
@@ -6506,7 +6506,7 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm5, %xmm25, %xmm25
     vmovdqu %xmm5, 96(%r9)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin7_212
+    jz .Lhiae_aesni_skylake_avx512_fin7_212
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -6521,8 +6521,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm26, %xmm26
     vaesenc %xmm4, %xmm0, %xmm3
     vmovdqu8 %xmm15, 112(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin8_213
-.Lhiae_aesni_skx_t221:
+    jmp .Lhiae_aesni_skylake_avx512_fin8_213
+.Lhiae_aesni_skylake_avx512_t221:
     vpalignr $11, %xmm25, %xmm25, %xmm4
     vxorps %xmm17, %xmm16, %xmm5
     vxorps %xmm18, %xmm17, %xmm6
@@ -6589,13 +6589,13 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm4, %xmm26, %xmm26
     vmovdqu %xmm4, 112(%r9)
     test $64, %cl
-    jnz .Lhiae_aesni_skx_t229
+    jnz .Lhiae_aesni_skylake_avx512_t229
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t230
+    jnz .Lhiae_aesni_skylake_avx512_t230
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t231
+    jnz .Lhiae_aesni_skylake_avx512_t231
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin8_213
+    jz .Lhiae_aesni_skylake_avx512_fin8_213
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -6610,8 +6610,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm27, %xmm27
     vaesenc %xmm4, %xmm1, %xmm0
     vmovdqu8 %xmm15, 128(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin9_214
-.Lhiae_aesni_skx_t231:
+    jmp .Lhiae_aesni_skylake_avx512_fin9_214
+.Lhiae_aesni_skylake_avx512_t231:
     vpalignr $11, %xmm17, %xmm17, %xmm4
     vxorps %xmm25, %xmm24, %xmm5
     vpxor 128(%r8), %xmm4, %xmm4
@@ -6621,7 +6621,7 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm5, %xmm27, %xmm27
     vmovdqu %xmm5, 128(%r9)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin9_214
+    jz .Lhiae_aesni_skylake_avx512_fin9_214
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -6636,8 +6636,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm28, %xmm28
     vaesenc %xmm4, %xmm2, %xmm1
     vmovdqu8 %xmm15, 144(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin10_215
-.Lhiae_aesni_skx_t230:
+    jmp .Lhiae_aesni_skylake_avx512_fin10_215
+.Lhiae_aesni_skylake_avx512_t230:
     vpalignr $11, %xmm17, %xmm17, %xmm4
     vxorps %xmm25, %xmm24, %xmm5
     vxorps %xmm26, %xmm25, %xmm6
@@ -6655,9 +6655,9 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm6, %xmm28, %xmm28
     vmovdqu %xmm6, 144(%r9)
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t232
+    jnz .Lhiae_aesni_skylake_avx512_t232
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin10_215
+    jz .Lhiae_aesni_skylake_avx512_fin10_215
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -6672,8 +6672,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm29, %xmm29
     vaesenc %xmm4, %xmm3, %xmm2
     vmovdqu8 %xmm15, 160(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin11_216
-.Lhiae_aesni_skx_t232:
+    jmp .Lhiae_aesni_skylake_avx512_fin11_216
+.Lhiae_aesni_skylake_avx512_t232:
     vpalignr $11, %xmm19, %xmm19, %xmm4
     vxorps %xmm27, %xmm26, %xmm5
     vpxor 160(%r8), %xmm4, %xmm4
@@ -6683,7 +6683,7 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm5, %xmm29, %xmm29
     vmovdqu %xmm5, 160(%r9)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin11_216
+    jz .Lhiae_aesni_skylake_avx512_fin11_216
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -6698,8 +6698,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm30, %xmm30
     vaesenc %xmm4, %xmm0, %xmm3
     vmovdqu8 %xmm15, 176(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin12_217
-.Lhiae_aesni_skx_t229:
+    jmp .Lhiae_aesni_skylake_avx512_fin12_217
+.Lhiae_aesni_skylake_avx512_t229:
     vpalignr $11, %xmm17, %xmm17, %xmm4
     vxorps %xmm25, %xmm24, %xmm5
     vxorps %xmm26, %xmm25, %xmm6
@@ -6735,11 +6735,11 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm5, %xmm30, %xmm30
     vmovdqu %xmm5, 176(%r9)
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t233
+    jnz .Lhiae_aesni_skylake_avx512_t233
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t234
+    jnz .Lhiae_aesni_skylake_avx512_t234
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin12_217
+    jz .Lhiae_aesni_skylake_avx512_fin12_217
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -6754,8 +6754,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm31, %xmm31
     vaesenc %xmm4, %xmm1, %xmm0
     vmovdqu8 %xmm15, 192(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin13_218
-.Lhiae_aesni_skx_t234:
+    jmp .Lhiae_aesni_skylake_avx512_fin13_218
+.Lhiae_aesni_skylake_avx512_t234:
     vpalignr $11, %xmm21, %xmm21, %xmm4
     vxorps %xmm29, %xmm28, %xmm5
     vpxor 192(%r8), %xmm4, %xmm4
@@ -6765,7 +6765,7 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm5, %xmm31, %xmm31
     vmovdqu %xmm5, 192(%r9)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin13_218
+    jz .Lhiae_aesni_skylake_avx512_fin13_218
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -6780,8 +6780,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm16, %xmm16
     vaesenc %xmm4, %xmm2, %xmm1
     vmovdqu8 %xmm15, 208(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin14_219
-.Lhiae_aesni_skx_t233:
+    jmp .Lhiae_aesni_skylake_avx512_fin14_219
+.Lhiae_aesni_skylake_avx512_t233:
     vpalignr $11, %xmm21, %xmm21, %xmm4
     vxorps %xmm29, %xmm28, %xmm5
     vxorps %xmm30, %xmm29, %xmm6
@@ -6799,9 +6799,9 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm6, %xmm16, %xmm16
     vmovdqu %xmm6, 208(%r9)
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t235
+    jnz .Lhiae_aesni_skylake_avx512_t235
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin14_219
+    jz .Lhiae_aesni_skylake_avx512_fin14_219
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -6816,8 +6816,8 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm17, %xmm17
     vaesenc %xmm4, %xmm3, %xmm2
     vmovdqu8 %xmm15, 224(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin15_220
-.Lhiae_aesni_skx_t235:
+    jmp .Lhiae_aesni_skylake_avx512_fin15_220
+.Lhiae_aesni_skylake_avx512_t235:
     vpalignr $11, %xmm23, %xmm23, %xmm4
     vxorps %xmm31, %xmm30, %xmm5
     vpxor 224(%r8), %xmm4, %xmm4
@@ -6827,7 +6827,7 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm5, %xmm17, %xmm17
     vmovdqu %xmm5, 224(%r9)
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin15_220
+    jz .Lhiae_aesni_skylake_avx512_fin15_220
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -6842,10 +6842,10 @@ hiae_func hiae_k_aesni_skx_open
     vpxorq %xmm15, %xmm18, %xmm18
     vaesenc %xmm4, %xmm0, %xmm3
     vmovdqu8 %xmm15, 240(%r9){%k1}
-    jmp .Lhiae_aesni_skx_fin0_205
-.Lhiae_aesni_skx_fin0_205:
-    jmp .Lhiae_aesni_skx_final168
-.Lhiae_aesni_skx_fin1_206:
+    jmp .Lhiae_aesni_skylake_avx512_fin0_205
+.Lhiae_aesni_skylake_avx512_fin0_205:
+    jmp .Lhiae_aesni_skylake_avx512_final168
+.Lhiae_aesni_skylake_avx512_fin1_206:
     vmovdqa64 %xmm17, %xmm16
     vmovdqa64 %xmm18, %xmm17
     vmovdqa64 %xmm19, %xmm18
@@ -6862,8 +6862,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm2, %xmm1
     vmovdqa %xmm3, %xmm2
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_final168
-.Lhiae_aesni_skx_fin2_207:
+    jmp .Lhiae_aesni_skylake_avx512_final168
+.Lhiae_aesni_skylake_avx512_fin2_207:
     vmovdqa64 %xmm18, %xmm16
     vmovdqa64 %xmm19, %xmm17
     vmovdqa64 %xmm20, %xmm18
@@ -6881,8 +6881,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final168
-.Lhiae_aesni_skx_fin3_208:
+    jmp .Lhiae_aesni_skylake_avx512_final168
+.Lhiae_aesni_skylake_avx512_fin3_208:
     vmovdqa64 %xmm19, %xmm16
     vmovdqa64 %xmm20, %xmm17
     vmovdqa64 %xmm21, %xmm18
@@ -6899,8 +6899,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final168
-.Lhiae_aesni_skx_fin4_209:
+    jmp .Lhiae_aesni_skylake_avx512_final168
+.Lhiae_aesni_skylake_avx512_fin4_209:
     vmovdqa64 %xmm21, %xmm17
     vmovdqa64 %xmm22, %xmm18
     vmovdqa64 %xmm23, %xmm19
@@ -6915,8 +6915,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa64 %xmm28, %xmm24
     vmovdqa64 %xmm16, %xmm28
     vmovdqa64 %xmm0, %xmm16
-    jmp .Lhiae_aesni_skx_final168
-.Lhiae_aesni_skx_fin5_210:
+    jmp .Lhiae_aesni_skylake_avx512_final168
+.Lhiae_aesni_skylake_avx512_fin5_210:
     vmovdqa64 %xmm23, %xmm18
     vmovdqa64 %xmm24, %xmm19
     vmovdqa64 %xmm25, %xmm20
@@ -6933,8 +6933,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm2, %xmm1
     vmovdqa %xmm3, %xmm2
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_final168
-.Lhiae_aesni_skx_fin6_211:
+    jmp .Lhiae_aesni_skylake_avx512_final168
+.Lhiae_aesni_skylake_avx512_fin6_211:
     vmovdqa64 %xmm25, %xmm19
     vmovdqa64 %xmm26, %xmm20
     vmovdqa64 %xmm27, %xmm21
@@ -6952,8 +6952,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final168
-.Lhiae_aesni_skx_fin7_212:
+    jmp .Lhiae_aesni_skylake_avx512_final168
+.Lhiae_aesni_skylake_avx512_fin7_212:
     vmovdqa64 %xmm27, %xmm20
     vmovdqa64 %xmm28, %xmm21
     vmovdqa64 %xmm29, %xmm22
@@ -6970,8 +6970,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final168
-.Lhiae_aesni_skx_fin8_213:
+    jmp .Lhiae_aesni_skylake_avx512_final168
+.Lhiae_aesni_skylake_avx512_fin8_213:
     vmovdqa64 %xmm29, %xmm21
     vmovdqa64 %xmm30, %xmm22
     vmovdqa64 %xmm31, %xmm23
@@ -6990,8 +6990,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa64 %xmm28, %xmm0
     vmovdqa64 %xmm20, %xmm28
     vmovdqa64 %xmm0, %xmm20
-    jmp .Lhiae_aesni_skx_final168
-.Lhiae_aesni_skx_fin9_214:
+    jmp .Lhiae_aesni_skylake_avx512_final168
+.Lhiae_aesni_skylake_avx512_fin9_214:
     vmovdqa64 %xmm31, %xmm22
     vmovdqa64 %xmm16, %xmm23
     vmovdqa64 %xmm25, %xmm16
@@ -7008,8 +7008,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm2, %xmm1
     vmovdqa %xmm3, %xmm2
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_final168
-.Lhiae_aesni_skx_fin10_215:
+    jmp .Lhiae_aesni_skylake_avx512_final168
+.Lhiae_aesni_skylake_avx512_fin10_215:
     vmovdqa64 %xmm17, %xmm23
     vmovdqa64 %xmm27, %xmm17
     vmovdqa64 %xmm18, %xmm24
@@ -7027,8 +7027,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final168
-.Lhiae_aesni_skx_fin11_216:
+    jmp .Lhiae_aesni_skylake_avx512_final168
+.Lhiae_aesni_skylake_avx512_fin11_216:
     vmovdqa64 %xmm19, %xmm24
     vmovdqa64 %xmm30, %xmm19
     vmovdqa64 %xmm20, %xmm25
@@ -7045,8 +7045,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final168
-.Lhiae_aesni_skx_fin12_217:
+    jmp .Lhiae_aesni_skylake_avx512_final168
+.Lhiae_aesni_skylake_avx512_fin12_217:
     vmovdqa64 %xmm21, %xmm25
     vmovdqa64 %xmm17, %xmm21
     vmovdqa64 %xmm29, %xmm17
@@ -7061,8 +7061,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa64 %xmm20, %xmm24
     vmovdqa64 %xmm16, %xmm20
     vmovdqa64 %xmm0, %xmm16
-    jmp .Lhiae_aesni_skx_final168
-.Lhiae_aesni_skx_fin13_218:
+    jmp .Lhiae_aesni_skylake_avx512_final168
+.Lhiae_aesni_skylake_avx512_fin13_218:
     vmovdqa64 %xmm23, %xmm26
     vmovdqa64 %xmm20, %xmm23
     vmovdqa64 %xmm17, %xmm20
@@ -7079,8 +7079,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm2, %xmm1
     vmovdqa %xmm3, %xmm2
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_final168
-.Lhiae_aesni_skx_fin14_219:
+    jmp .Lhiae_aesni_skylake_avx512_final168
+.Lhiae_aesni_skylake_avx512_fin14_219:
     vmovdqa64 %xmm25, %xmm27
     vmovdqa64 %xmm23, %xmm25
     vmovdqa64 %xmm21, %xmm23
@@ -7098,8 +7098,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final168
-.Lhiae_aesni_skx_fin15_220:
+    jmp .Lhiae_aesni_skylake_avx512_final168
+.Lhiae_aesni_skylake_avx512_fin15_220:
     vmovdqa64 %xmm27, %xmm28
     vmovdqa64 %xmm26, %xmm27
     vmovdqa64 %xmm25, %xmm26
@@ -7116,8 +7116,8 @@ hiae_func hiae_k_aesni_skx_open
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final168
-.Lhiae_aesni_skx_final168:
+    jmp .Lhiae_aesni_skylake_avx512_final168
+.Lhiae_aesni_skylake_avx512_final168:
     shl $3, %rdi
     shl $3, %rsi
     vmovq %rdi, %xmm15
@@ -7256,30 +7256,30 @@ hiae_func hiae_k_aesni_skx_open
     vpxor %xmm15, %xmm6, %xmm0
     vmovdqu %xmm0, (%rax)
     ret
-hiae_endfunc hiae_k_aesni_skx_open
+hiae_endfunc hiae_k_aesni_skylake_avx512_open
 
-hiae_func hiae_k_aesni_skx_mac
+hiae_func hiae_k_aesni_skylake_avx512_mac
     vmovdqu 0(%rdi), %xmm14
     vmovdqu 16(%rdi), %xmm15
-    vmovdqu64 .Lhiae_aesni_skx_c0(%rip), %xmm16
+    vmovdqu64 .Lhiae_aesni_skylake_avx512_c0(%rip), %xmm16
     vmovdqu64 0(%rsi), %xmm19
     vmovdqa64 %xmm14, %xmm17
     vmovdqa64 %xmm15, %xmm20
-    vmovdqu64 .Lhiae_aesni_skx_c0(%rip), %xmm18
-    vmovdqu64 .Lhiae_aesni_skx_c1(%rip), %xmm23
+    vmovdqu64 .Lhiae_aesni_skylake_avx512_c0(%rip), %xmm18
+    vmovdqu64 .Lhiae_aesni_skylake_avx512_c1(%rip), %xmm23
     vmovdqa64 %xmm20, %xmm4
     vmovdqa64 %xmm15, %xmm22
-    vaesenc .Lhiae_aesni_skx_cz(%rip), %xmm15, %xmm5
+    vaesenc .Lhiae_aesni_skylake_avx512_cz(%rip), %xmm15, %xmm5
     vmovdqu64 0(%rsi), %xmm26
     vmovdqa64 %xmm22, %xmm6
     vmovdqa64 %xmm14, %xmm25
     vaesenc %xmm14, %xmm4, %xmm4
-    vmovdqu64 .Lhiae_aesni_skx_c1(%rip), %xmm28
+    vmovdqu64 .Lhiae_aesni_skylake_avx512_c1(%rip), %xmm28
     vmovdqa64 %xmm25, %xmm7
-    vmovdqu64 .Lhiae_aesni_skx_c2(%rip), %xmm31
+    vmovdqu64 .Lhiae_aesni_skylake_avx512_c2(%rip), %xmm31
     vaesenc %xmm15, %xmm6, %xmm6
-    vpxor .Lhiae_aesni_skx_c6(%rip), %xmm14, %xmm8
-    vpxor .Lhiae_aesni_skx_c5(%rip), %xmm14, %xmm9
+    vpxor .Lhiae_aesni_skylake_avx512_c6(%rip), %xmm14, %xmm8
+    vpxor .Lhiae_aesni_skylake_avx512_c5(%rip), %xmm14, %xmm9
     vpxorq %xmm17, %xmm16, %xmm27
     vpxorq %xmm14, %xmm19, %xmm19
     vpxorq %xmm20, %xmm19, %xmm10
@@ -7299,12 +7299,12 @@ hiae_func hiae_k_aesni_skx_mac
     vaesenc %xmm14, %xmm7, %xmm7
     vaesenc %xmm14, %xmm2, %xmm2
     vaesenc %xmm15, %xmm1, %xmm1
-    vpxor .Lhiae_aesni_skx_c4(%rip), %xmm12, %xmm12
+    vpxor .Lhiae_aesni_skylake_avx512_c4(%rip), %xmm12, %xmm12
     vaesenc %xmm15, %xmm3, %xmm3
     vmovdqa64 %xmm12, %xmm17
     vaesenc %xmm15, %xmm0, %xmm0
     vpxor %xmm11, %xmm5, %xmm5
-    vpxor .Lhiae_aesni_skx_c5(%rip), %xmm13, %xmm11
+    vpxor .Lhiae_aesni_skylake_avx512_c5(%rip), %xmm13, %xmm11
     vaesenc %xmm10, %xmm5, %xmm10
     vmovdqa64 %xmm5, %xmm16
     vmovdqa64 %xmm11, %xmm18
@@ -7408,12 +7408,12 @@ hiae_func hiae_k_aesni_skx_mac
     vaesenc %xmm6, %xmm0, %xmm3
     mov %rcx, %rdi
     test %rcx, %rcx
-    jz .Lhiae_aesni_skx_final236
+    jz .Lhiae_aesni_skylake_avx512_final236
     mov %rcx, %rax
     shr $8, %rax
-    jz .Lhiae_aesni_skx_tail238
+    jz .Lhiae_aesni_skylake_avx512_tail238
     .p2align 5
-.Lhiae_aesni_skx_loop239:
+.Lhiae_aesni_skylake_avx512_loop239:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq 0(%rdx), %xmm19, %xmm19
     vpxorq 16(%rdx), %xmm20, %xmm20
@@ -7496,21 +7496,21 @@ hiae_func hiae_k_aesni_skx_mac
     vaesenc %xmm5, %xmm0, %xmm3
     add $256, %rdx
     dec %rax
-    jnz .Lhiae_aesni_skx_loop239
-.Lhiae_aesni_skx_tail238:
+    jnz .Lhiae_aesni_skylake_avx512_loop239
+.Lhiae_aesni_skylake_avx512_tail238:
     mov %ecx, %r11d
     and $15, %r11d
     and $255, %ecx
     test $128, %cl
-    jnz .Lhiae_aesni_skx_t256
+    jnz .Lhiae_aesni_skylake_avx512_t256
     test $64, %cl
-    jnz .Lhiae_aesni_skx_t257
+    jnz .Lhiae_aesni_skylake_avx512_t257
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t258
+    jnz .Lhiae_aesni_skylake_avx512_t258
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t259
+    jnz .Lhiae_aesni_skylake_avx512_t259
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin0_240
+    jz .Lhiae_aesni_skylake_avx512_fin0_240
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -7520,15 +7520,15 @@ hiae_func hiae_k_aesni_skx_mac
     vpxorq %xmm15, %xmm1, %xmm29
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
-    jmp .Lhiae_aesni_skx_fin1_241
-.Lhiae_aesni_skx_t259:
+    jmp .Lhiae_aesni_skylake_avx512_fin1_241
+.Lhiae_aesni_skylake_avx512_t259:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq 0(%rdx), %xmm19, %xmm19
     vpxorq 0(%rdx), %xmm1, %xmm29
     vaesenc 0(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin1_241
+    jz .Lhiae_aesni_skylake_avx512_fin1_241
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -7538,8 +7538,8 @@ hiae_func hiae_k_aesni_skx_mac
     vpxorq %xmm15, %xmm2, %xmm30
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm2, %xmm1
-    jmp .Lhiae_aesni_skx_fin2_242
-.Lhiae_aesni_skx_t258:
+    jmp .Lhiae_aesni_skylake_avx512_fin2_242
+.Lhiae_aesni_skylake_avx512_t258:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq %xmm18, %xmm17, %xmm5
     vpxorq 0(%rdx), %xmm19, %xmm19
@@ -7551,9 +7551,9 @@ hiae_func hiae_k_aesni_skx_mac
     vaesenc %xmm4, %xmm1, %xmm0
     vaesenc %xmm5, %xmm2, %xmm1
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t260
+    jnz .Lhiae_aesni_skylake_avx512_t260
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin2_242
+    jz .Lhiae_aesni_skylake_avx512_fin2_242
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -7563,15 +7563,15 @@ hiae_func hiae_k_aesni_skx_mac
     vpxorq %xmm15, %xmm3, %xmm31
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
-    jmp .Lhiae_aesni_skx_fin3_243
-.Lhiae_aesni_skx_t260:
+    jmp .Lhiae_aesni_skylake_avx512_fin3_243
+.Lhiae_aesni_skylake_avx512_t260:
     vpxorq %xmm19, %xmm18, %xmm4
     vpxorq 32(%rdx), %xmm21, %xmm21
     vpxorq 32(%rdx), %xmm3, %xmm31
     vaesenc 32(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin3_243
+    jz .Lhiae_aesni_skylake_avx512_fin3_243
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -7581,8 +7581,8 @@ hiae_func hiae_k_aesni_skx_mac
     vpxorq %xmm15, %xmm0, %xmm16
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_fin4_244
-.Lhiae_aesni_skx_t257:
+    jmp .Lhiae_aesni_skylake_avx512_fin4_244
+.Lhiae_aesni_skylake_avx512_t257:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq 0(%rdx), %xmm19, %xmm19
     vpxorq 16(%rdx), %xmm20, %xmm20
@@ -7604,11 +7604,11 @@ hiae_func hiae_k_aesni_skx_mac
     vpxorq 48(%rdx), %xmm0, %xmm16
     vaesenc %xmm4, %xmm0, %xmm3
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t261
+    jnz .Lhiae_aesni_skylake_avx512_t261
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t262
+    jnz .Lhiae_aesni_skylake_avx512_t262
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin4_244
+    jz .Lhiae_aesni_skylake_avx512_fin4_244
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -7618,15 +7618,15 @@ hiae_func hiae_k_aesni_skx_mac
     vpxorq %xmm15, %xmm1, %xmm17
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
-    jmp .Lhiae_aesni_skx_fin5_245
-.Lhiae_aesni_skx_t262:
+    jmp .Lhiae_aesni_skylake_avx512_fin5_245
+.Lhiae_aesni_skylake_avx512_t262:
     vpxorq %xmm21, %xmm20, %xmm4
     vpxorq 64(%rdx), %xmm23, %xmm23
     vpxorq 64(%rdx), %xmm1, %xmm17
     vaesenc 64(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin5_245
+    jz .Lhiae_aesni_skylake_avx512_fin5_245
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -7636,8 +7636,8 @@ hiae_func hiae_k_aesni_skx_mac
     vpxorq %xmm15, %xmm2, %xmm18
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm2, %xmm1
-    jmp .Lhiae_aesni_skx_fin6_246
-.Lhiae_aesni_skx_t261:
+    jmp .Lhiae_aesni_skylake_avx512_fin6_246
+.Lhiae_aesni_skylake_avx512_t261:
     vpxorq %xmm21, %xmm20, %xmm4
     vpxorq %xmm22, %xmm21, %xmm5
     vpxorq 64(%rdx), %xmm23, %xmm23
@@ -7649,9 +7649,9 @@ hiae_func hiae_k_aesni_skx_mac
     vaesenc %xmm4, %xmm1, %xmm0
     vaesenc %xmm5, %xmm2, %xmm1
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t263
+    jnz .Lhiae_aesni_skylake_avx512_t263
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin6_246
+    jz .Lhiae_aesni_skylake_avx512_fin6_246
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -7661,15 +7661,15 @@ hiae_func hiae_k_aesni_skx_mac
     vpxorq %xmm15, %xmm3, %xmm19
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
-    jmp .Lhiae_aesni_skx_fin7_247
-.Lhiae_aesni_skx_t263:
+    jmp .Lhiae_aesni_skylake_avx512_fin7_247
+.Lhiae_aesni_skylake_avx512_t263:
     vpxorq %xmm23, %xmm22, %xmm4
     vpxorq 96(%rdx), %xmm25, %xmm25
     vpxorq 96(%rdx), %xmm3, %xmm19
     vaesenc 96(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin7_247
+    jz .Lhiae_aesni_skylake_avx512_fin7_247
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -7679,8 +7679,8 @@ hiae_func hiae_k_aesni_skx_mac
     vpxorq %xmm15, %xmm0, %xmm20
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_fin8_248
-.Lhiae_aesni_skx_t256:
+    jmp .Lhiae_aesni_skylake_avx512_fin8_248
+.Lhiae_aesni_skylake_avx512_t256:
     vpxorq %xmm17, %xmm16, %xmm4
     vpxorq %xmm18, %xmm17, %xmm5
     vpxorq 0(%rdx), %xmm19, %xmm19
@@ -7722,13 +7722,13 @@ hiae_func hiae_k_aesni_skx_mac
     vaesenc %xmm5, %xmm3, %xmm2
     vaesenc %xmm6, %xmm0, %xmm3
     test $64, %cl
-    jnz .Lhiae_aesni_skx_t264
+    jnz .Lhiae_aesni_skylake_avx512_t264
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t265
+    jnz .Lhiae_aesni_skylake_avx512_t265
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t266
+    jnz .Lhiae_aesni_skylake_avx512_t266
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin8_248
+    jz .Lhiae_aesni_skylake_avx512_fin8_248
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -7738,15 +7738,15 @@ hiae_func hiae_k_aesni_skx_mac
     vpxorq %xmm15, %xmm1, %xmm21
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
-    jmp .Lhiae_aesni_skx_fin9_249
-.Lhiae_aesni_skx_t266:
+    jmp .Lhiae_aesni_skylake_avx512_fin9_249
+.Lhiae_aesni_skylake_avx512_t266:
     vpxorq %xmm25, %xmm24, %xmm4
     vpxorq 128(%rdx), %xmm27, %xmm27
     vpxorq 128(%rdx), %xmm1, %xmm21
     vaesenc 128(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin9_249
+    jz .Lhiae_aesni_skylake_avx512_fin9_249
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -7756,8 +7756,8 @@ hiae_func hiae_k_aesni_skx_mac
     vpxorq %xmm15, %xmm2, %xmm22
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm2, %xmm1
-    jmp .Lhiae_aesni_skx_fin10_250
-.Lhiae_aesni_skx_t265:
+    jmp .Lhiae_aesni_skylake_avx512_fin10_250
+.Lhiae_aesni_skylake_avx512_t265:
     vpxorq %xmm25, %xmm24, %xmm4
     vpxorq %xmm26, %xmm25, %xmm5
     vpxorq 128(%rdx), %xmm27, %xmm27
@@ -7769,9 +7769,9 @@ hiae_func hiae_k_aesni_skx_mac
     vaesenc %xmm4, %xmm1, %xmm0
     vaesenc %xmm5, %xmm2, %xmm1
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t267
+    jnz .Lhiae_aesni_skylake_avx512_t267
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin10_250
+    jz .Lhiae_aesni_skylake_avx512_fin10_250
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -7781,15 +7781,15 @@ hiae_func hiae_k_aesni_skx_mac
     vpxorq %xmm15, %xmm3, %xmm23
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
-    jmp .Lhiae_aesni_skx_fin11_251
-.Lhiae_aesni_skx_t267:
+    jmp .Lhiae_aesni_skylake_avx512_fin11_251
+.Lhiae_aesni_skylake_avx512_t267:
     vpxorq %xmm27, %xmm26, %xmm4
     vpxorq 160(%rdx), %xmm29, %xmm29
     vpxorq 160(%rdx), %xmm3, %xmm23
     vaesenc 160(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin11_251
+    jz .Lhiae_aesni_skylake_avx512_fin11_251
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -7799,8 +7799,8 @@ hiae_func hiae_k_aesni_skx_mac
     vpxorq %xmm15, %xmm0, %xmm24
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_fin12_252
-.Lhiae_aesni_skx_t264:
+    jmp .Lhiae_aesni_skylake_avx512_fin12_252
+.Lhiae_aesni_skylake_avx512_t264:
     vpxorq %xmm25, %xmm24, %xmm4
     vpxorq 128(%rdx), %xmm27, %xmm27
     vpxorq 144(%rdx), %xmm28, %xmm28
@@ -7822,11 +7822,11 @@ hiae_func hiae_k_aesni_skx_mac
     vpxorq 176(%rdx), %xmm0, %xmm24
     vaesenc %xmm4, %xmm0, %xmm3
     test $32, %cl
-    jnz .Lhiae_aesni_skx_t268
+    jnz .Lhiae_aesni_skylake_avx512_t268
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t269
+    jnz .Lhiae_aesni_skylake_avx512_t269
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin12_252
+    jz .Lhiae_aesni_skylake_avx512_fin12_252
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -7836,15 +7836,15 @@ hiae_func hiae_k_aesni_skx_mac
     vpxorq %xmm15, %xmm1, %xmm25
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
-    jmp .Lhiae_aesni_skx_fin13_253
-.Lhiae_aesni_skx_t269:
+    jmp .Lhiae_aesni_skylake_avx512_fin13_253
+.Lhiae_aesni_skylake_avx512_t269:
     vpxorq %xmm29, %xmm28, %xmm4
     vpxorq 192(%rdx), %xmm31, %xmm31
     vpxorq 192(%rdx), %xmm1, %xmm25
     vaesenc 192(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm1, %xmm0
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin13_253
+    jz .Lhiae_aesni_skylake_avx512_fin13_253
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -7854,8 +7854,8 @@ hiae_func hiae_k_aesni_skx_mac
     vpxorq %xmm15, %xmm2, %xmm26
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm2, %xmm1
-    jmp .Lhiae_aesni_skx_fin14_254
-.Lhiae_aesni_skx_t268:
+    jmp .Lhiae_aesni_skylake_avx512_fin14_254
+.Lhiae_aesni_skylake_avx512_t268:
     vpxorq %xmm29, %xmm28, %xmm4
     vpxorq %xmm30, %xmm29, %xmm5
     vpxorq 192(%rdx), %xmm31, %xmm31
@@ -7867,9 +7867,9 @@ hiae_func hiae_k_aesni_skx_mac
     vaesenc %xmm4, %xmm1, %xmm0
     vaesenc %xmm5, %xmm2, %xmm1
     test $16, %cl
-    jnz .Lhiae_aesni_skx_t270
+    jnz .Lhiae_aesni_skylake_avx512_t270
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin14_254
+    jz .Lhiae_aesni_skylake_avx512_fin14_254
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -7879,15 +7879,15 @@ hiae_func hiae_k_aesni_skx_mac
     vpxorq %xmm15, %xmm3, %xmm27
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
-    jmp .Lhiae_aesni_skx_fin15_255
-.Lhiae_aesni_skx_t270:
+    jmp .Lhiae_aesni_skylake_avx512_fin15_255
+.Lhiae_aesni_skylake_avx512_t270:
     vpxorq %xmm31, %xmm30, %xmm4
     vpxorq 224(%rdx), %xmm17, %xmm17
     vpxorq 224(%rdx), %xmm3, %xmm27
     vaesenc 224(%rdx), %xmm4, %xmm4
     vaesenc %xmm4, %xmm3, %xmm2
     test %r11d, %r11d
-    jz .Lhiae_aesni_skx_fin15_255
+    jz .Lhiae_aesni_skylake_avx512_fin15_255
     mov $0xffff, %eax
     bzhi %r11d, %eax, %eax
     kmovw %eax, %k1
@@ -7897,10 +7897,10 @@ hiae_func hiae_k_aesni_skx_mac
     vpxorq %xmm15, %xmm0, %xmm28
     vaesenc %xmm15, %xmm4, %xmm4
     vaesenc %xmm4, %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_fin0_240
-.Lhiae_aesni_skx_fin0_240:
-    jmp .Lhiae_aesni_skx_final236
-.Lhiae_aesni_skx_fin1_241:
+    jmp .Lhiae_aesni_skylake_avx512_fin0_240
+.Lhiae_aesni_skylake_avx512_fin0_240:
+    jmp .Lhiae_aesni_skylake_avx512_final236
+.Lhiae_aesni_skylake_avx512_fin1_241:
     vmovdqa64 %xmm17, %xmm16
     vmovdqa64 %xmm18, %xmm17
     vmovdqa64 %xmm19, %xmm18
@@ -7917,8 +7917,8 @@ hiae_func hiae_k_aesni_skx_mac
     vmovdqa %xmm2, %xmm1
     vmovdqa %xmm3, %xmm2
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_final236
-.Lhiae_aesni_skx_fin2_242:
+    jmp .Lhiae_aesni_skylake_avx512_final236
+.Lhiae_aesni_skylake_avx512_fin2_242:
     vmovdqa64 %xmm18, %xmm16
     vmovdqa64 %xmm19, %xmm17
     vmovdqa64 %xmm20, %xmm18
@@ -7936,8 +7936,8 @@ hiae_func hiae_k_aesni_skx_mac
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final236
-.Lhiae_aesni_skx_fin3_243:
+    jmp .Lhiae_aesni_skylake_avx512_final236
+.Lhiae_aesni_skylake_avx512_fin3_243:
     vmovdqa64 %xmm19, %xmm16
     vmovdqa64 %xmm20, %xmm17
     vmovdqa64 %xmm21, %xmm18
@@ -7954,8 +7954,8 @@ hiae_func hiae_k_aesni_skx_mac
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final236
-.Lhiae_aesni_skx_fin4_244:
+    jmp .Lhiae_aesni_skylake_avx512_final236
+.Lhiae_aesni_skylake_avx512_fin4_244:
     vmovdqa64 %xmm21, %xmm17
     vmovdqa64 %xmm22, %xmm18
     vmovdqa64 %xmm23, %xmm19
@@ -7970,8 +7970,8 @@ hiae_func hiae_k_aesni_skx_mac
     vmovdqa64 %xmm28, %xmm24
     vmovdqa64 %xmm16, %xmm28
     vmovdqa64 %xmm0, %xmm16
-    jmp .Lhiae_aesni_skx_final236
-.Lhiae_aesni_skx_fin5_245:
+    jmp .Lhiae_aesni_skylake_avx512_final236
+.Lhiae_aesni_skylake_avx512_fin5_245:
     vmovdqa64 %xmm23, %xmm18
     vmovdqa64 %xmm24, %xmm19
     vmovdqa64 %xmm25, %xmm20
@@ -7988,8 +7988,8 @@ hiae_func hiae_k_aesni_skx_mac
     vmovdqa %xmm2, %xmm1
     vmovdqa %xmm3, %xmm2
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_final236
-.Lhiae_aesni_skx_fin6_246:
+    jmp .Lhiae_aesni_skylake_avx512_final236
+.Lhiae_aesni_skylake_avx512_fin6_246:
     vmovdqa64 %xmm25, %xmm19
     vmovdqa64 %xmm26, %xmm20
     vmovdqa64 %xmm27, %xmm21
@@ -8007,8 +8007,8 @@ hiae_func hiae_k_aesni_skx_mac
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final236
-.Lhiae_aesni_skx_fin7_247:
+    jmp .Lhiae_aesni_skylake_avx512_final236
+.Lhiae_aesni_skylake_avx512_fin7_247:
     vmovdqa64 %xmm27, %xmm20
     vmovdqa64 %xmm28, %xmm21
     vmovdqa64 %xmm29, %xmm22
@@ -8025,8 +8025,8 @@ hiae_func hiae_k_aesni_skx_mac
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final236
-.Lhiae_aesni_skx_fin8_248:
+    jmp .Lhiae_aesni_skylake_avx512_final236
+.Lhiae_aesni_skylake_avx512_fin8_248:
     vmovdqa64 %xmm29, %xmm21
     vmovdqa64 %xmm30, %xmm22
     vmovdqa64 %xmm31, %xmm23
@@ -8045,8 +8045,8 @@ hiae_func hiae_k_aesni_skx_mac
     vmovdqa64 %xmm28, %xmm0
     vmovdqa64 %xmm20, %xmm28
     vmovdqa64 %xmm0, %xmm20
-    jmp .Lhiae_aesni_skx_final236
-.Lhiae_aesni_skx_fin9_249:
+    jmp .Lhiae_aesni_skylake_avx512_final236
+.Lhiae_aesni_skylake_avx512_fin9_249:
     vmovdqa64 %xmm31, %xmm22
     vmovdqa64 %xmm16, %xmm23
     vmovdqa64 %xmm25, %xmm16
@@ -8063,8 +8063,8 @@ hiae_func hiae_k_aesni_skx_mac
     vmovdqa %xmm2, %xmm1
     vmovdqa %xmm3, %xmm2
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_final236
-.Lhiae_aesni_skx_fin10_250:
+    jmp .Lhiae_aesni_skylake_avx512_final236
+.Lhiae_aesni_skylake_avx512_fin10_250:
     vmovdqa64 %xmm17, %xmm23
     vmovdqa64 %xmm27, %xmm17
     vmovdqa64 %xmm18, %xmm24
@@ -8082,8 +8082,8 @@ hiae_func hiae_k_aesni_skx_mac
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final236
-.Lhiae_aesni_skx_fin11_251:
+    jmp .Lhiae_aesni_skylake_avx512_final236
+.Lhiae_aesni_skylake_avx512_fin11_251:
     vmovdqa64 %xmm19, %xmm24
     vmovdqa64 %xmm30, %xmm19
     vmovdqa64 %xmm20, %xmm25
@@ -8100,8 +8100,8 @@ hiae_func hiae_k_aesni_skx_mac
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final236
-.Lhiae_aesni_skx_fin12_252:
+    jmp .Lhiae_aesni_skylake_avx512_final236
+.Lhiae_aesni_skylake_avx512_fin12_252:
     vmovdqa64 %xmm21, %xmm25
     vmovdqa64 %xmm17, %xmm21
     vmovdqa64 %xmm29, %xmm17
@@ -8116,8 +8116,8 @@ hiae_func hiae_k_aesni_skx_mac
     vmovdqa64 %xmm20, %xmm24
     vmovdqa64 %xmm16, %xmm20
     vmovdqa64 %xmm0, %xmm16
-    jmp .Lhiae_aesni_skx_final236
-.Lhiae_aesni_skx_fin13_253:
+    jmp .Lhiae_aesni_skylake_avx512_final236
+.Lhiae_aesni_skylake_avx512_fin13_253:
     vmovdqa64 %xmm23, %xmm26
     vmovdqa64 %xmm20, %xmm23
     vmovdqa64 %xmm17, %xmm20
@@ -8134,8 +8134,8 @@ hiae_func hiae_k_aesni_skx_mac
     vmovdqa %xmm2, %xmm1
     vmovdqa %xmm3, %xmm2
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_skx_final236
-.Lhiae_aesni_skx_fin14_254:
+    jmp .Lhiae_aesni_skylake_avx512_final236
+.Lhiae_aesni_skylake_avx512_fin14_254:
     vmovdqa64 %xmm25, %xmm27
     vmovdqa64 %xmm23, %xmm25
     vmovdqa64 %xmm21, %xmm23
@@ -8153,8 +8153,8 @@ hiae_func hiae_k_aesni_skx_mac
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final236
-.Lhiae_aesni_skx_fin15_255:
+    jmp .Lhiae_aesni_skylake_avx512_final236
+.Lhiae_aesni_skylake_avx512_fin15_255:
     vmovdqa64 %xmm27, %xmm28
     vmovdqa64 %xmm26, %xmm27
     vmovdqa64 %xmm25, %xmm26
@@ -8171,8 +8171,8 @@ hiae_func hiae_k_aesni_skx_mac
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_skx_final236
-.Lhiae_aesni_skx_final236:
+    jmp .Lhiae_aesni_skylake_avx512_final236
+.Lhiae_aesni_skylake_avx512_final236:
     shl $3, %rdi
     vmovq %rdi, %xmm15
     vmovdqu %xmm15, -16(%rsp)
@@ -8308,30 +8308,30 @@ hiae_func hiae_k_aesni_skx_mac
     vpxor %xmm15, %xmm6, %xmm0
     vmovdqu %xmm0, (%r8)
     ret
-hiae_endfunc hiae_k_aesni_skx_mac
+hiae_endfunc hiae_k_aesni_skylake_avx512_mac
 
 
     HIAE_RODATA
     .p2align 4
-.Lhiae_aesni_skx_c0:
+.Lhiae_aesni_skylake_avx512_c0:
     .byte 0x32, 0x43, 0xf6, 0xa8, 0x88, 0x5a, 0x30, 0x8d, 0x31, 0x31, 0x98, 0xa2, 0xe0, 0x37, 0x07, 0x34
     .p2align 4
-.Lhiae_aesni_skx_c1:
+.Lhiae_aesni_skylake_avx512_c1:
     .byte 0x4a, 0x40, 0x93, 0x82, 0x22, 0x99, 0xf3, 0x1d, 0x00, 0x82, 0xef, 0xa9, 0x8e, 0xc4, 0xe6, 0xc8
     .p2align 4
-.Lhiae_aesni_skx_c2:
+.Lhiae_aesni_skylake_avx512_c2:
     .byte 0x78, 0x03, 0x65, 0x2a, 0xaa, 0xc3, 0xc3, 0x90, 0x31, 0xb3, 0x77, 0x0b, 0x6e, 0xf3, 0xe1, 0xfc
     .p2align 4
-.Lhiae_aesni_skx_cz:
+.Lhiae_aesni_skylake_avx512_cz:
     .byte 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
     .p2align 4
-.Lhiae_aesni_skx_c4:
+.Lhiae_aesni_skylake_avx512_c4:
     .byte 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63
     .p2align 4
-.Lhiae_aesni_skx_c5:
+.Lhiae_aesni_skylake_avx512_c5:
     .byte 0x54, 0x54, 0xa8, 0x7f, 0xe9, 0x80, 0x1e, 0xab, 0xaf, 0x6a, 0xf0, 0xd2, 0xad, 0x30, 0xc5, 0xb9
     .p2align 4
-.Lhiae_aesni_skx_c6:
+.Lhiae_aesni_skylake_avx512_c6:
     .byte 0xa9, 0x83, 0xbe, 0x9b, 0x95, 0x2f, 0xb2, 0x15, 0x9a, 0x80, 0x2b, 0x36, 0xf7, 0xcf, 0x64, 0x92
 #endif
 HIAE_ASM_FILE_END

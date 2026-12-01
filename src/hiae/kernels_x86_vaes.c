@@ -21,17 +21,17 @@
                                                         HIAE_KERNEL_FNS(id),                 \
                                                         HIAE_KERNEL_FUSED_FNS(id) }
 
-HIAE_VAES_SET(vaes_zen4, "vaes-zen4");
-HIAE_VAES_SET(vaes_zen5, "vaes-zen5");
-HIAE_VAES_SET(vaes_icl, "vaes-icl");
-HIAE_VAES_SET(vaes_spr, "vaes-spr");
+HIAE_VAES_SET(vaes_znver4, "vaes-znver4");
+HIAE_VAES_SET(vaes_znver5, "vaes-znver5");
+HIAE_VAES_SET(vaes_icelake_server, "vaes-icelake-server");
+HIAE_VAES_SET(vaes_sapphirerapids, "vaes-sapphirerapids");
 HIAE_VAES_SET(vaes_generic, "vaes-generic");
 #endif
 
 const hiae_kernel_t *const hiae_kernels_x86_vaes[] = {
 #ifdef HIAE_X86_KERNELS
-    &hiae_kernel_vaes_zen4, &hiae_kernel_vaes_zen5, &hiae_kernel_vaes_icl,
-    &hiae_kernel_vaes_spr,    &hiae_kernel_vaes_generic,
+    &hiae_kernel_vaes_znver4, &hiae_kernel_vaes_znver5, &hiae_kernel_vaes_icelake_server,
+    &hiae_kernel_vaes_sapphirerapids,    &hiae_kernel_vaes_generic,
 #endif
     NULL
 };
@@ -45,17 +45,17 @@ hiae_pick_x86_vaes(enum hiae_uarch uarch, unsigned features)
     const hiae_kernel_t *k;
     switch (uarch) {
     case HIAE_UARCH_ZEN4:
-        k = &hiae_kernel_vaes_zen4;
+        k = &hiae_kernel_vaes_znver4;
         break;
     case HIAE_UARCH_ZEN5:
     case HIAE_UARCH_ZEN5C:
-        k = &hiae_kernel_vaes_zen5;
+        k = &hiae_kernel_vaes_znver5;
         break;
     case HIAE_UARCH_ICL:
-        k = &hiae_kernel_vaes_icl;
+        k = &hiae_kernel_vaes_icelake_server;
         break;
     case HIAE_UARCH_SPR:
-        k = &hiae_kernel_vaes_spr;
+        k = &hiae_kernel_vaes_sapphirerapids;
         break;
     default:
         k = &hiae_kernel_vaes_generic;

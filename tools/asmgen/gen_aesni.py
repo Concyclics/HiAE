@@ -614,8 +614,8 @@ def make_sets():
     pol_init = Policy(y_eager=False, e_eager=False, x="use", aes_reuse=OPT["skx_init_reuse"] == "1",
                       split=int(OPT["skx_init_split"]))
     pol_fin = Policy(y_eager=False, e_eager=False, x="use", split=3)
-    sets["aesni_skx"] = KernelSet(
-        "aesni_skx", SKX, list(range(32)), list(range(16)), True,
+    sets["aesni_skylake_avx512"] = KernelSet(
+        "aesni_skylake_avx512", SKX, list(range(32)), list(range(16)), True,
         {"absorb": Phase(skx, pol_abs), "enc": Phase(skx, pol_enc), "dec": Phase(skx, pol_dec)},
         pol_init, pol_fin,
         identity_layout(), identity_layout(),
@@ -633,8 +633,8 @@ def make_sets():
     pz_init = Policy(y_eager=False, e_eager=False, x="use",
                      aes_reuse=OPT["z_init_reuse"] == "1", split=int(OPT["z_init_split"]))
     pz_fin = Policy(y_eager=False, e_eager=False, x="use")
-    sets["aesni_zen3"] = KernelSet(
-        "aesni_zen3", ZEN3, list(range(16)), list(range(16)), False,
+    sets["aesni_znver3"] = KernelSet(
+        "aesni_znver3", ZEN3, list(range(16)), list(range(16)), False,
         {"absorb": Phase(bor, pz_abs), "enc": Phase(bor, pz_enc),
          "dec": Phase(lan if zdx[0] == "lan" else bor, pz_dec)},
         pz_init, pz_fin, identity_layout(), identity_layout(),

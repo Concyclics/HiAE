@@ -19,12 +19,12 @@ CONFIGS = [
     # code everywhere. Ternlog sources other than the destination have
     # latency 2: the newest plaintext enters the decryption chain through
     # the ternlog destination.
-    dict(id='vaes_zen4', file='hiae_vaes_zen4.S', model='tunedlike', dec_chain='tern_dst',
+    dict(id='vaes_znver4', file='hiae_vaes_znver4.S', model='tunedlike', dec_chain='tern_dst',
          unroll=4, desc='AMD Zen 4 (EPYC 9004, Ryzen 7000).'),
     # Zen 5: native 512-bit; packed encryption from the smallest length the
     # packed path takes (208 B: +9% at 256 B), 128-bit absorption (already
     # at the AES latency bound), 2-cycle integer latency.
-    dict(id='vaes_zen5', file='hiae_vaes_zen5.S', model='tunedlike', pmodel='zen5',
+    dict(id='vaes_znver5', file='hiae_vaes_znver5.S', model='tunedlike', pmodel='zen5',
          dec_chain='tern_dst', packed_enc=1, pmin_enc=208, pmin_fenc=1536,
          pk_idx='mov', pk_mvp='shuf',
          desc='AMD Zen 5 / Zen 5c (EPYC 9005, Ryzen 9000).'),
@@ -32,21 +32,24 @@ CONFIGS = [
     # AES<->ALU round trip, few load slots: packed encryption and (long)
     # absorption with the gather index in a register and M[3g+1..] from a
     # lane shift.
-    dict(id='vaes_icl', file='hiae_vaes_icl.S', model='tunedlike', pmodel='icl', dec_chain='tern',
+    dict(id='vaes_icelake_server', file='hiae_vaes_icelake_server.S', model='tunedlike', pmodel='icl', dec_chain='tern',
          packed_enc=1, packed_absorb=1, pmin_enc=1536, pmin_fenc=1536, pmin_abs=3072,
          pmin_fabs=3072, pk_idx='mov', pk_mvp='shuf',
          desc='Intel Ice Lake / Tiger Lake / Rocket Lake.'),
     # Sapphire Rapids eliminates the register move: decryption as on Zen.
-    dict(id='vaes_spr', file='hiae_vaes_spr.S', model='tunedlike', pmodel='icl', dec_chain='tern_dst',
+    dict(id='vaes_sapphirerapids', file='hiae_vaes_sapphirerapids.S', model='tunedlike', pmodel='icl', dec_chain='tern_dst',
          packed_enc=1, packed_absorb=1, pmin_enc=1536, pmin_fenc=1536, pmin_abs=3072,
          pmin_fabs=3072, pk_idx='mov', pk_mvp='shuf',
          desc='Intel Sapphire Rapids / Emerald Rapids / Granite Rapids.'),
-    # Unknown / future cores: packed encryption only for long messages,
-    # 128-bit absorption. Decryption puts the newest plaintext in the
+    # Unknown / future cores: packed encryption only for long messages and
+    # packed absorption from 3 KiB (+18-25% MAC on Ice Lake / Sapphire
+    # Rapids, neutral where 128-bit absorption is already at the AES latency
+    # bound). Decryption puts the newest plaintext in the
     # ternlog destination behind a register move: best on Zen 4/5 and on
     # Sapphire Rapids (moves eliminated); the alternatives cost 2-7% there.
     dict(id='vaes_generic', file='hiae_vaes_generic.S', model='tunedlike', pmodel='zen5',
          dec_chain='tern_dst', packed_enc=1, pmin_enc=1024, pmin_fenc=1536,
+         packed_absorb=1, pmin_abs=3072, pmin_fabs=3072,
          pk_idx='mov', pk_mvp='shuf',
          desc='Any VAES+AVX512 CPU (unknown or future cores): conservative schedule, '
               'no instruction that is slow on either vendor on a critical path.'),

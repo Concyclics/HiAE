@@ -74,7 +74,7 @@ typedef void (*hiae_k_mac_fn)(const uint8_t *key, const uint8_t *nonce, const ui
                               size_t len, uint8_t *tag);
 
 typedef struct hiae_kernel {
-    const char        *name;     /* unique, e.g. "vaes-zen4" */
+    const char        *name;     /* unique, e.g. "vaes-znver4" */
     unsigned           families; /* HIAE_KFAM_* */
     unsigned           features; /* HIAE_FEAT_* required in addition to the backend's */
     hiae_k_init_fn     init;

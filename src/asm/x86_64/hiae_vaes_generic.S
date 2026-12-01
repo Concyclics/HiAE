@@ -134,6 +134,336 @@ hiae_endfunc hiae_k_vaes_generic_init
 hiae_func hiae_k_vaes_generic_absorb
     testq %rdx, %rdx
     jz .Lzero_1
+    cmpq $3072, %rdx
+    jb .Lpskip_2
+    vmovdqu (%rdi), %xmm0
+    vmovdqu 16(%rdi), %xmm1
+    vmovdqu 32(%rdi), %xmm2
+    vmovdqu 48(%rdi), %xmm3
+    vmovdqu 64(%rdi), %xmm4
+    vmovdqu 80(%rdi), %xmm5
+    vmovdqu 96(%rdi), %xmm6
+    vmovdqu 112(%rdi), %xmm7
+    vmovdqu 128(%rdi), %xmm8
+    vmovdqu 144(%rdi), %xmm9
+    vmovdqu 160(%rdi), %xmm10
+    vmovdqu 176(%rdi), %xmm11
+    vmovdqu 192(%rdi), %xmm12
+    vmovdqu 208(%rdi), %xmm13
+    vmovdqu 224(%rdi), %xmm14
+    vmovdqu 240(%rdi), %xmm15
+    movl $0x3f, %eax
+    kmovw %eax, %k2
+    vinserti32x4 $1, %xmm10, %zmm9, %zmm20
+    vinserti32x4 $1, %xmm11, %zmm10, %zmm26
+    vpxorq %xmm1, %xmm0, %xmm28
+    vpxorq %xmm2, %xmm1, %xmm17
+    vpxorq %xmm3, %xmm2, %xmm23
+    vinserti32x4 $1, %xmm7, %zmm6, %zmm19
+    vinserti32x4 $1, %xmm4, %zmm3, %zmm18
+    vinserti32x4 $2, %xmm11, %zmm20, %zmm20
+    vinserti32x4 $2, %xmm12, %zmm26, %zmm26
+    vpxorq (%rsi), %xmm23, %xmm23
+    vinserti32x4 $1, %xmm17, %zmm28, %zmm28
+    vinserti32x4 $1, %xmm14, %zmm13, %zmm14
+    vinserti32x4 $3, %xmm12, %zmm20, %zmm20
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm12
+    vinserti32x4 $2, %xmm8, %zmm19, %zmm19
+    vinserti32x4 $1, %xmm8, %zmm7, %zmm25
+    vinserti32x4 $2, %xmm5, %zmm18, %zmm18
+    vinserti32x4 $1, %xmm5, %zmm4, %zmm24
+    vinserti32x4 $2, %xmm23, %zmm28, %zmm28
+    vinserti32x4 $2, %xmm15, %zmm14, %zmm14
+    vinserti32x4 $3, %xmm9, %zmm19, %zmm19
+    vinserti32x4 $2, %xmm9, %zmm25, %zmm25
+    vinserti32x4 $3, %xmm6, %zmm18, %zmm18
+    vinserti32x4 $2, %xmm6, %zmm24, %zmm24
+    jmp .Lptest_4
+    .p2align 5
+.Lploop_3:
+    vmovdqu64 (%rsi), %zmm0
+    vmovdqu64 48(%rsi), %zmm1
+    vmovdqa64 %zmm26, %zmm21
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vpxorq %zmm0, %zmm14, %zmm27
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqa64 %zmm27, %zmm16
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vmovdqu64 96(%rsi), %zmm0
+    vpternlogq $150, %zmm9, %zmm1, %zmm25
+    vpxorq %zmm18, %zmm24, %zmm29
+    vpxorq %zmm1, %zmm30, %zmm22
+    vpxorq %zmm19, %zmm25, %zmm28
+    vaesenc %zmm1, %zmm29, %zmm3
+    vmovdqu64 144(%rsi), %zmm1
+    vpermt2q %zmm22, %zmm12, %zmm16
+    vmovdqa64 %zmm22, %zmm17
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vaesenc %zmm3, %zmm30, %zmm14
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpxorq %zmm0, %zmm14, %zmm23
+    vpternlogq $150, %zmm8, %zmm0, %zmm26
+    vmovdqu64 192(%rsi), %zmm0
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpxorq %zmm20, %zmm26, %zmm29
+    vpermt2q %zmm23, %zmm12, %zmm17
+    vmovdqa64 %zmm23, %zmm18
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpternlogq $150, %zmm9, %zmm1, %zmm27
+    vpxorq %zmm1, %zmm30, %zmm24
+    vmovdqu64 240(%rsi), %zmm1
+    vpxorq %zmm21, %zmm27, %zmm28
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vpermt2q %zmm24, %zmm12, %zmm18
+    vmovdqa64 %zmm24, %zmm19
+    vaesenc %zmm3, %zmm30, %zmm14
+    vaesenc %zmm0, %zmm28, %zmm2
+    vpternlogq $150, %zmm8, %zmm0, %zmm22
+    vaesenc %zmm2, %zmm14, %zmm30
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpxorq %zmm0, %zmm14, %zmm25
+    vpxorq %zmm16, %zmm22, %zmm29
+    vpermt2q %zmm25, %zmm12, %zmm19
+    vmovdqa64 %zmm25, %zmm20
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpxorq %zmm1, %zmm30, %zmm26
+    vpternlogq $150, %zmm9, %zmm1, %zmm23
+    vpermt2q %zmm26, %zmm12, %zmm20
+    vpxorq %zmm17, %zmm23, %zmm28
+    vaesenc %zmm3, %zmm30, %zmm14
+    addq $288, %rsi
+    subq $288, %rdx
+.Lptest_4:
+    cmpq $304, %rdx
+    jae .Lploop_3
+    cmpq $256, %rdx
+    jae .Lpep5_11
+    cmpq $208, %rdx
+    jae .Lpep4_10
+    cmpq $160, %rdx
+    jae .Lpep3_9
+    cmpq $112, %rdx
+    jae .Lpep2_8
+    cmpq $64, %rdx
+    jae .Lpep1_7
+    jmp .Lpep0_6
+.Lpep0_6:
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    vmovdqa64 %zmm17, %zmm6
+    vpxorq %zmm1, %zmm6, %zmm6{%k2}
+    vmovdqu64 %zmm24, 64(%rdi)
+    vmovdqu64 %zmm25, 112(%rdi)
+    vmovdqu64 %zmm26, 160(%rdi)
+    vmovdqu64 %zmm6, (%rdi)
+    vpermi2q %zmm14, %zmm26, %zmm7
+    vmovdqu64 %zmm7, 192(%rdi)
+    jmp .Lpdone_5
+.Lpep1_7:
+    vmovdqu64 (%rsi), %zmm0
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    vmovdqa64 %zmm26, %zmm21
+    vmovdqa64 %zmm18, %zmm6
+    vmovdqu64 %zmm25, 64(%rdi)
+    vmovdqu64 %zmm26, 112(%rdi)
+    vaesenc %zmm0, %zmm28, %zmm2
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vpxorq %zmm0, %zmm14, %zmm27
+    vpxorq %zmm0, %zmm6, %zmm6{%k2}
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqu64 %zmm6, (%rdi)
+    vmovdqu64 %zmm27, 160(%rdi)
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vpxorq %zmm18, %zmm24, %zmm29
+    vpermi2q %zmm30, %zmm27, %zmm7
+    vmovdqu64 %zmm7, 192(%rdi)
+    addq $48, %rsi
+    subq $48, %rdx
+    jmp .Lpdone_5
+.Lpep2_8:
+    vmovdqu64 (%rsi), %zmm0
+    vmovdqu64 48(%rsi), %zmm1
+    vmovdqa64 %zmm26, %zmm21
+    vmovdqa64 %zmm19, %zmm6
+    vmovdqu64 %zmm26, 64(%rdi)
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vpxorq %zmm0, %zmm14, %zmm27
+    vpxorq %zmm1, %zmm6, %zmm6{%k2}
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqa64 %zmm27, %zmm16
+    vmovdqu64 %zmm6, (%rdi)
+    vmovdqu64 %zmm27, 112(%rdi)
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vpternlogq $150, %zmm9, %zmm1, %zmm25
+    vpxorq %zmm18, %zmm24, %zmm29
+    vpxorq %zmm1, %zmm30, %zmm22
+    vpxorq %zmm19, %zmm25, %zmm28
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpermt2q %zmm22, %zmm12, %zmm16
+    vmovdqu64 %zmm22, 160(%rdi)
+    vaesenc %zmm3, %zmm30, %zmm14
+    vpermi2q %zmm14, %zmm22, %zmm7
+    vmovdqu64 %zmm7, 192(%rdi)
+    addq $96, %rsi
+    subq $96, %rdx
+    jmp .Lpdone_5
+.Lpep3_9:
+    vmovdqu64 (%rsi), %zmm0
+    vmovdqu64 48(%rsi), %zmm1
+    vmovdqa64 %zmm26, %zmm21
+    vmovdqa64 %zmm20, %zmm6
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    valignq $2, %zmm0, %zmm0, %zmm8
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vaesenc %zmm0, %zmm28, %zmm2
+    vpxorq %zmm0, %zmm14, %zmm27
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqa64 %zmm27, %zmm16
+    vmovdqu64 %zmm27, 64(%rdi)
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vmovdqu64 96(%rsi), %zmm0
+    vpternlogq $150, %zmm9, %zmm1, %zmm25
+    vpxorq %zmm18, %zmm24, %zmm29
+    vpxorq %zmm19, %zmm25, %zmm28
+    vpxorq %zmm1, %zmm30, %zmm22
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpermt2q %zmm22, %zmm12, %zmm16
+    vmovdqa64 %zmm22, %zmm17
+    vmovdqu64 %zmm22, 112(%rdi)
+    vaesenc %zmm0, %zmm28, %zmm2
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vpxorq %zmm0, %zmm6, %zmm6{%k2}
+    vaesenc %zmm3, %zmm30, %zmm14
+    vmovdqu64 %zmm6, (%rdi)
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpxorq %zmm0, %zmm14, %zmm23
+    vpternlogq $150, %zmm8, %zmm0, %zmm26
+    vpermt2q %zmm23, %zmm12, %zmm17
+    vpxorq %zmm20, %zmm26, %zmm29
+    vmovdqu64 %zmm23, 160(%rdi)
+    vpermi2q %zmm30, %zmm23, %zmm7
+    vmovdqu64 %zmm7, 192(%rdi)
+    addq $144, %rsi
+    subq $144, %rdx
+    jmp .Lpdone_5
+.Lpep4_10:
+    vmovdqu64 (%rsi), %zmm0
+    vmovdqu64 48(%rsi), %zmm1
+    vmovdqa64 %zmm26, %zmm21
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vpxorq %zmm0, %zmm14, %zmm27
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqa64 %zmm27, %zmm16
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vmovdqu64 96(%rsi), %zmm0
+    vpternlogq $150, %zmm9, %zmm1, %zmm25
+    vpxorq %zmm18, %zmm24, %zmm29
+    vmovdqa64 %zmm21, %zmm6
+    vpxorq %zmm1, %zmm30, %zmm22
+    vpxorq %zmm19, %zmm25, %zmm28
+    vaesenc %zmm1, %zmm29, %zmm3
+    vmovdqu64 144(%rsi), %zmm1
+    vpermt2q %zmm22, %zmm12, %zmm16
+    vmovdqa64 %zmm22, %zmm17
+    vmovdqu64 %zmm22, 64(%rdi)
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vaesenc %zmm3, %zmm30, %zmm14
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpxorq %zmm1, %zmm6, %zmm6{%k2}
+    vpternlogq $150, %zmm8, %zmm0, %zmm26
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpxorq %zmm0, %zmm14, %zmm23
+    vmovdqu64 %zmm6, (%rdi)
+    vpxorq %zmm20, %zmm26, %zmm29
+    vpermt2q %zmm23, %zmm12, %zmm17
+    vmovdqa64 %zmm23, %zmm18
+    vmovdqu64 %zmm23, 112(%rdi)
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpxorq %zmm1, %zmm30, %zmm24
+    vpternlogq $150, %zmm9, %zmm1, %zmm27
+    vpermt2q %zmm24, %zmm12, %zmm18
+    vpxorq %zmm21, %zmm27, %zmm28
+    vmovdqu64 %zmm24, 160(%rdi)
+    vaesenc %zmm3, %zmm30, %zmm14
+    vpermi2q %zmm14, %zmm24, %zmm7
+    vmovdqu64 %zmm7, 192(%rdi)
+    addq $192, %rsi
+    subq $192, %rdx
+    jmp .Lpdone_5
+.Lpep5_11:
+    vmovdqu64 (%rsi), %zmm0
+    vmovdqu64 48(%rsi), %zmm1
+    vmovdqa64 %zmm26, %zmm21
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpxorq %zmm0, %zmm14, %zmm27
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqa64 %zmm27, %zmm16
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vmovdqu64 96(%rsi), %zmm0
+    vpternlogq $150, %zmm9, %zmm1, %zmm25
+    vpxorq %zmm18, %zmm24, %zmm29
+    vpxorq %zmm19, %zmm25, %zmm28
+    vpxorq %zmm1, %zmm30, %zmm22
+    vaesenc %zmm1, %zmm29, %zmm3
+    vmovdqu64 144(%rsi), %zmm1
+    vpermt2q %zmm22, %zmm12, %zmm16
+    vmovdqa64 %zmm22, %zmm17
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vaesenc %zmm3, %zmm30, %zmm14
+    vmovdqa64 %zmm16, %zmm6
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpternlogq $150, %zmm8, %zmm0, %zmm26
+    vpxorq %zmm0, %zmm14, %zmm23
+    vmovdqu64 192(%rsi), %zmm0
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpxorq %zmm20, %zmm26, %zmm29
+    vpermt2q %zmm23, %zmm12, %zmm17
+    vmovdqa64 %zmm23, %zmm18
+    vmovdqu64 %zmm23, 64(%rdi)
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpternlogq $150, %zmm9, %zmm1, %zmm27
+    vpxorq %zmm1, %zmm30, %zmm24
+    vpxorq %zmm21, %zmm27, %zmm28
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vpermt2q %zmm24, %zmm12, %zmm18
+    vmovdqa64 %zmm24, %zmm19
+    vpxorq %zmm0, %zmm6, %zmm6{%k2}
+    vmovdqu64 %zmm24, 112(%rdi)
+    vaesenc %zmm3, %zmm30, %zmm14
+    vaesenc %zmm0, %zmm28, %zmm2
+    vmovdqu64 %zmm6, (%rdi)
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpxorq %zmm0, %zmm14, %zmm25
+    vpternlogq $150, %zmm8, %zmm0, %zmm22
+    vpermt2q %zmm25, %zmm12, %zmm19
+    vpxorq %zmm16, %zmm22, %zmm29
+    vmovdqu64 %zmm25, 160(%rdi)
+    vpermi2q %zmm30, %zmm25, %zmm7
+    vmovdqu64 %zmm7, 192(%rdi)
+    addq $240, %rsi
+    subq $240, %rdx
+    jmp .Lpdone_5
+.Lpdone_5:
+.Lpskip_2:
     vmovdqu (%rdi), %xmm0
     vmovdqu 16(%rdi), %xmm1
     vmovdqu 32(%rdi), %xmm2
@@ -151,9 +481,9 @@ hiae_func hiae_k_vaes_generic_absorb
     vmovdqu 224(%rdi), %xmm14
     vmovdqu 240(%rdi), %xmm15
     cmpq $256, %rdx
-    jb .Ltail_2
+    jb .Ltail_12
     .p2align 5
-.Lloop_3:
+.Lloop_13:
     vmovdqu64 (%rsi), %xmm16
     vmovdqu64 16(%rsi), %xmm17
     vmovdqu64 32(%rsi), %xmm18
@@ -253,22 +583,22 @@ hiae_func hiae_k_vaes_generic_absorb
     addq $256, %rsi
     subq $256, %rdx
     cmpq $256, %rdx
-    jae .Lloop_3
-.Ltail_2:
+    jae .Lloop_13
+.Ltail_12:
     testq %rdx, %rdx
-    jz .Lfin0_4
+    jz .Lfin0_14
     testb $128, %dl
-    jnz .Ldo_5
+    jnz .Ldo_15
     testb $64, %dl
-    jnz .Ldo_6
+    jnz .Ldo_16
     testb $32, %dl
-    jnz .Ldo_7
+    jnz .Ldo_17
     testb $16, %dl
-    jnz .Ldo_8
+    jnz .Ldo_18
     testb $15, %dl
-    jnz .Lpart_9
-    jmp .Lfin0_4
-.Lpart_9:
+    jnz .Lpart_19
+    jmp .Lfin0_14
+.Lpart_19:
     movl %edx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -280,8 +610,8 @@ hiae_func hiae_k_vaes_generic_absorb
     vpxorq %xmm16, %xmm3, %xmm3
     vaesenc %xmm20, %xmm13, %xmm0
     vpxorq %xmm16, %xmm13, %xmm13
-    jmp .Lfin1_10
-.Ldo_8:
+    jmp .Lfin1_20
+.Ldo_18:
     vmovdqu64 (%rsi), %xmm16
     vpxorq %xmm1, %xmm0, %xmm20
     vaesenc %xmm16, %xmm20, %xmm20
@@ -289,9 +619,9 @@ hiae_func hiae_k_vaes_generic_absorb
     vaesenc %xmm20, %xmm13, %xmm0
     vpxorq %xmm16, %xmm13, %xmm13
     testb $15, %dl
-    jnz .Lpart_11
-    jmp .Lfin1_10
-.Lpart_11:
+    jnz .Lpart_21
+    jmp .Lfin1_20
+.Lpart_21:
     movl %edx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -303,8 +633,8 @@ hiae_func hiae_k_vaes_generic_absorb
     vpxorq %xmm17, %xmm4, %xmm4
     vaesenc %xmm21, %xmm14, %xmm1
     vpxorq %xmm17, %xmm14, %xmm14
-    jmp .Lfin2_12
-.Ldo_7:
+    jmp .Lfin2_22
+.Ldo_17:
     vmovdqu64 (%rsi), %xmm16
     vmovdqu64 16(%rsi), %xmm17
     vpxorq %xmm1, %xmm0, %xmm20
@@ -318,11 +648,11 @@ hiae_func hiae_k_vaes_generic_absorb
     vpxorq %xmm16, %xmm13, %xmm13
     vpxorq %xmm17, %xmm14, %xmm14
     testb $16, %dl
-    jnz .Ldo_13
+    jnz .Ldo_23
     testb $15, %dl
-    jnz .Lpart_14
-    jmp .Lfin2_12
-.Lpart_14:
+    jnz .Lpart_24
+    jmp .Lfin2_22
+.Lpart_24:
     movl %edx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -334,8 +664,8 @@ hiae_func hiae_k_vaes_generic_absorb
     vpxorq %xmm18, %xmm5, %xmm5
     vaesenc %xmm22, %xmm15, %xmm2
     vpxorq %xmm18, %xmm15, %xmm15
-    jmp .Lfin3_15
-.Ldo_13:
+    jmp .Lfin3_25
+.Ldo_23:
     vmovdqu64 32(%rsi), %xmm18
     vpxorq %xmm3, %xmm2, %xmm22
     vaesenc %xmm18, %xmm22, %xmm22
@@ -343,9 +673,9 @@ hiae_func hiae_k_vaes_generic_absorb
     vaesenc %xmm22, %xmm15, %xmm2
     vpxorq %xmm18, %xmm15, %xmm15
     testb $15, %dl
-    jnz .Lpart_16
-    jmp .Lfin3_15
-.Lpart_16:
+    jnz .Lpart_26
+    jmp .Lfin3_25
+.Lpart_26:
     movl %edx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -357,8 +687,8 @@ hiae_func hiae_k_vaes_generic_absorb
     vpxorq %xmm19, %xmm6, %xmm6
     vaesenc %xmm23, %xmm0, %xmm3
     vpxorq %xmm19, %xmm0, %xmm0
-    jmp .Lfin4_17
-.Ldo_6:
+    jmp .Lfin4_27
+.Ldo_16:
     vmovdqu64 (%rsi), %xmm16
     vmovdqu64 16(%rsi), %xmm17
     vmovdqu64 32(%rsi), %xmm18
@@ -384,13 +714,13 @@ hiae_func hiae_k_vaes_generic_absorb
     vaesenc %xmm23, %xmm0, %xmm3
     vpxorq %xmm19, %xmm0, %xmm0
     testb $32, %dl
-    jnz .Ldo_18
+    jnz .Ldo_28
     testb $16, %dl
-    jnz .Ldo_19
+    jnz .Ldo_29
     testb $15, %dl
-    jnz .Lpart_20
-    jmp .Lfin4_17
-.Lpart_20:
+    jnz .Lpart_30
+    jmp .Lfin4_27
+.Lpart_30:
     movl %edx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -402,8 +732,8 @@ hiae_func hiae_k_vaes_generic_absorb
     vpxorq %xmm16, %xmm7, %xmm7
     vaesenc %xmm20, %xmm1, %xmm4
     vpxorq %xmm16, %xmm1, %xmm1
-    jmp .Lfin5_21
-.Ldo_19:
+    jmp .Lfin5_31
+.Ldo_29:
     vmovdqu64 64(%rsi), %xmm16
     vpxorq %xmm5, %xmm4, %xmm20
     vaesenc %xmm16, %xmm20, %xmm20
@@ -411,9 +741,9 @@ hiae_func hiae_k_vaes_generic_absorb
     vaesenc %xmm20, %xmm1, %xmm4
     vpxorq %xmm16, %xmm1, %xmm1
     testb $15, %dl
-    jnz .Lpart_22
-    jmp .Lfin5_21
-.Lpart_22:
+    jnz .Lpart_32
+    jmp .Lfin5_31
+.Lpart_32:
     movl %edx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -425,8 +755,8 @@ hiae_func hiae_k_vaes_generic_absorb
     vpxorq %xmm17, %xmm8, %xmm8
     vaesenc %xmm21, %xmm2, %xmm5
     vpxorq %xmm17, %xmm2, %xmm2
-    jmp .Lfin6_23
-.Ldo_18:
+    jmp .Lfin6_33
+.Ldo_28:
     vmovdqu64 64(%rsi), %xmm16
     vmovdqu64 80(%rsi), %xmm17
     vpxorq %xmm5, %xmm4, %xmm20
@@ -440,11 +770,11 @@ hiae_func hiae_k_vaes_generic_absorb
     vpxorq %xmm16, %xmm1, %xmm1
     vpxorq %xmm17, %xmm2, %xmm2
     testb $16, %dl
-    jnz .Ldo_24
+    jnz .Ldo_34
     testb $15, %dl
-    jnz .Lpart_25
-    jmp .Lfin6_23
-.Lpart_25:
+    jnz .Lpart_35
+    jmp .Lfin6_33
+.Lpart_35:
     movl %edx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -456,8 +786,8 @@ hiae_func hiae_k_vaes_generic_absorb
     vpxorq %xmm18, %xmm9, %xmm9
     vaesenc %xmm22, %xmm3, %xmm6
     vpxorq %xmm18, %xmm3, %xmm3
-    jmp .Lfin7_26
-.Ldo_24:
+    jmp .Lfin7_36
+.Ldo_34:
     vmovdqu64 96(%rsi), %xmm18
     vpxorq %xmm7, %xmm6, %xmm22
     vaesenc %xmm18, %xmm22, %xmm22
@@ -465,9 +795,9 @@ hiae_func hiae_k_vaes_generic_absorb
     vaesenc %xmm22, %xmm3, %xmm6
     vpxorq %xmm18, %xmm3, %xmm3
     testb $15, %dl
-    jnz .Lpart_27
-    jmp .Lfin7_26
-.Lpart_27:
+    jnz .Lpart_37
+    jmp .Lfin7_36
+.Lpart_37:
     movl %edx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -479,8 +809,8 @@ hiae_func hiae_k_vaes_generic_absorb
     vpxorq %xmm19, %xmm10, %xmm10
     vaesenc %xmm23, %xmm4, %xmm7
     vpxorq %xmm19, %xmm4, %xmm4
-    jmp .Lfin8_28
-.Ldo_5:
+    jmp .Lfin8_38
+.Ldo_15:
     vmovdqu64 (%rsi), %xmm16
     vmovdqu64 16(%rsi), %xmm17
     vmovdqu64 32(%rsi), %xmm18
@@ -530,15 +860,15 @@ hiae_func hiae_k_vaes_generic_absorb
     vaesenc %xmm23, %xmm4, %xmm7
     vpxorq %xmm19, %xmm4, %xmm4
     testb $64, %dl
-    jnz .Ldo_29
+    jnz .Ldo_39
     testb $32, %dl
-    jnz .Ldo_30
+    jnz .Ldo_40
     testb $16, %dl
-    jnz .Ldo_31
+    jnz .Ldo_41
     testb $15, %dl
-    jnz .Lpart_32
-    jmp .Lfin8_28
-.Lpart_32:
+    jnz .Lpart_42
+    jmp .Lfin8_38
+.Lpart_42:
     movl %edx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -550,8 +880,8 @@ hiae_func hiae_k_vaes_generic_absorb
     vpxorq %xmm16, %xmm11, %xmm11
     vaesenc %xmm20, %xmm5, %xmm8
     vpxorq %xmm16, %xmm5, %xmm5
-    jmp .Lfin9_33
-.Ldo_31:
+    jmp .Lfin9_43
+.Ldo_41:
     vmovdqu64 128(%rsi), %xmm16
     vpxorq %xmm9, %xmm8, %xmm20
     vaesenc %xmm16, %xmm20, %xmm20
@@ -559,9 +889,9 @@ hiae_func hiae_k_vaes_generic_absorb
     vaesenc %xmm20, %xmm5, %xmm8
     vpxorq %xmm16, %xmm5, %xmm5
     testb $15, %dl
-    jnz .Lpart_34
-    jmp .Lfin9_33
-.Lpart_34:
+    jnz .Lpart_44
+    jmp .Lfin9_43
+.Lpart_44:
     movl %edx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -573,8 +903,8 @@ hiae_func hiae_k_vaes_generic_absorb
     vpxorq %xmm17, %xmm12, %xmm12
     vaesenc %xmm21, %xmm6, %xmm9
     vpxorq %xmm17, %xmm6, %xmm6
-    jmp .Lfin10_35
-.Ldo_30:
+    jmp .Lfin10_45
+.Ldo_40:
     vmovdqu64 128(%rsi), %xmm16
     vmovdqu64 144(%rsi), %xmm17
     vpxorq %xmm9, %xmm8, %xmm20
@@ -588,11 +918,11 @@ hiae_func hiae_k_vaes_generic_absorb
     vpxorq %xmm16, %xmm5, %xmm5
     vpxorq %xmm17, %xmm6, %xmm6
     testb $16, %dl
-    jnz .Ldo_36
+    jnz .Ldo_46
     testb $15, %dl
-    jnz .Lpart_37
-    jmp .Lfin10_35
-.Lpart_37:
+    jnz .Lpart_47
+    jmp .Lfin10_45
+.Lpart_47:
     movl %edx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -604,8 +934,8 @@ hiae_func hiae_k_vaes_generic_absorb
     vpxorq %xmm18, %xmm13, %xmm13
     vaesenc %xmm22, %xmm7, %xmm10
     vpxorq %xmm18, %xmm7, %xmm7
-    jmp .Lfin11_38
-.Ldo_36:
+    jmp .Lfin11_48
+.Ldo_46:
     vmovdqu64 160(%rsi), %xmm18
     vpxorq %xmm11, %xmm10, %xmm22
     vaesenc %xmm18, %xmm22, %xmm22
@@ -613,9 +943,9 @@ hiae_func hiae_k_vaes_generic_absorb
     vaesenc %xmm22, %xmm7, %xmm10
     vpxorq %xmm18, %xmm7, %xmm7
     testb $15, %dl
-    jnz .Lpart_39
-    jmp .Lfin11_38
-.Lpart_39:
+    jnz .Lpart_49
+    jmp .Lfin11_48
+.Lpart_49:
     movl %edx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -627,8 +957,8 @@ hiae_func hiae_k_vaes_generic_absorb
     vpxorq %xmm19, %xmm14, %xmm14
     vaesenc %xmm23, %xmm8, %xmm11
     vpxorq %xmm19, %xmm8, %xmm8
-    jmp .Lfin12_40
-.Ldo_29:
+    jmp .Lfin12_50
+.Ldo_39:
     vmovdqu64 128(%rsi), %xmm16
     vmovdqu64 144(%rsi), %xmm17
     vmovdqu64 160(%rsi), %xmm18
@@ -654,13 +984,13 @@ hiae_func hiae_k_vaes_generic_absorb
     vaesenc %xmm23, %xmm8, %xmm11
     vpxorq %xmm19, %xmm8, %xmm8
     testb $32, %dl
-    jnz .Ldo_41
+    jnz .Ldo_51
     testb $16, %dl
-    jnz .Ldo_42
+    jnz .Ldo_52
     testb $15, %dl
-    jnz .Lpart_43
-    jmp .Lfin12_40
-.Lpart_43:
+    jnz .Lpart_53
+    jmp .Lfin12_50
+.Lpart_53:
     movl %edx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -672,8 +1002,8 @@ hiae_func hiae_k_vaes_generic_absorb
     vpxorq %xmm16, %xmm15, %xmm15
     vaesenc %xmm20, %xmm9, %xmm12
     vpxorq %xmm16, %xmm9, %xmm9
-    jmp .Lfin13_44
-.Ldo_42:
+    jmp .Lfin13_54
+.Ldo_52:
     vmovdqu64 192(%rsi), %xmm16
     vpxorq %xmm13, %xmm12, %xmm20
     vaesenc %xmm16, %xmm20, %xmm20
@@ -681,9 +1011,9 @@ hiae_func hiae_k_vaes_generic_absorb
     vaesenc %xmm20, %xmm9, %xmm12
     vpxorq %xmm16, %xmm9, %xmm9
     testb $15, %dl
-    jnz .Lpart_45
-    jmp .Lfin13_44
-.Lpart_45:
+    jnz .Lpart_55
+    jmp .Lfin13_54
+.Lpart_55:
     movl %edx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -695,8 +1025,8 @@ hiae_func hiae_k_vaes_generic_absorb
     vpxorq %xmm17, %xmm0, %xmm0
     vaesenc %xmm21, %xmm10, %xmm13
     vpxorq %xmm17, %xmm10, %xmm10
-    jmp .Lfin14_46
-.Ldo_41:
+    jmp .Lfin14_56
+.Ldo_51:
     vmovdqu64 192(%rsi), %xmm16
     vmovdqu64 208(%rsi), %xmm17
     vpxorq %xmm13, %xmm12, %xmm20
@@ -710,11 +1040,11 @@ hiae_func hiae_k_vaes_generic_absorb
     vpxorq %xmm16, %xmm9, %xmm9
     vpxorq %xmm17, %xmm10, %xmm10
     testb $16, %dl
-    jnz .Ldo_47
+    jnz .Ldo_57
     testb $15, %dl
-    jnz .Lpart_48
-    jmp .Lfin14_46
-.Lpart_48:
+    jnz .Lpart_58
+    jmp .Lfin14_56
+.Lpart_58:
     movl %edx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -726,8 +1056,8 @@ hiae_func hiae_k_vaes_generic_absorb
     vpxorq %xmm18, %xmm1, %xmm1
     vaesenc %xmm22, %xmm11, %xmm14
     vpxorq %xmm18, %xmm11, %xmm11
-    jmp .Lfin15_49
-.Ldo_47:
+    jmp .Lfin15_59
+.Ldo_57:
     vmovdqu64 224(%rsi), %xmm18
     vpxorq %xmm15, %xmm14, %xmm22
     vaesenc %xmm18, %xmm22, %xmm22
@@ -735,9 +1065,9 @@ hiae_func hiae_k_vaes_generic_absorb
     vaesenc %xmm22, %xmm11, %xmm14
     vpxorq %xmm18, %xmm11, %xmm11
     testb $15, %dl
-    jnz .Lpart_50
-    jmp .Lfin15_49
-.Lpart_50:
+    jnz .Lpart_60
+    jmp .Lfin15_59
+.Lpart_60:
     movl %edx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -749,8 +1079,8 @@ hiae_func hiae_k_vaes_generic_absorb
     vpxorq %xmm19, %xmm2, %xmm2
     vaesenc %xmm23, %xmm12, %xmm15
     vpxorq %xmm19, %xmm12, %xmm12
-    jmp .Lfin0_4
-.Lfin0_4:
+    jmp .Lfin0_14
+.Lfin0_14:
     vmovdqu %xmm0, (%rdi)
     vmovdqu %xmm1, 16(%rdi)
     vmovdqu %xmm2, 32(%rdi)
@@ -769,7 +1099,7 @@ hiae_func hiae_k_vaes_generic_absorb
     vmovdqu %xmm15, 240(%rdi)
     vzeroupper
     ret
-.Lfin1_10:
+.Lfin1_20:
     vmovdqu %xmm1, (%rdi)
     vmovdqu %xmm2, 16(%rdi)
     vmovdqu %xmm3, 32(%rdi)
@@ -788,7 +1118,7 @@ hiae_func hiae_k_vaes_generic_absorb
     vmovdqu %xmm0, 240(%rdi)
     vzeroupper
     ret
-.Lfin2_12:
+.Lfin2_22:
     vmovdqu %xmm2, (%rdi)
     vmovdqu %xmm3, 16(%rdi)
     vmovdqu %xmm4, 32(%rdi)
@@ -807,7 +1137,7 @@ hiae_func hiae_k_vaes_generic_absorb
     vmovdqu %xmm1, 240(%rdi)
     vzeroupper
     ret
-.Lfin3_15:
+.Lfin3_25:
     vmovdqu %xmm3, (%rdi)
     vmovdqu %xmm4, 16(%rdi)
     vmovdqu %xmm5, 32(%rdi)
@@ -826,7 +1156,7 @@ hiae_func hiae_k_vaes_generic_absorb
     vmovdqu %xmm2, 240(%rdi)
     vzeroupper
     ret
-.Lfin4_17:
+.Lfin4_27:
     vmovdqu %xmm4, (%rdi)
     vmovdqu %xmm5, 16(%rdi)
     vmovdqu %xmm6, 32(%rdi)
@@ -845,7 +1175,7 @@ hiae_func hiae_k_vaes_generic_absorb
     vmovdqu %xmm3, 240(%rdi)
     vzeroupper
     ret
-.Lfin5_21:
+.Lfin5_31:
     vmovdqu %xmm5, (%rdi)
     vmovdqu %xmm6, 16(%rdi)
     vmovdqu %xmm7, 32(%rdi)
@@ -864,7 +1194,7 @@ hiae_func hiae_k_vaes_generic_absorb
     vmovdqu %xmm4, 240(%rdi)
     vzeroupper
     ret
-.Lfin6_23:
+.Lfin6_33:
     vmovdqu %xmm6, (%rdi)
     vmovdqu %xmm7, 16(%rdi)
     vmovdqu %xmm8, 32(%rdi)
@@ -883,7 +1213,7 @@ hiae_func hiae_k_vaes_generic_absorb
     vmovdqu %xmm5, 240(%rdi)
     vzeroupper
     ret
-.Lfin7_26:
+.Lfin7_36:
     vmovdqu %xmm7, (%rdi)
     vmovdqu %xmm8, 16(%rdi)
     vmovdqu %xmm9, 32(%rdi)
@@ -902,7 +1232,7 @@ hiae_func hiae_k_vaes_generic_absorb
     vmovdqu %xmm6, 240(%rdi)
     vzeroupper
     ret
-.Lfin8_28:
+.Lfin8_38:
     vmovdqu %xmm8, (%rdi)
     vmovdqu %xmm9, 16(%rdi)
     vmovdqu %xmm10, 32(%rdi)
@@ -921,7 +1251,7 @@ hiae_func hiae_k_vaes_generic_absorb
     vmovdqu %xmm7, 240(%rdi)
     vzeroupper
     ret
-.Lfin9_33:
+.Lfin9_43:
     vmovdqu %xmm9, (%rdi)
     vmovdqu %xmm10, 16(%rdi)
     vmovdqu %xmm11, 32(%rdi)
@@ -940,7 +1270,7 @@ hiae_func hiae_k_vaes_generic_absorb
     vmovdqu %xmm8, 240(%rdi)
     vzeroupper
     ret
-.Lfin10_35:
+.Lfin10_45:
     vmovdqu %xmm10, (%rdi)
     vmovdqu %xmm11, 16(%rdi)
     vmovdqu %xmm12, 32(%rdi)
@@ -959,7 +1289,7 @@ hiae_func hiae_k_vaes_generic_absorb
     vmovdqu %xmm9, 240(%rdi)
     vzeroupper
     ret
-.Lfin11_38:
+.Lfin11_48:
     vmovdqu %xmm11, (%rdi)
     vmovdqu %xmm12, 16(%rdi)
     vmovdqu %xmm13, 32(%rdi)
@@ -978,7 +1308,7 @@ hiae_func hiae_k_vaes_generic_absorb
     vmovdqu %xmm10, 240(%rdi)
     vzeroupper
     ret
-.Lfin12_40:
+.Lfin12_50:
     vmovdqu %xmm12, (%rdi)
     vmovdqu %xmm13, 16(%rdi)
     vmovdqu %xmm14, 32(%rdi)
@@ -997,7 +1327,7 @@ hiae_func hiae_k_vaes_generic_absorb
     vmovdqu %xmm11, 240(%rdi)
     vzeroupper
     ret
-.Lfin13_44:
+.Lfin13_54:
     vmovdqu %xmm13, (%rdi)
     vmovdqu %xmm14, 16(%rdi)
     vmovdqu %xmm15, 32(%rdi)
@@ -1016,7 +1346,7 @@ hiae_func hiae_k_vaes_generic_absorb
     vmovdqu %xmm12, 240(%rdi)
     vzeroupper
     ret
-.Lfin14_46:
+.Lfin14_56:
     vmovdqu %xmm14, (%rdi)
     vmovdqu %xmm15, 16(%rdi)
     vmovdqu %xmm0, 32(%rdi)
@@ -1035,7 +1365,7 @@ hiae_func hiae_k_vaes_generic_absorb
     vmovdqu %xmm13, 240(%rdi)
     vzeroupper
     ret
-.Lfin15_49:
+.Lfin15_59:
     vmovdqu %xmm15, (%rdi)
     vmovdqu %xmm0, 16(%rdi)
     vmovdqu %xmm1, 32(%rdi)
@@ -1061,10 +1391,10 @@ hiae_endfunc hiae_k_vaes_generic_absorb
 
 hiae_func hiae_k_vaes_generic_enc
     testq %rcx, %rcx
-    jz .Lzero_51
+    jz .Lzero_61
     vmovdqu64 .Lrot_vaes_generic(%rip), %xmm31
     cmpq $1024, %rcx
-    jb .Lpskip_52
+    jb .Lpskip_62
     vmovdqu (%rdi), %xmm0
     vmovdqu 16(%rdi), %xmm1
     vmovdqu 32(%rdi), %xmm2
@@ -1108,9 +1438,9 @@ hiae_func hiae_k_vaes_generic_enc
     vinserti32x4 $2, %xmm9, %zmm25, %zmm25
     vinserti32x4 $3, %xmm6, %zmm18, %zmm18
     vinserti32x4 $2, %xmm6, %zmm24, %zmm24
-    jmp .Lptest_54
+    jmp .Lptest_64
     .p2align 5
-.Lploop_53:
+.Lploop_63:
     vmovdqu64 (%rdx), %zmm0
     vmovdqu64 48(%rdx), %zmm1
     vmovdqa64 %zmm26, %zmm21
@@ -1186,21 +1516,21 @@ hiae_func hiae_k_vaes_generic_enc
     addq $288, %rdx
     addq $288, %rsi
     subq $288, %rcx
-.Lptest_54:
+.Lptest_64:
     cmpq $304, %rcx
-    jae .Lploop_53
+    jae .Lploop_63
     cmpq $256, %rcx
-    jae .Lpep5_61
+    jae .Lpep5_71
     cmpq $208, %rcx
-    jae .Lpep4_60
+    jae .Lpep4_70
     cmpq $160, %rcx
-    jae .Lpep3_59
+    jae .Lpep3_69
     cmpq $112, %rcx
-    jae .Lpep2_58
+    jae .Lpep2_68
     cmpq $64, %rcx
-    jae .Lpep1_57
-    jmp .Lpep0_56
-.Lpep0_56:
+    jae .Lpep1_67
+    jmp .Lpep0_66
+.Lpep0_66:
     vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
     vmovdqa64 %zmm17, %zmm6
     vpxorq %zmm1, %zmm6, %zmm6{%k2}
@@ -1210,8 +1540,8 @@ hiae_func hiae_k_vaes_generic_enc
     vmovdqu64 %zmm6, (%rdi)
     vpermi2q %zmm14, %zmm26, %zmm7
     vmovdqu64 %zmm7, 192(%rdi)
-    jmp .Lpdone_55
-.Lpep1_57:
+    jmp .Lpdone_65
+.Lpep1_67:
     vmovdqu64 (%rdx), %zmm0
     vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
     vmovdqa64 %zmm26, %zmm21
@@ -1236,8 +1566,8 @@ hiae_func hiae_k_vaes_generic_enc
     addq $48, %rdx
     addq $48, %rsi
     subq $48, %rcx
-    jmp .Lpdone_55
-.Lpep2_58:
+    jmp .Lpdone_65
+.Lpep2_68:
     vmovdqu64 (%rdx), %zmm0
     vmovdqu64 48(%rdx), %zmm1
     vmovdqa64 %zmm26, %zmm21
@@ -1274,8 +1604,8 @@ hiae_func hiae_k_vaes_generic_enc
     addq $96, %rdx
     addq $96, %rsi
     subq $96, %rcx
-    jmp .Lpdone_55
-.Lpep3_59:
+    jmp .Lpdone_65
+.Lpep3_69:
     vmovdqu64 (%rdx), %zmm0
     vmovdqu64 48(%rdx), %zmm1
     vpshufb %zmm31, %zmm20, %zmm4
@@ -1324,8 +1654,8 @@ hiae_func hiae_k_vaes_generic_enc
     addq $144, %rdx
     addq $144, %rsi
     subq $144, %rcx
-    jmp .Lpdone_55
-.Lpep4_60:
+    jmp .Lpdone_65
+.Lpep4_70:
     vmovdqu64 (%rdx), %zmm0
     vmovdqu64 48(%rdx), %zmm1
     vmovdqa64 %zmm26, %zmm21
@@ -1386,8 +1716,8 @@ hiae_func hiae_k_vaes_generic_enc
     addq $192, %rdx
     addq $192, %rsi
     subq $192, %rcx
-    jmp .Lpdone_55
-.Lpep5_61:
+    jmp .Lpdone_65
+.Lpep5_71:
     vmovdqu64 (%rdx), %zmm0
     vmovdqu64 48(%rdx), %zmm1
     vmovdqa64 %zmm26, %zmm21
@@ -1460,9 +1790,9 @@ hiae_func hiae_k_vaes_generic_enc
     addq $240, %rdx
     addq $240, %rsi
     subq $240, %rcx
-    jmp .Lpdone_55
-.Lpdone_55:
-.Lpskip_52:
+    jmp .Lpdone_65
+.Lpdone_65:
+.Lpskip_62:
     vmovdqu (%rdi), %xmm0
     vmovdqu 16(%rdi), %xmm1
     vmovdqu 32(%rdi), %xmm2
@@ -1480,9 +1810,9 @@ hiae_func hiae_k_vaes_generic_enc
     vmovdqu 224(%rdi), %xmm14
     vmovdqu 240(%rdi), %xmm15
     cmpq $256, %rcx
-    jb .Ltail_62
+    jb .Ltail_72
     .p2align 5
-.Lloop_63:
+.Lloop_73:
     vmovdqu64 (%rdx), %xmm16
     vmovdqu64 16(%rdx), %xmm17
     vmovdqu64 32(%rdx), %xmm18
@@ -1631,22 +1961,22 @@ hiae_func hiae_k_vaes_generic_enc
     addq $256, %rsi
     subq $256, %rcx
     cmpq $256, %rcx
-    jae .Lloop_63
-.Ltail_62:
+    jae .Lloop_73
+.Ltail_72:
     testq %rcx, %rcx
-    jz .Lfin0_64
+    jz .Lfin0_74
     testb $128, %cl
-    jnz .Ldo_65
+    jnz .Ldo_75
     testb $64, %cl
-    jnz .Ldo_66
+    jnz .Ldo_76
     testb $32, %cl
-    jnz .Ldo_67
+    jnz .Ldo_77
     testb $16, %cl
-    jnz .Ldo_68
+    jnz .Ldo_78
     testb $15, %cl
-    jnz .Lpart_69
-    jmp .Lfin0_64
-.Lpart_69:
+    jnz .Lpart_79
+    jmp .Lfin0_74
+.Lpart_79:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -1661,8 +1991,8 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm20, %xmm24, %xmm24
     vpxorq %xmm16, %xmm13, %xmm13
     vmovdqu8 %xmm24, (%rsi){%k1}
-    jmp .Lfin1_70
-.Ldo_68:
+    jmp .Lfin1_80
+.Ldo_78:
     vmovdqu64 (%rdx), %xmm16
     vpxorq %xmm1, %xmm0, %xmm20
     vpshufb %xmm31, %xmm9, %xmm24
@@ -1673,9 +2003,9 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm16, %xmm13, %xmm13
     vmovdqu64 %xmm24, (%rsi)
     testb $15, %cl
-    jnz .Lpart_71
-    jmp .Lfin1_70
-.Lpart_71:
+    jnz .Lpart_81
+    jmp .Lfin1_80
+.Lpart_81:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -1690,8 +2020,8 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm21, %xmm25, %xmm25
     vpxorq %xmm17, %xmm14, %xmm14
     vmovdqu8 %xmm25, 16(%rsi){%k1}
-    jmp .Lfin2_72
-.Ldo_67:
+    jmp .Lfin2_82
+.Ldo_77:
     vmovdqu64 (%rdx), %xmm16
     vmovdqu64 16(%rdx), %xmm17
     vpxorq %xmm1, %xmm0, %xmm20
@@ -1711,11 +2041,11 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm17, %xmm14, %xmm14
     vmovdqu64 %xmm25, 16(%rsi)
     testb $16, %cl
-    jnz .Ldo_73
+    jnz .Ldo_83
     testb $15, %cl
-    jnz .Lpart_74
-    jmp .Lfin2_72
-.Lpart_74:
+    jnz .Lpart_84
+    jmp .Lfin2_82
+.Lpart_84:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -1730,8 +2060,8 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm22, %xmm26, %xmm26
     vpxorq %xmm18, %xmm15, %xmm15
     vmovdqu8 %xmm26, 32(%rsi){%k1}
-    jmp .Lfin3_75
-.Ldo_73:
+    jmp .Lfin3_85
+.Ldo_83:
     vmovdqu64 32(%rdx), %xmm18
     vpxorq %xmm3, %xmm2, %xmm22
     vpshufb %xmm31, %xmm11, %xmm26
@@ -1742,9 +2072,9 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm18, %xmm15, %xmm15
     vmovdqu64 %xmm26, 32(%rsi)
     testb $15, %cl
-    jnz .Lpart_76
-    jmp .Lfin3_75
-.Lpart_76:
+    jnz .Lpart_86
+    jmp .Lfin3_85
+.Lpart_86:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -1759,8 +2089,8 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm23, %xmm27, %xmm27
     vpxorq %xmm19, %xmm0, %xmm0
     vmovdqu8 %xmm27, 48(%rsi){%k1}
-    jmp .Lfin4_77
-.Ldo_66:
+    jmp .Lfin4_87
+.Ldo_76:
     vmovdqu64 (%rdx), %xmm16
     vmovdqu64 16(%rdx), %xmm17
     vmovdqu64 32(%rdx), %xmm18
@@ -1798,13 +2128,13 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm19, %xmm0, %xmm0
     vmovdqu64 %xmm27, 48(%rsi)
     testb $32, %cl
-    jnz .Ldo_78
+    jnz .Ldo_88
     testb $16, %cl
-    jnz .Ldo_79
+    jnz .Ldo_89
     testb $15, %cl
-    jnz .Lpart_80
-    jmp .Lfin4_77
-.Lpart_80:
+    jnz .Lpart_90
+    jmp .Lfin4_87
+.Lpart_90:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -1819,8 +2149,8 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm20, %xmm24, %xmm24
     vpxorq %xmm16, %xmm1, %xmm1
     vmovdqu8 %xmm24, 64(%rsi){%k1}
-    jmp .Lfin5_81
-.Ldo_79:
+    jmp .Lfin5_91
+.Ldo_89:
     vmovdqu64 64(%rdx), %xmm16
     vpxorq %xmm5, %xmm4, %xmm20
     vpshufb %xmm31, %xmm13, %xmm24
@@ -1831,9 +2161,9 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm16, %xmm1, %xmm1
     vmovdqu64 %xmm24, 64(%rsi)
     testb $15, %cl
-    jnz .Lpart_82
-    jmp .Lfin5_81
-.Lpart_82:
+    jnz .Lpart_92
+    jmp .Lfin5_91
+.Lpart_92:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -1848,8 +2178,8 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm21, %xmm25, %xmm25
     vpxorq %xmm17, %xmm2, %xmm2
     vmovdqu8 %xmm25, 80(%rsi){%k1}
-    jmp .Lfin6_83
-.Ldo_78:
+    jmp .Lfin6_93
+.Ldo_88:
     vmovdqu64 64(%rdx), %xmm16
     vmovdqu64 80(%rdx), %xmm17
     vpxorq %xmm5, %xmm4, %xmm20
@@ -1869,11 +2199,11 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm17, %xmm2, %xmm2
     vmovdqu64 %xmm25, 80(%rsi)
     testb $16, %cl
-    jnz .Ldo_84
+    jnz .Ldo_94
     testb $15, %cl
-    jnz .Lpart_85
-    jmp .Lfin6_83
-.Lpart_85:
+    jnz .Lpart_95
+    jmp .Lfin6_93
+.Lpart_95:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -1888,8 +2218,8 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm22, %xmm26, %xmm26
     vpxorq %xmm18, %xmm3, %xmm3
     vmovdqu8 %xmm26, 96(%rsi){%k1}
-    jmp .Lfin7_86
-.Ldo_84:
+    jmp .Lfin7_96
+.Ldo_94:
     vmovdqu64 96(%rdx), %xmm18
     vpxorq %xmm7, %xmm6, %xmm22
     vpshufb %xmm31, %xmm15, %xmm26
@@ -1900,9 +2230,9 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm18, %xmm3, %xmm3
     vmovdqu64 %xmm26, 96(%rsi)
     testb $15, %cl
-    jnz .Lpart_87
-    jmp .Lfin7_86
-.Lpart_87:
+    jnz .Lpart_97
+    jmp .Lfin7_96
+.Lpart_97:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -1917,8 +2247,8 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm23, %xmm27, %xmm27
     vpxorq %xmm19, %xmm4, %xmm4
     vmovdqu8 %xmm27, 112(%rsi){%k1}
-    jmp .Lfin8_88
-.Ldo_65:
+    jmp .Lfin8_98
+.Ldo_75:
     vmovdqu64 (%rdx), %xmm16
     vmovdqu64 16(%rdx), %xmm17
     vmovdqu64 32(%rdx), %xmm18
@@ -1992,15 +2322,15 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm19, %xmm4, %xmm4
     vmovdqu64 %xmm27, 112(%rsi)
     testb $64, %cl
-    jnz .Ldo_89
+    jnz .Ldo_99
     testb $32, %cl
-    jnz .Ldo_90
+    jnz .Ldo_100
     testb $16, %cl
-    jnz .Ldo_91
+    jnz .Ldo_101
     testb $15, %cl
-    jnz .Lpart_92
-    jmp .Lfin8_88
-.Lpart_92:
+    jnz .Lpart_102
+    jmp .Lfin8_98
+.Lpart_102:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -2015,8 +2345,8 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm20, %xmm24, %xmm24
     vpxorq %xmm16, %xmm5, %xmm5
     vmovdqu8 %xmm24, 128(%rsi){%k1}
-    jmp .Lfin9_93
-.Ldo_91:
+    jmp .Lfin9_103
+.Ldo_101:
     vmovdqu64 128(%rdx), %xmm16
     vpxorq %xmm9, %xmm8, %xmm20
     vpshufb %xmm31, %xmm1, %xmm24
@@ -2027,9 +2357,9 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm16, %xmm5, %xmm5
     vmovdqu64 %xmm24, 128(%rsi)
     testb $15, %cl
-    jnz .Lpart_94
-    jmp .Lfin9_93
-.Lpart_94:
+    jnz .Lpart_104
+    jmp .Lfin9_103
+.Lpart_104:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -2044,8 +2374,8 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm21, %xmm25, %xmm25
     vpxorq %xmm17, %xmm6, %xmm6
     vmovdqu8 %xmm25, 144(%rsi){%k1}
-    jmp .Lfin10_95
-.Ldo_90:
+    jmp .Lfin10_105
+.Ldo_100:
     vmovdqu64 128(%rdx), %xmm16
     vmovdqu64 144(%rdx), %xmm17
     vpxorq %xmm9, %xmm8, %xmm20
@@ -2065,11 +2395,11 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm17, %xmm6, %xmm6
     vmovdqu64 %xmm25, 144(%rsi)
     testb $16, %cl
-    jnz .Ldo_96
+    jnz .Ldo_106
     testb $15, %cl
-    jnz .Lpart_97
-    jmp .Lfin10_95
-.Lpart_97:
+    jnz .Lpart_107
+    jmp .Lfin10_105
+.Lpart_107:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -2084,8 +2414,8 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm22, %xmm26, %xmm26
     vpxorq %xmm18, %xmm7, %xmm7
     vmovdqu8 %xmm26, 160(%rsi){%k1}
-    jmp .Lfin11_98
-.Ldo_96:
+    jmp .Lfin11_108
+.Ldo_106:
     vmovdqu64 160(%rdx), %xmm18
     vpxorq %xmm11, %xmm10, %xmm22
     vpshufb %xmm31, %xmm3, %xmm26
@@ -2096,9 +2426,9 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm18, %xmm7, %xmm7
     vmovdqu64 %xmm26, 160(%rsi)
     testb $15, %cl
-    jnz .Lpart_99
-    jmp .Lfin11_98
-.Lpart_99:
+    jnz .Lpart_109
+    jmp .Lfin11_108
+.Lpart_109:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -2113,8 +2443,8 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm23, %xmm27, %xmm27
     vpxorq %xmm19, %xmm8, %xmm8
     vmovdqu8 %xmm27, 176(%rsi){%k1}
-    jmp .Lfin12_100
-.Ldo_89:
+    jmp .Lfin12_110
+.Ldo_99:
     vmovdqu64 128(%rdx), %xmm16
     vmovdqu64 144(%rdx), %xmm17
     vmovdqu64 160(%rdx), %xmm18
@@ -2152,13 +2482,13 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm19, %xmm8, %xmm8
     vmovdqu64 %xmm27, 176(%rsi)
     testb $32, %cl
-    jnz .Ldo_101
+    jnz .Ldo_111
     testb $16, %cl
-    jnz .Ldo_102
+    jnz .Ldo_112
     testb $15, %cl
-    jnz .Lpart_103
-    jmp .Lfin12_100
-.Lpart_103:
+    jnz .Lpart_113
+    jmp .Lfin12_110
+.Lpart_113:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -2173,8 +2503,8 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm20, %xmm24, %xmm24
     vpxorq %xmm16, %xmm9, %xmm9
     vmovdqu8 %xmm24, 192(%rsi){%k1}
-    jmp .Lfin13_104
-.Ldo_102:
+    jmp .Lfin13_114
+.Ldo_112:
     vmovdqu64 192(%rdx), %xmm16
     vpxorq %xmm13, %xmm12, %xmm20
     vpshufb %xmm31, %xmm5, %xmm24
@@ -2185,9 +2515,9 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm16, %xmm9, %xmm9
     vmovdqu64 %xmm24, 192(%rsi)
     testb $15, %cl
-    jnz .Lpart_105
-    jmp .Lfin13_104
-.Lpart_105:
+    jnz .Lpart_115
+    jmp .Lfin13_114
+.Lpart_115:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -2202,8 +2532,8 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm21, %xmm25, %xmm25
     vpxorq %xmm17, %xmm10, %xmm10
     vmovdqu8 %xmm25, 208(%rsi){%k1}
-    jmp .Lfin14_106
-.Ldo_101:
+    jmp .Lfin14_116
+.Ldo_111:
     vmovdqu64 192(%rdx), %xmm16
     vmovdqu64 208(%rdx), %xmm17
     vpxorq %xmm13, %xmm12, %xmm20
@@ -2223,11 +2553,11 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm17, %xmm10, %xmm10
     vmovdqu64 %xmm25, 208(%rsi)
     testb $16, %cl
-    jnz .Ldo_107
+    jnz .Ldo_117
     testb $15, %cl
-    jnz .Lpart_108
-    jmp .Lfin14_106
-.Lpart_108:
+    jnz .Lpart_118
+    jmp .Lfin14_116
+.Lpart_118:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -2242,8 +2572,8 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm22, %xmm26, %xmm26
     vpxorq %xmm18, %xmm11, %xmm11
     vmovdqu8 %xmm26, 224(%rsi){%k1}
-    jmp .Lfin15_109
-.Ldo_107:
+    jmp .Lfin15_119
+.Ldo_117:
     vmovdqu64 224(%rdx), %xmm18
     vpxorq %xmm15, %xmm14, %xmm22
     vpshufb %xmm31, %xmm7, %xmm26
@@ -2254,9 +2584,9 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm18, %xmm11, %xmm11
     vmovdqu64 %xmm26, 224(%rsi)
     testb $15, %cl
-    jnz .Lpart_110
-    jmp .Lfin15_109
-.Lpart_110:
+    jnz .Lpart_120
+    jmp .Lfin15_119
+.Lpart_120:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -2271,8 +2601,8 @@ hiae_func hiae_k_vaes_generic_enc
     vpxorq %xmm23, %xmm27, %xmm27
     vpxorq %xmm19, %xmm12, %xmm12
     vmovdqu8 %xmm27, 240(%rsi){%k1}
-    jmp .Lfin0_64
-.Lfin0_64:
+    jmp .Lfin0_74
+.Lfin0_74:
     vmovdqu %xmm0, (%rdi)
     vmovdqu %xmm1, 16(%rdi)
     vmovdqu %xmm2, 32(%rdi)
@@ -2291,7 +2621,7 @@ hiae_func hiae_k_vaes_generic_enc
     vmovdqu %xmm15, 240(%rdi)
     vzeroupper
     ret
-.Lfin1_70:
+.Lfin1_80:
     vmovdqu %xmm1, (%rdi)
     vmovdqu %xmm2, 16(%rdi)
     vmovdqu %xmm3, 32(%rdi)
@@ -2310,7 +2640,7 @@ hiae_func hiae_k_vaes_generic_enc
     vmovdqu %xmm0, 240(%rdi)
     vzeroupper
     ret
-.Lfin2_72:
+.Lfin2_82:
     vmovdqu %xmm2, (%rdi)
     vmovdqu %xmm3, 16(%rdi)
     vmovdqu %xmm4, 32(%rdi)
@@ -2329,7 +2659,7 @@ hiae_func hiae_k_vaes_generic_enc
     vmovdqu %xmm1, 240(%rdi)
     vzeroupper
     ret
-.Lfin3_75:
+.Lfin3_85:
     vmovdqu %xmm3, (%rdi)
     vmovdqu %xmm4, 16(%rdi)
     vmovdqu %xmm5, 32(%rdi)
@@ -2348,7 +2678,7 @@ hiae_func hiae_k_vaes_generic_enc
     vmovdqu %xmm2, 240(%rdi)
     vzeroupper
     ret
-.Lfin4_77:
+.Lfin4_87:
     vmovdqu %xmm4, (%rdi)
     vmovdqu %xmm5, 16(%rdi)
     vmovdqu %xmm6, 32(%rdi)
@@ -2367,7 +2697,7 @@ hiae_func hiae_k_vaes_generic_enc
     vmovdqu %xmm3, 240(%rdi)
     vzeroupper
     ret
-.Lfin5_81:
+.Lfin5_91:
     vmovdqu %xmm5, (%rdi)
     vmovdqu %xmm6, 16(%rdi)
     vmovdqu %xmm7, 32(%rdi)
@@ -2386,7 +2716,7 @@ hiae_func hiae_k_vaes_generic_enc
     vmovdqu %xmm4, 240(%rdi)
     vzeroupper
     ret
-.Lfin6_83:
+.Lfin6_93:
     vmovdqu %xmm6, (%rdi)
     vmovdqu %xmm7, 16(%rdi)
     vmovdqu %xmm8, 32(%rdi)
@@ -2405,7 +2735,7 @@ hiae_func hiae_k_vaes_generic_enc
     vmovdqu %xmm5, 240(%rdi)
     vzeroupper
     ret
-.Lfin7_86:
+.Lfin7_96:
     vmovdqu %xmm7, (%rdi)
     vmovdqu %xmm8, 16(%rdi)
     vmovdqu %xmm9, 32(%rdi)
@@ -2424,7 +2754,7 @@ hiae_func hiae_k_vaes_generic_enc
     vmovdqu %xmm6, 240(%rdi)
     vzeroupper
     ret
-.Lfin8_88:
+.Lfin8_98:
     vmovdqu %xmm8, (%rdi)
     vmovdqu %xmm9, 16(%rdi)
     vmovdqu %xmm10, 32(%rdi)
@@ -2443,7 +2773,7 @@ hiae_func hiae_k_vaes_generic_enc
     vmovdqu %xmm7, 240(%rdi)
     vzeroupper
     ret
-.Lfin9_93:
+.Lfin9_103:
     vmovdqu %xmm9, (%rdi)
     vmovdqu %xmm10, 16(%rdi)
     vmovdqu %xmm11, 32(%rdi)
@@ -2462,7 +2792,7 @@ hiae_func hiae_k_vaes_generic_enc
     vmovdqu %xmm8, 240(%rdi)
     vzeroupper
     ret
-.Lfin10_95:
+.Lfin10_105:
     vmovdqu %xmm10, (%rdi)
     vmovdqu %xmm11, 16(%rdi)
     vmovdqu %xmm12, 32(%rdi)
@@ -2481,7 +2811,7 @@ hiae_func hiae_k_vaes_generic_enc
     vmovdqu %xmm9, 240(%rdi)
     vzeroupper
     ret
-.Lfin11_98:
+.Lfin11_108:
     vmovdqu %xmm11, (%rdi)
     vmovdqu %xmm12, 16(%rdi)
     vmovdqu %xmm13, 32(%rdi)
@@ -2500,7 +2830,7 @@ hiae_func hiae_k_vaes_generic_enc
     vmovdqu %xmm10, 240(%rdi)
     vzeroupper
     ret
-.Lfin12_100:
+.Lfin12_110:
     vmovdqu %xmm12, (%rdi)
     vmovdqu %xmm13, 16(%rdi)
     vmovdqu %xmm14, 32(%rdi)
@@ -2519,7 +2849,7 @@ hiae_func hiae_k_vaes_generic_enc
     vmovdqu %xmm11, 240(%rdi)
     vzeroupper
     ret
-.Lfin13_104:
+.Lfin13_114:
     vmovdqu %xmm13, (%rdi)
     vmovdqu %xmm14, 16(%rdi)
     vmovdqu %xmm15, 32(%rdi)
@@ -2538,7 +2868,7 @@ hiae_func hiae_k_vaes_generic_enc
     vmovdqu %xmm12, 240(%rdi)
     vzeroupper
     ret
-.Lfin14_106:
+.Lfin14_116:
     vmovdqu %xmm14, (%rdi)
     vmovdqu %xmm15, 16(%rdi)
     vmovdqu %xmm0, 32(%rdi)
@@ -2557,7 +2887,7 @@ hiae_func hiae_k_vaes_generic_enc
     vmovdqu %xmm13, 240(%rdi)
     vzeroupper
     ret
-.Lfin15_109:
+.Lfin15_119:
     vmovdqu %xmm15, (%rdi)
     vmovdqu %xmm0, 16(%rdi)
     vmovdqu %xmm1, 32(%rdi)
@@ -2576,14 +2906,14 @@ hiae_func hiae_k_vaes_generic_enc
     vmovdqu %xmm14, 240(%rdi)
     vzeroupper
     ret
-.Lzero_51:
+.Lzero_61:
     vzeroupper
     ret
 hiae_endfunc hiae_k_vaes_generic_enc
 
 hiae_func hiae_k_vaes_generic_dec
     testq %rcx, %rcx
-    jz .Lzero_111
+    jz .Lzero_121
     vmovdqu64 .Lrot_vaes_generic(%rip), %xmm31
     vmovdqu (%rdi), %xmm0
     vmovdqu 16(%rdi), %xmm1
@@ -2602,14 +2932,14 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu 224(%rdi), %xmm14
     vmovdqu 240(%rdi), %xmm15
     cmpq $256, %rcx
-    jb .Lnoloop_112
+    jb .Lnoloop_122
     vpxorq %xmm19, %xmm19, %xmm19
     vpxorq %xmm18, %xmm18, %xmm18
     vpxorq %xmm17, %xmm17, %xmm17
     vpxorq %xmm1, %xmm0, %xmm20
     vpxorq %xmm2, %xmm1, %xmm21
     .p2align 5
-.Lloop_114:
+.Lloop_124:
     vpshufb %xmm31, %xmm9, %xmm24
     vpshufb %xmm31, %xmm10, %xmm25
     vmovdqa64 %xmm18, %xmm28
@@ -2758,22 +3088,22 @@ hiae_func hiae_k_vaes_generic_dec
     addq $256, %rsi
     subq $256, %rcx
     cmpq $256, %rcx
-    jae .Lloop_114
-.Ltail_113:
+    jae .Lloop_124
+.Ltail_123:
     testq %rcx, %rcx
-    jz .Lfin0_115
+    jz .Lfin0_125
     testb $128, %cl
-    jnz .Ldo_116
+    jnz .Ldo_126
     testb $64, %cl
-    jnz .Ldo_117
+    jnz .Ldo_127
     testb $32, %cl
-    jnz .Ldo_118
+    jnz .Ldo_128
     testb $16, %cl
-    jnz .Ldo_119
+    jnz .Ldo_129
     testb $15, %cl
-    jnz .Lpart_120
-    jmp .Lfin0_115
-.Lpart_120:
+    jnz .Lpart_130
+    jmp .Lfin0_125
+.Lpart_130:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -2791,8 +3121,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm16, (%rsi){%k1}
     vaesenc %xmm28, %xmm13, %xmm0
     vpxorq %xmm16, %xmm13, %xmm13
-    jmp .Lfin1_121
-.Ldo_119:
+    jmp .Lfin1_131
+.Ldo_129:
     vpshufb %xmm31, %xmm9, %xmm24
     vmovdqa64 %xmm18, %xmm28
     vpternlogq $150, %xmm17, %xmm20, %xmm28
@@ -2803,9 +3133,9 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm16, %xmm13, %xmm13
     vmovdqu64 %xmm16, (%rsi)
     testb $15, %cl
-    jnz .Lpart_122
-    jmp .Lfin1_121
-.Lpart_122:
+    jnz .Lpart_132
+    jmp .Lfin1_131
+.Lpart_132:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -2823,8 +3153,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm17, 16(%rsi){%k1}
     vaesenc %xmm28, %xmm14, %xmm1
     vpxorq %xmm17, %xmm14, %xmm14
-    jmp .Lfin2_123
-.Ldo_118:
+    jmp .Lfin2_133
+.Ldo_128:
     vpshufb %xmm31, %xmm9, %xmm24
     vpshufb %xmm31, %xmm10, %xmm25
     vmovdqa64 %xmm18, %xmm28
@@ -2844,11 +3174,11 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm17, %xmm14, %xmm14
     vmovdqu64 %xmm17, 16(%rsi)
     testb $16, %cl
-    jnz .Ldo_124
+    jnz .Ldo_134
     testb $15, %cl
-    jnz .Lpart_125
-    jmp .Lfin2_123
-.Lpart_125:
+    jnz .Lpart_135
+    jmp .Lfin2_133
+.Lpart_135:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -2866,8 +3196,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm18, 32(%rsi){%k1}
     vaesenc %xmm28, %xmm15, %xmm2
     vpxorq %xmm18, %xmm15, %xmm15
-    jmp .Lfin3_126
-.Ldo_124:
+    jmp .Lfin3_136
+.Ldo_134:
     vpshufb %xmm31, %xmm11, %xmm26
     vmovdqa64 %xmm16, %xmm28
     vpternlogq $150, %xmm19, %xmm22, %xmm28
@@ -2878,9 +3208,9 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm18, %xmm15, %xmm15
     vmovdqu64 %xmm18, 32(%rsi)
     testb $15, %cl
-    jnz .Lpart_127
-    jmp .Lfin3_126
-.Lpart_127:
+    jnz .Lpart_137
+    jmp .Lfin3_136
+.Lpart_137:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -2898,8 +3228,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm19, 48(%rsi){%k1}
     vaesenc %xmm28, %xmm0, %xmm3
     vpxorq %xmm19, %xmm0, %xmm0
-    jmp .Lfin4_128
-.Ldo_117:
+    jmp .Lfin4_138
+.Ldo_127:
     vpshufb %xmm31, %xmm9, %xmm24
     vpshufb %xmm31, %xmm10, %xmm25
     vmovdqa64 %xmm18, %xmm28
@@ -2937,13 +3267,13 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm19, %xmm0, %xmm0
     vmovdqu64 %xmm19, 48(%rsi)
     testb $32, %cl
-    jnz .Ldo_129
+    jnz .Ldo_139
     testb $16, %cl
-    jnz .Ldo_130
+    jnz .Ldo_140
     testb $15, %cl
-    jnz .Lpart_131
-    jmp .Lfin4_128
-.Lpart_131:
+    jnz .Lpart_141
+    jmp .Lfin4_138
+.Lpart_141:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -2961,8 +3291,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm16, 64(%rsi){%k1}
     vaesenc %xmm28, %xmm1, %xmm4
     vpxorq %xmm16, %xmm1, %xmm1
-    jmp .Lfin5_132
-.Ldo_130:
+    jmp .Lfin5_142
+.Ldo_140:
     vpshufb %xmm31, %xmm13, %xmm24
     vmovdqa64 %xmm18, %xmm28
     vpternlogq $150, %xmm17, %xmm20, %xmm28
@@ -2972,191 +3302,191 @@ hiae_func hiae_k_vaes_generic_dec
     vaesenc %xmm24, %xmm1, %xmm4
     vpxorq %xmm16, %xmm1, %xmm1
     vmovdqu64 %xmm16, 64(%rsi)
-    testb $15, %cl
-    jnz .Lpart_133
-    jmp .Lfin5_132
-.Lpart_133:
-    movl %ecx, %eax
-    andl $15, %eax
-    movl $-1, %r11d
-    bzhil %eax, %r11d, %r11d
-    kmovw %r11d, %k1
-    vmovdqu8 80(%rdx), %xmm25{%k1}{z}
-    vpshufb %xmm31, %xmm14, %xmm28
-    vpxorq %xmm18, %xmm21, %xmm21
-    vpxorq %xmm8, %xmm7, %xmm23
-    vpxorq %xmm19, %xmm21, %xmm21
-    vpxorq %xmm28, %xmm25, %xmm25
-    vaesenc %xmm25, %xmm21, %xmm17
-    vmovdqu8 %xmm17, %xmm17{%k1}{z}
-    vaesenc %xmm17, %xmm21, %xmm28
-    vmovdqu8 %xmm17, 80(%rsi){%k1}
-    vaesenc %xmm28, %xmm2, %xmm5
-    vpxorq %xmm17, %xmm2, %xmm2
-    jmp .Lfin6_134
-.Ldo_129:
-    vpshufb %xmm31, %xmm13, %xmm24
-    vpshufb %xmm31, %xmm14, %xmm25
-    vmovdqa64 %xmm18, %xmm28
-    vpternlogq $150, %xmm17, %xmm20, %xmm28
-    vpxorq 64(%rdx), %xmm24, %xmm24
-    vpxorq 80(%rdx), %xmm25, %xmm25
-    vmovdqa64 %xmm19, %xmm29
-    vpternlogq $150, %xmm18, %xmm21, %xmm29
-    vaesenc %xmm24, %xmm28, %xmm16
-    vaesenc %xmm25, %xmm29, %xmm17
-    vpxorq %xmm7, %xmm6, %xmm22
-    vpxorq %xmm8, %xmm7, %xmm23
-    vaesenc %xmm24, %xmm1, %xmm4
-    vaesenc %xmm25, %xmm2, %xmm5
-    vpxorq %xmm16, %xmm1, %xmm1
-    vmovdqu64 %xmm16, 64(%rsi)
-    vpxorq %xmm17, %xmm2, %xmm2
-    vmovdqu64 %xmm17, 80(%rsi)
-    testb $16, %cl
-    jnz .Ldo_135
-    testb $15, %cl
-    jnz .Lpart_136
-    jmp .Lfin6_134
-.Lpart_136:
-    movl %ecx, %eax
-    andl $15, %eax
-    movl $-1, %r11d
-    bzhil %eax, %r11d, %r11d
-    kmovw %r11d, %k1
-    vmovdqu8 96(%rdx), %xmm26{%k1}{z}
-    vpshufb %xmm31, %xmm15, %xmm28
-    vpxorq %xmm19, %xmm22, %xmm22
-    vpxorq %xmm9, %xmm8, %xmm20
-    vpxorq %xmm16, %xmm22, %xmm22
-    vpxorq %xmm28, %xmm26, %xmm26
-    vaesenc %xmm26, %xmm22, %xmm18
-    vmovdqu8 %xmm18, %xmm18{%k1}{z}
-    vaesenc %xmm18, %xmm22, %xmm28
-    vmovdqu8 %xmm18, 96(%rsi){%k1}
-    vaesenc %xmm28, %xmm3, %xmm6
-    vpxorq %xmm18, %xmm3, %xmm3
-    jmp .Lfin7_137
-.Ldo_135:
-    vpshufb %xmm31, %xmm15, %xmm26
-    vmovdqa64 %xmm16, %xmm28
-    vpternlogq $150, %xmm19, %xmm22, %xmm28
-    vpxorq %xmm9, %xmm8, %xmm20
-    vpxorq 96(%rdx), %xmm26, %xmm26
-    vaesenc %xmm26, %xmm28, %xmm18
-    vaesenc %xmm26, %xmm3, %xmm6
-    vpxorq %xmm18, %xmm3, %xmm3
-    vmovdqu64 %xmm18, 96(%rsi)
-    testb $15, %cl
-    jnz .Lpart_138
-    jmp .Lfin7_137
-.Lpart_138:
-    movl %ecx, %eax
-    andl $15, %eax
-    movl $-1, %r11d
-    bzhil %eax, %r11d, %r11d
-    kmovw %r11d, %k1
-    vmovdqu8 112(%rdx), %xmm27{%k1}{z}
-    vpshufb %xmm31, %xmm0, %xmm28
-    vpxorq %xmm16, %xmm23, %xmm23
-    vpxorq %xmm10, %xmm9, %xmm21
-    vpxorq %xmm17, %xmm23, %xmm23
-    vpxorq %xmm28, %xmm27, %xmm27
-    vaesenc %xmm27, %xmm23, %xmm19
-    vmovdqu8 %xmm19, %xmm19{%k1}{z}
-    vaesenc %xmm19, %xmm23, %xmm28
-    vmovdqu8 %xmm19, 112(%rsi){%k1}
-    vaesenc %xmm28, %xmm4, %xmm7
-    vpxorq %xmm19, %xmm4, %xmm4
-    jmp .Lfin8_139
-.Ldo_116:
-    vpshufb %xmm31, %xmm9, %xmm24
-    vpshufb %xmm31, %xmm10, %xmm25
-    vmovdqa64 %xmm18, %xmm28
-    vpternlogq $150, %xmm17, %xmm20, %xmm28
-    vpxorq (%rdx), %xmm24, %xmm24
-    vpxorq 16(%rdx), %xmm25, %xmm25
-    vmovdqa64 %xmm19, %xmm29
-    vpternlogq $150, %xmm18, %xmm21, %xmm29
-    vaesenc %xmm24, %xmm28, %xmm16
-    vaesenc %xmm25, %xmm29, %xmm17
-    vpxorq %xmm3, %xmm2, %xmm22
-    vpxorq %xmm4, %xmm3, %xmm23
-    vpshufb %xmm31, %xmm11, %xmm26
-    vpshufb %xmm31, %xmm12, %xmm27
-    vpxorq %xmm5, %xmm4, %xmm20
-    vpxorq %xmm6, %xmm5, %xmm21
-    vpxorq 32(%rdx), %xmm26, %xmm26
-    vpxorq 48(%rdx), %xmm27, %xmm27
-    vmovdqa64 %xmm16, %xmm28
-    vpternlogq $150, %xmm19, %xmm22, %xmm28
-    vmovdqa64 %xmm17, %xmm29
-    vpternlogq $150, %xmm16, %xmm23, %xmm29
-    vaesenc %xmm26, %xmm28, %xmm18
-    vaesenc %xmm27, %xmm29, %xmm19
-    vmovdqu64 %xmm16, (%rsi)
-    vmovdqu64 %xmm17, 16(%rsi)
-    vaesenc %xmm24, %xmm13, %xmm0
-    vpxorq %xmm16, %xmm13, %xmm13
-    vpxorq %xmm7, %xmm6, %xmm22
-    vpxorq %xmm8, %xmm7, %xmm23
-    vaesenc %xmm25, %xmm14, %xmm1
-    vpxorq %xmm17, %xmm14, %xmm14
-    vpshufb %xmm31, %xmm13, %xmm24
-    vpshufb %xmm31, %xmm14, %xmm25
-    vpxorq 64(%rdx), %xmm24, %xmm24
-    vmovdqa64 %xmm18, %xmm28
-    vpternlogq $150, %xmm17, %xmm20, %xmm28
-    vpxorq 80(%rdx), %xmm25, %xmm25
-    vmovdqa64 %xmm19, %xmm29
-    vpternlogq $150, %xmm18, %xmm21, %xmm29
-    vmovdqu64 %xmm18, 32(%rsi)
-    vaesenc %xmm24, %xmm28, %xmm16
-    vaesenc %xmm25, %xmm29, %xmm17
-    vmovdqu64 %xmm19, 48(%rsi)
-    vpxorq %xmm9, %xmm8, %xmm20
-    vaesenc %xmm26, %xmm15, %xmm2
-    vpxorq %xmm18, %xmm15, %xmm15
-    vpxorq %xmm10, %xmm9, %xmm21
-    vaesenc %xmm27, %xmm0, %xmm3
-    vpxorq %xmm19, %xmm0, %xmm0
-    vpshufb %xmm31, %xmm15, %xmm26
-    vaesenc %xmm24, %xmm1, %xmm4
-    vpshufb %xmm31, %xmm0, %xmm27
-    vpxorq 96(%rdx), %xmm26, %xmm26
-    vmovdqa64 %xmm16, %xmm28
-    vpternlogq $150, %xmm19, %xmm22, %xmm28
-    vpxorq 112(%rdx), %xmm27, %xmm27
-    vmovdqa64 %xmm17, %xmm29
-    vpternlogq $150, %xmm16, %xmm23, %xmm29
-    vaesenc %xmm26, %xmm28, %xmm18
-    vaesenc %xmm27, %xmm29, %xmm19
-    vpxorq %xmm16, %xmm1, %xmm1
-    vmovdqu64 %xmm16, 64(%rsi)
-    vaesenc %xmm25, %xmm2, %xmm5
-    vaesenc %xmm26, %xmm3, %xmm6
-    vpxorq %xmm17, %xmm2, %xmm2
-    vmovdqu64 %xmm17, 80(%rsi)
-    vaesenc %xmm27, %xmm4, %xmm7
-    vpxorq %xmm18, %xmm3, %xmm3
-    vmovdqu64 %xmm18, 96(%rsi)
-    vpxorq %xmm19, %xmm4, %xmm4
-    vmovdqu64 %xmm19, 112(%rsi)
-    testb $64, %cl
-    jnz .Ldo_140
-    testb $32, %cl
-    jnz .Ldo_141
-    testb $16, %cl
-    jnz .Ldo_142
     testb $15, %cl
     jnz .Lpart_143
-    jmp .Lfin8_139
+    jmp .Lfin5_142
 .Lpart_143:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
     bzhil %eax, %r11d, %r11d
     kmovw %r11d, %k1
+    vmovdqu8 80(%rdx), %xmm25{%k1}{z}
+    vpshufb %xmm31, %xmm14, %xmm28
+    vpxorq %xmm18, %xmm21, %xmm21
+    vpxorq %xmm8, %xmm7, %xmm23
+    vpxorq %xmm19, %xmm21, %xmm21
+    vpxorq %xmm28, %xmm25, %xmm25
+    vaesenc %xmm25, %xmm21, %xmm17
+    vmovdqu8 %xmm17, %xmm17{%k1}{z}
+    vaesenc %xmm17, %xmm21, %xmm28
+    vmovdqu8 %xmm17, 80(%rsi){%k1}
+    vaesenc %xmm28, %xmm2, %xmm5
+    vpxorq %xmm17, %xmm2, %xmm2
+    jmp .Lfin6_144
+.Ldo_139:
+    vpshufb %xmm31, %xmm13, %xmm24
+    vpshufb %xmm31, %xmm14, %xmm25
+    vmovdqa64 %xmm18, %xmm28
+    vpternlogq $150, %xmm17, %xmm20, %xmm28
+    vpxorq 64(%rdx), %xmm24, %xmm24
+    vpxorq 80(%rdx), %xmm25, %xmm25
+    vmovdqa64 %xmm19, %xmm29
+    vpternlogq $150, %xmm18, %xmm21, %xmm29
+    vaesenc %xmm24, %xmm28, %xmm16
+    vaesenc %xmm25, %xmm29, %xmm17
+    vpxorq %xmm7, %xmm6, %xmm22
+    vpxorq %xmm8, %xmm7, %xmm23
+    vaesenc %xmm24, %xmm1, %xmm4
+    vaesenc %xmm25, %xmm2, %xmm5
+    vpxorq %xmm16, %xmm1, %xmm1
+    vmovdqu64 %xmm16, 64(%rsi)
+    vpxorq %xmm17, %xmm2, %xmm2
+    vmovdqu64 %xmm17, 80(%rsi)
+    testb $16, %cl
+    jnz .Ldo_145
+    testb $15, %cl
+    jnz .Lpart_146
+    jmp .Lfin6_144
+.Lpart_146:
+    movl %ecx, %eax
+    andl $15, %eax
+    movl $-1, %r11d
+    bzhil %eax, %r11d, %r11d
+    kmovw %r11d, %k1
+    vmovdqu8 96(%rdx), %xmm26{%k1}{z}
+    vpshufb %xmm31, %xmm15, %xmm28
+    vpxorq %xmm19, %xmm22, %xmm22
+    vpxorq %xmm9, %xmm8, %xmm20
+    vpxorq %xmm16, %xmm22, %xmm22
+    vpxorq %xmm28, %xmm26, %xmm26
+    vaesenc %xmm26, %xmm22, %xmm18
+    vmovdqu8 %xmm18, %xmm18{%k1}{z}
+    vaesenc %xmm18, %xmm22, %xmm28
+    vmovdqu8 %xmm18, 96(%rsi){%k1}
+    vaesenc %xmm28, %xmm3, %xmm6
+    vpxorq %xmm18, %xmm3, %xmm3
+    jmp .Lfin7_147
+.Ldo_145:
+    vpshufb %xmm31, %xmm15, %xmm26
+    vmovdqa64 %xmm16, %xmm28
+    vpternlogq $150, %xmm19, %xmm22, %xmm28
+    vpxorq %xmm9, %xmm8, %xmm20
+    vpxorq 96(%rdx), %xmm26, %xmm26
+    vaesenc %xmm26, %xmm28, %xmm18
+    vaesenc %xmm26, %xmm3, %xmm6
+    vpxorq %xmm18, %xmm3, %xmm3
+    vmovdqu64 %xmm18, 96(%rsi)
+    testb $15, %cl
+    jnz .Lpart_148
+    jmp .Lfin7_147
+.Lpart_148:
+    movl %ecx, %eax
+    andl $15, %eax
+    movl $-1, %r11d
+    bzhil %eax, %r11d, %r11d
+    kmovw %r11d, %k1
+    vmovdqu8 112(%rdx), %xmm27{%k1}{z}
+    vpshufb %xmm31, %xmm0, %xmm28
+    vpxorq %xmm16, %xmm23, %xmm23
+    vpxorq %xmm10, %xmm9, %xmm21
+    vpxorq %xmm17, %xmm23, %xmm23
+    vpxorq %xmm28, %xmm27, %xmm27
+    vaesenc %xmm27, %xmm23, %xmm19
+    vmovdqu8 %xmm19, %xmm19{%k1}{z}
+    vaesenc %xmm19, %xmm23, %xmm28
+    vmovdqu8 %xmm19, 112(%rsi){%k1}
+    vaesenc %xmm28, %xmm4, %xmm7
+    vpxorq %xmm19, %xmm4, %xmm4
+    jmp .Lfin8_149
+.Ldo_126:
+    vpshufb %xmm31, %xmm9, %xmm24
+    vpshufb %xmm31, %xmm10, %xmm25
+    vmovdqa64 %xmm18, %xmm28
+    vpternlogq $150, %xmm17, %xmm20, %xmm28
+    vpxorq (%rdx), %xmm24, %xmm24
+    vpxorq 16(%rdx), %xmm25, %xmm25
+    vmovdqa64 %xmm19, %xmm29
+    vpternlogq $150, %xmm18, %xmm21, %xmm29
+    vaesenc %xmm24, %xmm28, %xmm16
+    vaesenc %xmm25, %xmm29, %xmm17
+    vpxorq %xmm3, %xmm2, %xmm22
+    vpxorq %xmm4, %xmm3, %xmm23
+    vpshufb %xmm31, %xmm11, %xmm26
+    vpshufb %xmm31, %xmm12, %xmm27
+    vpxorq %xmm5, %xmm4, %xmm20
+    vpxorq %xmm6, %xmm5, %xmm21
+    vpxorq 32(%rdx), %xmm26, %xmm26
+    vpxorq 48(%rdx), %xmm27, %xmm27
+    vmovdqa64 %xmm16, %xmm28
+    vpternlogq $150, %xmm19, %xmm22, %xmm28
+    vmovdqa64 %xmm17, %xmm29
+    vpternlogq $150, %xmm16, %xmm23, %xmm29
+    vaesenc %xmm26, %xmm28, %xmm18
+    vaesenc %xmm27, %xmm29, %xmm19
+    vmovdqu64 %xmm16, (%rsi)
+    vmovdqu64 %xmm17, 16(%rsi)
+    vaesenc %xmm24, %xmm13, %xmm0
+    vpxorq %xmm16, %xmm13, %xmm13
+    vpxorq %xmm7, %xmm6, %xmm22
+    vpxorq %xmm8, %xmm7, %xmm23
+    vaesenc %xmm25, %xmm14, %xmm1
+    vpxorq %xmm17, %xmm14, %xmm14
+    vpshufb %xmm31, %xmm13, %xmm24
+    vpshufb %xmm31, %xmm14, %xmm25
+    vpxorq 64(%rdx), %xmm24, %xmm24
+    vmovdqa64 %xmm18, %xmm28
+    vpternlogq $150, %xmm17, %xmm20, %xmm28
+    vpxorq 80(%rdx), %xmm25, %xmm25
+    vmovdqa64 %xmm19, %xmm29
+    vpternlogq $150, %xmm18, %xmm21, %xmm29
+    vmovdqu64 %xmm18, 32(%rsi)
+    vaesenc %xmm24, %xmm28, %xmm16
+    vaesenc %xmm25, %xmm29, %xmm17
+    vmovdqu64 %xmm19, 48(%rsi)
+    vpxorq %xmm9, %xmm8, %xmm20
+    vaesenc %xmm26, %xmm15, %xmm2
+    vpxorq %xmm18, %xmm15, %xmm15
+    vpxorq %xmm10, %xmm9, %xmm21
+    vaesenc %xmm27, %xmm0, %xmm3
+    vpxorq %xmm19, %xmm0, %xmm0
+    vpshufb %xmm31, %xmm15, %xmm26
+    vaesenc %xmm24, %xmm1, %xmm4
+    vpshufb %xmm31, %xmm0, %xmm27
+    vpxorq 96(%rdx), %xmm26, %xmm26
+    vmovdqa64 %xmm16, %xmm28
+    vpternlogq $150, %xmm19, %xmm22, %xmm28
+    vpxorq 112(%rdx), %xmm27, %xmm27
+    vmovdqa64 %xmm17, %xmm29
+    vpternlogq $150, %xmm16, %xmm23, %xmm29
+    vaesenc %xmm26, %xmm28, %xmm18
+    vaesenc %xmm27, %xmm29, %xmm19
+    vpxorq %xmm16, %xmm1, %xmm1
+    vmovdqu64 %xmm16, 64(%rsi)
+    vaesenc %xmm25, %xmm2, %xmm5
+    vaesenc %xmm26, %xmm3, %xmm6
+    vpxorq %xmm17, %xmm2, %xmm2
+    vmovdqu64 %xmm17, 80(%rsi)
+    vaesenc %xmm27, %xmm4, %xmm7
+    vpxorq %xmm18, %xmm3, %xmm3
+    vmovdqu64 %xmm18, 96(%rsi)
+    vpxorq %xmm19, %xmm4, %xmm4
+    vmovdqu64 %xmm19, 112(%rsi)
+    testb $64, %cl
+    jnz .Ldo_150
+    testb $32, %cl
+    jnz .Ldo_151
+    testb $16, %cl
+    jnz .Ldo_152
+    testb $15, %cl
+    jnz .Lpart_153
+    jmp .Lfin8_149
+.Lpart_153:
+    movl %ecx, %eax
+    andl $15, %eax
+    movl $-1, %r11d
+    bzhil %eax, %r11d, %r11d
+    kmovw %r11d, %k1
     vmovdqu8 128(%rdx), %xmm24{%k1}{z}
     vpshufb %xmm31, %xmm1, %xmm28
     vpxorq %xmm17, %xmm20, %xmm20
@@ -3169,8 +3499,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm16, 128(%rsi){%k1}
     vaesenc %xmm28, %xmm5, %xmm8
     vpxorq %xmm16, %xmm5, %xmm5
-    jmp .Lfin9_144
-.Ldo_142:
+    jmp .Lfin9_154
+.Ldo_152:
     vpshufb %xmm31, %xmm1, %xmm24
     vmovdqa64 %xmm18, %xmm28
     vpternlogq $150, %xmm17, %xmm20, %xmm28
@@ -3181,9 +3511,9 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm16, %xmm5, %xmm5
     vmovdqu64 %xmm16, 128(%rsi)
     testb $15, %cl
-    jnz .Lpart_145
-    jmp .Lfin9_144
-.Lpart_145:
+    jnz .Lpart_155
+    jmp .Lfin9_154
+.Lpart_155:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -3201,8 +3531,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm17, 144(%rsi){%k1}
     vaesenc %xmm28, %xmm6, %xmm9
     vpxorq %xmm17, %xmm6, %xmm6
-    jmp .Lfin10_146
-.Ldo_141:
+    jmp .Lfin10_156
+.Ldo_151:
     vpshufb %xmm31, %xmm1, %xmm24
     vpshufb %xmm31, %xmm2, %xmm25
     vmovdqa64 %xmm18, %xmm28
@@ -3222,11 +3552,11 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm17, %xmm6, %xmm6
     vmovdqu64 %xmm17, 144(%rsi)
     testb $16, %cl
-    jnz .Ldo_147
+    jnz .Ldo_157
     testb $15, %cl
-    jnz .Lpart_148
-    jmp .Lfin10_146
-.Lpart_148:
+    jnz .Lpart_158
+    jmp .Lfin10_156
+.Lpart_158:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -3244,8 +3574,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm18, 160(%rsi){%k1}
     vaesenc %xmm28, %xmm7, %xmm10
     vpxorq %xmm18, %xmm7, %xmm7
-    jmp .Lfin11_149
-.Ldo_147:
+    jmp .Lfin11_159
+.Ldo_157:
     vpshufb %xmm31, %xmm3, %xmm26
     vmovdqa64 %xmm16, %xmm28
     vpternlogq $150, %xmm19, %xmm22, %xmm28
@@ -3256,9 +3586,9 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm18, %xmm7, %xmm7
     vmovdqu64 %xmm18, 160(%rsi)
     testb $15, %cl
-    jnz .Lpart_150
-    jmp .Lfin11_149
-.Lpart_150:
+    jnz .Lpart_160
+    jmp .Lfin11_159
+.Lpart_160:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -3276,8 +3606,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm19, 176(%rsi){%k1}
     vaesenc %xmm28, %xmm8, %xmm11
     vpxorq %xmm19, %xmm8, %xmm8
-    jmp .Lfin12_151
-.Ldo_140:
+    jmp .Lfin12_161
+.Ldo_150:
     vpshufb %xmm31, %xmm1, %xmm24
     vpshufb %xmm31, %xmm2, %xmm25
     vmovdqa64 %xmm18, %xmm28
@@ -3315,13 +3645,13 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm19, %xmm8, %xmm8
     vmovdqu64 %xmm19, 176(%rsi)
     testb $32, %cl
-    jnz .Ldo_152
+    jnz .Ldo_162
     testb $16, %cl
-    jnz .Ldo_153
+    jnz .Ldo_163
     testb $15, %cl
-    jnz .Lpart_154
-    jmp .Lfin12_151
-.Lpart_154:
+    jnz .Lpart_164
+    jmp .Lfin12_161
+.Lpart_164:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -3339,8 +3669,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm16, 192(%rsi){%k1}
     vaesenc %xmm28, %xmm9, %xmm12
     vpxorq %xmm16, %xmm9, %xmm9
-    jmp .Lfin13_155
-.Ldo_153:
+    jmp .Lfin13_165
+.Ldo_163:
     vpshufb %xmm31, %xmm5, %xmm24
     vmovdqa64 %xmm18, %xmm28
     vpternlogq $150, %xmm17, %xmm20, %xmm28
@@ -3351,9 +3681,9 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm16, %xmm9, %xmm9
     vmovdqu64 %xmm16, 192(%rsi)
     testb $15, %cl
-    jnz .Lpart_156
-    jmp .Lfin13_155
-.Lpart_156:
+    jnz .Lpart_166
+    jmp .Lfin13_165
+.Lpart_166:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -3371,8 +3701,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm17, 208(%rsi){%k1}
     vaesenc %xmm28, %xmm10, %xmm13
     vpxorq %xmm17, %xmm10, %xmm10
-    jmp .Lfin14_157
-.Ldo_152:
+    jmp .Lfin14_167
+.Ldo_162:
     vpshufb %xmm31, %xmm5, %xmm24
     vpshufb %xmm31, %xmm6, %xmm25
     vmovdqa64 %xmm18, %xmm28
@@ -3392,11 +3722,11 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm17, %xmm10, %xmm10
     vmovdqu64 %xmm17, 208(%rsi)
     testb $16, %cl
-    jnz .Ldo_158
+    jnz .Ldo_168
     testb $15, %cl
-    jnz .Lpart_159
-    jmp .Lfin14_157
-.Lpart_159:
+    jnz .Lpart_169
+    jmp .Lfin14_167
+.Lpart_169:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -3414,8 +3744,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm18, 224(%rsi){%k1}
     vaesenc %xmm28, %xmm11, %xmm14
     vpxorq %xmm18, %xmm11, %xmm11
-    jmp .Lfin15_160
-.Ldo_158:
+    jmp .Lfin15_170
+.Ldo_168:
     vpshufb %xmm31, %xmm7, %xmm26
     vmovdqa64 %xmm16, %xmm28
     vpternlogq $150, %xmm19, %xmm22, %xmm28
@@ -3426,9 +3756,9 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm18, %xmm11, %xmm11
     vmovdqu64 %xmm18, 224(%rsi)
     testb $15, %cl
-    jnz .Lpart_161
-    jmp .Lfin15_160
-.Lpart_161:
+    jnz .Lpart_171
+    jmp .Lfin15_170
+.Lpart_171:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -3446,8 +3776,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm19, 240(%rsi){%k1}
     vaesenc %xmm28, %xmm12, %xmm15
     vpxorq %xmm19, %xmm12, %xmm12
-    jmp .Lfin0_115
-.Lfin0_115:
+    jmp .Lfin0_125
+.Lfin0_125:
     vpxorq %xmm17, %xmm0, %xmm0
     vpxorq %xmm18, %xmm1, %xmm1
     vpxorq %xmm19, %xmm2, %xmm2
@@ -3469,7 +3799,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm15, 240(%rdi)
     vzeroupper
     ret
-.Lfin1_121:
+.Lfin1_131:
     vpxorq %xmm18, %xmm1, %xmm1
     vpxorq %xmm19, %xmm2, %xmm2
     vpxorq %xmm16, %xmm3, %xmm3
@@ -3491,7 +3821,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm0, 240(%rdi)
     vzeroupper
     ret
-.Lfin2_123:
+.Lfin2_133:
     vpxorq %xmm19, %xmm2, %xmm2
     vpxorq %xmm16, %xmm3, %xmm3
     vpxorq %xmm17, %xmm4, %xmm4
@@ -3513,7 +3843,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm1, 240(%rdi)
     vzeroupper
     ret
-.Lfin3_126:
+.Lfin3_136:
     vpxorq %xmm16, %xmm3, %xmm3
     vpxorq %xmm17, %xmm4, %xmm4
     vpxorq %xmm18, %xmm5, %xmm5
@@ -3535,7 +3865,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm2, 240(%rdi)
     vzeroupper
     ret
-.Lfin4_128:
+.Lfin4_138:
     vpxorq %xmm17, %xmm4, %xmm4
     vpxorq %xmm18, %xmm5, %xmm5
     vpxorq %xmm19, %xmm6, %xmm6
@@ -3557,7 +3887,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm3, 240(%rdi)
     vzeroupper
     ret
-.Lfin5_132:
+.Lfin5_142:
     vpxorq %xmm18, %xmm5, %xmm5
     vpxorq %xmm19, %xmm6, %xmm6
     vpxorq %xmm16, %xmm7, %xmm7
@@ -3579,7 +3909,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm4, 240(%rdi)
     vzeroupper
     ret
-.Lfin6_134:
+.Lfin6_144:
     vpxorq %xmm19, %xmm6, %xmm6
     vpxorq %xmm16, %xmm7, %xmm7
     vpxorq %xmm17, %xmm8, %xmm8
@@ -3601,7 +3931,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm5, 240(%rdi)
     vzeroupper
     ret
-.Lfin7_137:
+.Lfin7_147:
     vpxorq %xmm16, %xmm7, %xmm7
     vpxorq %xmm17, %xmm8, %xmm8
     vpxorq %xmm18, %xmm9, %xmm9
@@ -3623,7 +3953,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm6, 240(%rdi)
     vzeroupper
     ret
-.Lfin8_139:
+.Lfin8_149:
     vpxorq %xmm17, %xmm8, %xmm8
     vpxorq %xmm18, %xmm9, %xmm9
     vpxorq %xmm19, %xmm10, %xmm10
@@ -3645,7 +3975,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm7, 240(%rdi)
     vzeroupper
     ret
-.Lfin9_144:
+.Lfin9_154:
     vpxorq %xmm18, %xmm9, %xmm9
     vpxorq %xmm19, %xmm10, %xmm10
     vpxorq %xmm16, %xmm11, %xmm11
@@ -3667,7 +3997,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm8, 240(%rdi)
     vzeroupper
     ret
-.Lfin10_146:
+.Lfin10_156:
     vpxorq %xmm19, %xmm10, %xmm10
     vpxorq %xmm16, %xmm11, %xmm11
     vpxorq %xmm17, %xmm12, %xmm12
@@ -3689,7 +4019,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm9, 240(%rdi)
     vzeroupper
     ret
-.Lfin11_149:
+.Lfin11_159:
     vpxorq %xmm16, %xmm11, %xmm11
     vpxorq %xmm17, %xmm12, %xmm12
     vpxorq %xmm18, %xmm13, %xmm13
@@ -3711,7 +4041,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm10, 240(%rdi)
     vzeroupper
     ret
-.Lfin12_151:
+.Lfin12_161:
     vpxorq %xmm17, %xmm12, %xmm12
     vpxorq %xmm18, %xmm13, %xmm13
     vpxorq %xmm19, %xmm14, %xmm14
@@ -3733,7 +4063,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm11, 240(%rdi)
     vzeroupper
     ret
-.Lfin13_155:
+.Lfin13_165:
     vpxorq %xmm18, %xmm13, %xmm13
     vpxorq %xmm19, %xmm14, %xmm14
     vpxorq %xmm16, %xmm15, %xmm15
@@ -3755,7 +4085,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm12, 240(%rdi)
     vzeroupper
     ret
-.Lfin14_157:
+.Lfin14_167:
     vpxorq %xmm19, %xmm14, %xmm14
     vpxorq %xmm16, %xmm15, %xmm15
     vpxorq %xmm17, %xmm0, %xmm0
@@ -3777,7 +4107,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm13, 240(%rdi)
     vzeroupper
     ret
-.Lfin15_160:
+.Lfin15_170:
     vpxorq %xmm16, %xmm15, %xmm15
     vpxorq %xmm17, %xmm0, %xmm0
     vpxorq %xmm18, %xmm1, %xmm1
@@ -3799,19 +4129,19 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm14, 240(%rdi)
     vzeroupper
     ret
-.Lnoloop_112:
+.Lnoloop_122:
     testb $128, %cl
-    jnz .Ldo_162
+    jnz .Ldo_172
     testb $64, %cl
-    jnz .Ldo_163
+    jnz .Ldo_173
     testb $32, %cl
-    jnz .Ldo_164
+    jnz .Ldo_174
     testb $16, %cl
-    jnz .Ldo_165
+    jnz .Ldo_175
     testb $15, %cl
-    jnz .Lpart_166
-    jmp .Lfin0_167
-.Lpart_166:
+    jnz .Lpart_176
+    jmp .Lfin0_177
+.Lpart_176:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -3827,8 +4157,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm16, (%rsi){%k1}
     vaesenc %xmm28, %xmm13, %xmm0
     vpxorq %xmm16, %xmm13, %xmm13
-    jmp .Lfin1_168
-.Ldo_165:
+    jmp .Lfin1_178
+.Ldo_175:
     vpshufb %xmm31, %xmm9, %xmm24
     vpxorq %xmm1, %xmm0, %xmm20
     vpxorq (%rdx), %xmm24, %xmm24
@@ -3837,9 +4167,9 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm16, %xmm13, %xmm13
     vmovdqu64 %xmm16, (%rsi)
     testb $15, %cl
-    jnz .Lpart_169
-    jmp .Lfin1_168
-.Lpart_169:
+    jnz .Lpart_179
+    jmp .Lfin1_178
+.Lpart_179:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -3855,8 +4185,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm17, 16(%rsi){%k1}
     vaesenc %xmm28, %xmm14, %xmm1
     vpxorq %xmm17, %xmm14, %xmm14
-    jmp .Lfin2_170
-.Ldo_164:
+    jmp .Lfin2_180
+.Ldo_174:
     vpshufb %xmm31, %xmm9, %xmm24
     vpshufb %xmm31, %xmm10, %xmm25
     vpxorq %xmm1, %xmm0, %xmm20
@@ -3872,11 +4202,11 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm17, %xmm14, %xmm14
     vmovdqu64 %xmm17, 16(%rsi)
     testb $16, %cl
-    jnz .Ldo_171
+    jnz .Ldo_181
     testb $15, %cl
-    jnz .Lpart_172
-    jmp .Lfin2_170
-.Lpart_172:
+    jnz .Lpart_182
+    jmp .Lfin2_180
+.Lpart_182:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -3893,8 +4223,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm18, 32(%rsi){%k1}
     vaesenc %xmm28, %xmm15, %xmm2
     vpxorq %xmm18, %xmm15, %xmm15
-    jmp .Lfin3_173
-.Ldo_171:
+    jmp .Lfin3_183
+.Ldo_181:
     vpshufb %xmm31, %xmm11, %xmm26
     vpxorq %xmm3, %xmm2, %xmm22
     vpxorq 32(%rdx), %xmm26, %xmm26
@@ -3904,9 +4234,9 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm18, %xmm15, %xmm15
     vmovdqu64 %xmm18, 32(%rsi)
     testb $15, %cl
-    jnz .Lpart_174
-    jmp .Lfin3_173
-.Lpart_174:
+    jnz .Lpart_184
+    jmp .Lfin3_183
+.Lpart_184:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -3924,8 +4254,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm19, 48(%rsi){%k1}
     vaesenc %xmm28, %xmm0, %xmm3
     vpxorq %xmm19, %xmm0, %xmm0
-    jmp .Lfin4_175
-.Ldo_163:
+    jmp .Lfin4_185
+.Ldo_173:
     vpshufb %xmm31, %xmm9, %xmm24
     vpshufb %xmm31, %xmm10, %xmm25
     vpxorq %xmm1, %xmm0, %xmm20
@@ -3958,13 +4288,13 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm19, %xmm0, %xmm0
     vmovdqu64 %xmm19, 48(%rsi)
     testb $32, %cl
-    jnz .Ldo_176
+    jnz .Ldo_186
     testb $16, %cl
-    jnz .Ldo_177
+    jnz .Ldo_187
     testb $15, %cl
-    jnz .Lpart_178
-    jmp .Lfin4_175
-.Lpart_178:
+    jnz .Lpart_188
+    jmp .Lfin4_185
+.Lpart_188:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -3982,8 +4312,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm16, 64(%rsi){%k1}
     vaesenc %xmm28, %xmm1, %xmm4
     vpxorq %xmm16, %xmm1, %xmm1
-    jmp .Lfin5_179
-.Ldo_177:
+    jmp .Lfin5_189
+.Ldo_187:
     vpshufb %xmm31, %xmm13, %xmm24
     vpxorq %xmm5, %xmm4, %xmm20
     vmovdqa64 %xmm18, %xmm28
@@ -3994,9 +4324,9 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm16, %xmm1, %xmm1
     vmovdqu64 %xmm16, 64(%rsi)
     testb $15, %cl
-    jnz .Lpart_180
-    jmp .Lfin5_179
-.Lpart_180:
+    jnz .Lpart_190
+    jmp .Lfin5_189
+.Lpart_190:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -4014,8 +4344,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm17, 80(%rsi){%k1}
     vaesenc %xmm28, %xmm2, %xmm5
     vpxorq %xmm17, %xmm2, %xmm2
-    jmp .Lfin6_181
-.Ldo_176:
+    jmp .Lfin6_191
+.Ldo_186:
     vpshufb %xmm31, %xmm13, %xmm24
     vpxorq %xmm5, %xmm4, %xmm20
     vpshufb %xmm31, %xmm14, %xmm25
@@ -4035,11 +4365,11 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm17, %xmm2, %xmm2
     vmovdqu64 %xmm17, 80(%rsi)
     testb $16, %cl
-    jnz .Ldo_182
+    jnz .Ldo_192
     testb $15, %cl
-    jnz .Lpart_183
-    jmp .Lfin6_181
-.Lpart_183:
+    jnz .Lpart_193
+    jmp .Lfin6_191
+.Lpart_193:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -4057,8 +4387,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm18, 96(%rsi){%k1}
     vaesenc %xmm28, %xmm3, %xmm6
     vpxorq %xmm18, %xmm3, %xmm3
-    jmp .Lfin7_184
-.Ldo_182:
+    jmp .Lfin7_194
+.Ldo_192:
     vpshufb %xmm31, %xmm15, %xmm26
     vpxorq %xmm7, %xmm6, %xmm22
     vmovdqa64 %xmm16, %xmm28
@@ -4069,9 +4399,9 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm18, %xmm3, %xmm3
     vmovdqu64 %xmm18, 96(%rsi)
     testb $15, %cl
-    jnz .Lpart_185
-    jmp .Lfin7_184
-.Lpart_185:
+    jnz .Lpart_195
+    jmp .Lfin7_194
+.Lpart_195:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -4089,8 +4419,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm19, 112(%rsi){%k1}
     vaesenc %xmm28, %xmm4, %xmm7
     vpxorq %xmm19, %xmm4, %xmm4
-    jmp .Lfin8_186
-.Ldo_162:
+    jmp .Lfin8_196
+.Ldo_172:
     vpshufb %xmm31, %xmm9, %xmm24
     vpshufb %xmm31, %xmm10, %xmm25
     vpxorq %xmm1, %xmm0, %xmm20
@@ -4159,15 +4489,15 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm19, %xmm4, %xmm4
     vmovdqu64 %xmm19, 112(%rsi)
     testb $64, %cl
-    jnz .Ldo_187
+    jnz .Ldo_197
     testb $32, %cl
-    jnz .Ldo_188
+    jnz .Ldo_198
     testb $16, %cl
-    jnz .Ldo_189
+    jnz .Ldo_199
     testb $15, %cl
-    jnz .Lpart_190
-    jmp .Lfin8_186
-.Lpart_190:
+    jnz .Lpart_200
+    jmp .Lfin8_196
+.Lpart_200:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -4185,8 +4515,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm16, 128(%rsi){%k1}
     vaesenc %xmm28, %xmm5, %xmm8
     vpxorq %xmm16, %xmm5, %xmm5
-    jmp .Lfin9_191
-.Ldo_189:
+    jmp .Lfin9_201
+.Ldo_199:
     vpshufb %xmm31, %xmm1, %xmm24
     vpxorq %xmm9, %xmm8, %xmm20
     vmovdqa64 %xmm18, %xmm28
@@ -4197,9 +4527,9 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm16, %xmm5, %xmm5
     vmovdqu64 %xmm16, 128(%rsi)
     testb $15, %cl
-    jnz .Lpart_192
-    jmp .Lfin9_191
-.Lpart_192:
+    jnz .Lpart_202
+    jmp .Lfin9_201
+.Lpart_202:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -4217,8 +4547,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm17, 144(%rsi){%k1}
     vaesenc %xmm28, %xmm6, %xmm9
     vpxorq %xmm17, %xmm6, %xmm6
-    jmp .Lfin10_193
-.Ldo_188:
+    jmp .Lfin10_203
+.Ldo_198:
     vpshufb %xmm31, %xmm1, %xmm24
     vpxorq %xmm9, %xmm8, %xmm20
     vpshufb %xmm31, %xmm2, %xmm25
@@ -4238,11 +4568,11 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm17, %xmm6, %xmm6
     vmovdqu64 %xmm17, 144(%rsi)
     testb $16, %cl
-    jnz .Ldo_194
+    jnz .Ldo_204
     testb $15, %cl
-    jnz .Lpart_195
-    jmp .Lfin10_193
-.Lpart_195:
+    jnz .Lpart_205
+    jmp .Lfin10_203
+.Lpart_205:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -4260,8 +4590,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm18, 160(%rsi){%k1}
     vaesenc %xmm28, %xmm7, %xmm10
     vpxorq %xmm18, %xmm7, %xmm7
-    jmp .Lfin11_196
-.Ldo_194:
+    jmp .Lfin11_206
+.Ldo_204:
     vpshufb %xmm31, %xmm3, %xmm26
     vpxorq %xmm11, %xmm10, %xmm22
     vmovdqa64 %xmm16, %xmm28
@@ -4272,9 +4602,9 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm18, %xmm7, %xmm7
     vmovdqu64 %xmm18, 160(%rsi)
     testb $15, %cl
-    jnz .Lpart_197
-    jmp .Lfin11_196
-.Lpart_197:
+    jnz .Lpart_207
+    jmp .Lfin11_206
+.Lpart_207:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -4292,8 +4622,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm19, 176(%rsi){%k1}
     vaesenc %xmm28, %xmm8, %xmm11
     vpxorq %xmm19, %xmm8, %xmm8
-    jmp .Lfin12_198
-.Ldo_187:
+    jmp .Lfin12_208
+.Ldo_197:
     vpshufb %xmm31, %xmm1, %xmm24
     vpxorq %xmm9, %xmm8, %xmm20
     vpshufb %xmm31, %xmm2, %xmm25
@@ -4331,13 +4661,13 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm19, %xmm8, %xmm8
     vmovdqu64 %xmm19, 176(%rsi)
     testb $32, %cl
-    jnz .Ldo_199
+    jnz .Ldo_209
     testb $16, %cl
-    jnz .Ldo_200
+    jnz .Ldo_210
     testb $15, %cl
-    jnz .Lpart_201
-    jmp .Lfin12_198
-.Lpart_201:
+    jnz .Lpart_211
+    jmp .Lfin12_208
+.Lpart_211:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -4355,8 +4685,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm16, 192(%rsi){%k1}
     vaesenc %xmm28, %xmm9, %xmm12
     vpxorq %xmm16, %xmm9, %xmm9
-    jmp .Lfin13_202
-.Ldo_200:
+    jmp .Lfin13_212
+.Ldo_210:
     vpshufb %xmm31, %xmm5, %xmm24
     vpxorq %xmm13, %xmm12, %xmm20
     vmovdqa64 %xmm18, %xmm28
@@ -4367,9 +4697,9 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm16, %xmm9, %xmm9
     vmovdqu64 %xmm16, 192(%rsi)
     testb $15, %cl
-    jnz .Lpart_203
-    jmp .Lfin13_202
-.Lpart_203:
+    jnz .Lpart_213
+    jmp .Lfin13_212
+.Lpart_213:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -4387,8 +4717,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm17, 208(%rsi){%k1}
     vaesenc %xmm28, %xmm10, %xmm13
     vpxorq %xmm17, %xmm10, %xmm10
-    jmp .Lfin14_204
-.Ldo_199:
+    jmp .Lfin14_214
+.Ldo_209:
     vpshufb %xmm31, %xmm5, %xmm24
     vpxorq %xmm13, %xmm12, %xmm20
     vpshufb %xmm31, %xmm6, %xmm25
@@ -4408,11 +4738,11 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm17, %xmm10, %xmm10
     vmovdqu64 %xmm17, 208(%rsi)
     testb $16, %cl
-    jnz .Ldo_205
+    jnz .Ldo_215
     testb $15, %cl
-    jnz .Lpart_206
-    jmp .Lfin14_204
-.Lpart_206:
+    jnz .Lpart_216
+    jmp .Lfin14_214
+.Lpart_216:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -4430,8 +4760,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm18, 224(%rsi){%k1}
     vaesenc %xmm28, %xmm11, %xmm14
     vpxorq %xmm18, %xmm11, %xmm11
-    jmp .Lfin15_207
-.Ldo_205:
+    jmp .Lfin15_217
+.Ldo_215:
     vpshufb %xmm31, %xmm7, %xmm26
     vpxorq %xmm15, %xmm14, %xmm22
     vmovdqa64 %xmm16, %xmm28
@@ -4442,9 +4772,9 @@ hiae_func hiae_k_vaes_generic_dec
     vpxorq %xmm18, %xmm11, %xmm11
     vmovdqu64 %xmm18, 224(%rsi)
     testb $15, %cl
-    jnz .Lpart_208
-    jmp .Lfin15_207
-.Lpart_208:
+    jnz .Lpart_218
+    jmp .Lfin15_217
+.Lpart_218:
     movl %ecx, %eax
     andl $15, %eax
     movl $-1, %r11d
@@ -4462,8 +4792,8 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu8 %xmm19, 240(%rsi){%k1}
     vaesenc %xmm28, %xmm12, %xmm15
     vpxorq %xmm19, %xmm12, %xmm12
-    jmp .Lfin16_209
-.Lfin0_167:
+    jmp .Lfin16_219
+.Lfin0_177:
     vmovdqu %xmm0, (%rdi)
     vmovdqu %xmm1, 16(%rdi)
     vmovdqu %xmm2, 32(%rdi)
@@ -4482,7 +4812,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm15, 240(%rdi)
     vzeroupper
     ret
-.Lfin1_168:
+.Lfin1_178:
     vpxorq %xmm16, %xmm3, %xmm3
     vmovdqu %xmm1, (%rdi)
     vmovdqu %xmm2, 16(%rdi)
@@ -4502,7 +4832,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm0, 240(%rdi)
     vzeroupper
     ret
-.Lfin2_170:
+.Lfin2_180:
     vpxorq %xmm16, %xmm3, %xmm3
     vpxorq %xmm17, %xmm4, %xmm4
     vmovdqu %xmm2, (%rdi)
@@ -4523,7 +4853,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm1, 240(%rdi)
     vzeroupper
     ret
-.Lfin3_173:
+.Lfin3_183:
     vpxorq %xmm16, %xmm3, %xmm3
     vpxorq %xmm17, %xmm4, %xmm4
     vpxorq %xmm18, %xmm5, %xmm5
@@ -4545,7 +4875,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm2, 240(%rdi)
     vzeroupper
     ret
-.Lfin4_175:
+.Lfin4_185:
     vpxorq %xmm17, %xmm4, %xmm4
     vpxorq %xmm18, %xmm5, %xmm5
     vpxorq %xmm19, %xmm6, %xmm6
@@ -4567,7 +4897,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm3, 240(%rdi)
     vzeroupper
     ret
-.Lfin5_179:
+.Lfin5_189:
     vpxorq %xmm18, %xmm5, %xmm5
     vpxorq %xmm19, %xmm6, %xmm6
     vpxorq %xmm16, %xmm7, %xmm7
@@ -4589,7 +4919,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm4, 240(%rdi)
     vzeroupper
     ret
-.Lfin6_181:
+.Lfin6_191:
     vpxorq %xmm19, %xmm6, %xmm6
     vpxorq %xmm16, %xmm7, %xmm7
     vpxorq %xmm17, %xmm8, %xmm8
@@ -4611,7 +4941,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm5, 240(%rdi)
     vzeroupper
     ret
-.Lfin7_184:
+.Lfin7_194:
     vpxorq %xmm16, %xmm7, %xmm7
     vpxorq %xmm17, %xmm8, %xmm8
     vpxorq %xmm18, %xmm9, %xmm9
@@ -4633,7 +4963,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm6, 240(%rdi)
     vzeroupper
     ret
-.Lfin8_186:
+.Lfin8_196:
     vpxorq %xmm17, %xmm8, %xmm8
     vpxorq %xmm18, %xmm9, %xmm9
     vpxorq %xmm19, %xmm10, %xmm10
@@ -4655,7 +4985,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm7, 240(%rdi)
     vzeroupper
     ret
-.Lfin9_191:
+.Lfin9_201:
     vpxorq %xmm18, %xmm9, %xmm9
     vpxorq %xmm19, %xmm10, %xmm10
     vpxorq %xmm16, %xmm11, %xmm11
@@ -4677,7 +5007,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm8, 240(%rdi)
     vzeroupper
     ret
-.Lfin10_193:
+.Lfin10_203:
     vpxorq %xmm19, %xmm10, %xmm10
     vpxorq %xmm16, %xmm11, %xmm11
     vpxorq %xmm17, %xmm12, %xmm12
@@ -4699,7 +5029,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm9, 240(%rdi)
     vzeroupper
     ret
-.Lfin11_196:
+.Lfin11_206:
     vpxorq %xmm16, %xmm11, %xmm11
     vpxorq %xmm17, %xmm12, %xmm12
     vpxorq %xmm18, %xmm13, %xmm13
@@ -4721,7 +5051,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm10, 240(%rdi)
     vzeroupper
     ret
-.Lfin12_198:
+.Lfin12_208:
     vpxorq %xmm17, %xmm12, %xmm12
     vpxorq %xmm18, %xmm13, %xmm13
     vpxorq %xmm19, %xmm14, %xmm14
@@ -4743,7 +5073,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm11, 240(%rdi)
     vzeroupper
     ret
-.Lfin13_202:
+.Lfin13_212:
     vpxorq %xmm18, %xmm13, %xmm13
     vpxorq %xmm19, %xmm14, %xmm14
     vpxorq %xmm16, %xmm15, %xmm15
@@ -4765,7 +5095,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm12, 240(%rdi)
     vzeroupper
     ret
-.Lfin14_204:
+.Lfin14_214:
     vpxorq %xmm19, %xmm14, %xmm14
     vpxorq %xmm16, %xmm15, %xmm15
     vpxorq %xmm17, %xmm0, %xmm0
@@ -4787,7 +5117,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm13, 240(%rdi)
     vzeroupper
     ret
-.Lfin15_207:
+.Lfin15_217:
     vpxorq %xmm16, %xmm15, %xmm15
     vpxorq %xmm17, %xmm0, %xmm0
     vpxorq %xmm18, %xmm1, %xmm1
@@ -4809,7 +5139,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm14, 240(%rdi)
     vzeroupper
     ret
-.Lfin16_209:
+.Lfin16_219:
     vpxorq %xmm17, %xmm0, %xmm0
     vpxorq %xmm18, %xmm1, %xmm1
     vpxorq %xmm19, %xmm2, %xmm2
@@ -4831,7 +5161,7 @@ hiae_func hiae_k_vaes_generic_dec
     vmovdqu %xmm15, 240(%rdi)
     vzeroupper
     ret
-.Lzero_111:
+.Lzero_121:
     vzeroupper
     ret
 hiae_endfunc hiae_k_vaes_generic_dec
@@ -5090,11 +5420,341 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqu64 .Lrot_vaes_generic(%rip), %xmm31
     movq %rcx, %rax
     testq %rax, %rax
-    jz .Laddone_210
-    cmpq $256, %rax
-    jb .Ltail_211
+    jz .Laddone_220
+    cmpq $3072, %rax
+    jb .Lpskip_221
+    movl $0x3f, %edi
+    kmovw %edi, %k2
+    vinserti32x4 $1, %xmm10, %zmm9, %zmm20
+    vinserti32x4 $1, %xmm11, %zmm10, %zmm26
+    vpxorq %xmm1, %xmm0, %xmm28
+    vpxorq %xmm2, %xmm1, %xmm17
+    vpxorq %xmm3, %xmm2, %xmm23
+    vinserti32x4 $1, %xmm7, %zmm6, %zmm19
+    vinserti32x4 $1, %xmm4, %zmm3, %zmm18
+    vinserti32x4 $2, %xmm11, %zmm20, %zmm20
+    vinserti32x4 $2, %xmm12, %zmm26, %zmm26
+    vpxorq (%rdx), %xmm23, %xmm23
+    vinserti32x4 $1, %xmm17, %zmm28, %zmm28
+    vinserti32x4 $1, %xmm14, %zmm13, %zmm14
+    vinserti32x4 $3, %xmm12, %zmm20, %zmm20
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm12
+    vinserti32x4 $2, %xmm8, %zmm19, %zmm19
+    vinserti32x4 $1, %xmm8, %zmm7, %zmm25
+    vinserti32x4 $2, %xmm5, %zmm18, %zmm18
+    vinserti32x4 $1, %xmm5, %zmm4, %zmm24
+    vinserti32x4 $2, %xmm23, %zmm28, %zmm28
+    vinserti32x4 $2, %xmm15, %zmm14, %zmm14
+    vinserti32x4 $3, %xmm9, %zmm19, %zmm19
+    vinserti32x4 $2, %xmm9, %zmm25, %zmm25
+    vinserti32x4 $3, %xmm6, %zmm18, %zmm18
+    vinserti32x4 $2, %xmm6, %zmm24, %zmm24
+    jmp .Lptest_223
     .p2align 5
-.Lloop_212:
+.Lploop_222:
+    vmovdqu64 (%rdx), %zmm0
+    vmovdqu64 48(%rdx), %zmm1
+    vmovdqa64 %zmm26, %zmm21
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vpxorq %zmm0, %zmm14, %zmm27
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqa64 %zmm27, %zmm16
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vmovdqu64 96(%rdx), %zmm0
+    vpternlogq $150, %zmm9, %zmm1, %zmm25
+    vpxorq %zmm18, %zmm24, %zmm29
+    vpxorq %zmm1, %zmm30, %zmm22
+    vpxorq %zmm19, %zmm25, %zmm28
+    vaesenc %zmm1, %zmm29, %zmm3
+    vmovdqu64 144(%rdx), %zmm1
+    vpermt2q %zmm22, %zmm12, %zmm16
+    vmovdqa64 %zmm22, %zmm17
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vaesenc %zmm3, %zmm30, %zmm14
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpxorq %zmm0, %zmm14, %zmm23
+    vpternlogq $150, %zmm8, %zmm0, %zmm26
+    vmovdqu64 192(%rdx), %zmm0
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpxorq %zmm20, %zmm26, %zmm29
+    vpermt2q %zmm23, %zmm12, %zmm17
+    vmovdqa64 %zmm23, %zmm18
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpternlogq $150, %zmm9, %zmm1, %zmm27
+    vpxorq %zmm1, %zmm30, %zmm24
+    vmovdqu64 240(%rdx), %zmm1
+    vpxorq %zmm21, %zmm27, %zmm28
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vpermt2q %zmm24, %zmm12, %zmm18
+    vmovdqa64 %zmm24, %zmm19
+    vaesenc %zmm3, %zmm30, %zmm14
+    vaesenc %zmm0, %zmm28, %zmm2
+    vpternlogq $150, %zmm8, %zmm0, %zmm22
+    vaesenc %zmm2, %zmm14, %zmm30
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpxorq %zmm0, %zmm14, %zmm25
+    vpxorq %zmm16, %zmm22, %zmm29
+    vpermt2q %zmm25, %zmm12, %zmm19
+    vmovdqa64 %zmm25, %zmm20
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpxorq %zmm1, %zmm30, %zmm26
+    vpternlogq $150, %zmm9, %zmm1, %zmm23
+    vpermt2q %zmm26, %zmm12, %zmm20
+    vpxorq %zmm17, %zmm23, %zmm28
+    vaesenc %zmm3, %zmm30, %zmm14
+    addq $288, %rdx
+    subq $288, %rax
+.Lptest_223:
+    cmpq $304, %rax
+    jae .Lploop_222
+    cmpq $256, %rax
+    jae .Lpep5_230
+    cmpq $208, %rax
+    jae .Lpep4_229
+    cmpq $160, %rax
+    jae .Lpep3_228
+    cmpq $112, %rax
+    jae .Lpep2_227
+    cmpq $64, %rax
+    jae .Lpep1_226
+    jmp .Lpep0_225
+.Lpep0_225:
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    vmovdqa64 %zmm17, %zmm6
+    vpxorq %zmm1, %zmm6, %zmm6{%k2}
+    vmovdqu64 %zmm24, 64(%rsp)
+    vmovdqu64 %zmm25, 112(%rsp)
+    vmovdqu64 %zmm26, 160(%rsp)
+    vmovdqu64 %zmm6, (%rsp)
+    vpermi2q %zmm14, %zmm26, %zmm7
+    vmovdqu64 %zmm7, 192(%rsp)
+    jmp .Lpdone_224
+.Lpep1_226:
+    vmovdqu64 (%rdx), %zmm0
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    vmovdqa64 %zmm26, %zmm21
+    vmovdqa64 %zmm18, %zmm6
+    vmovdqu64 %zmm25, 64(%rsp)
+    vmovdqu64 %zmm26, 112(%rsp)
+    vaesenc %zmm0, %zmm28, %zmm2
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vpxorq %zmm0, %zmm14, %zmm27
+    vpxorq %zmm0, %zmm6, %zmm6{%k2}
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqu64 %zmm6, (%rsp)
+    vmovdqu64 %zmm27, 160(%rsp)
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vpxorq %zmm18, %zmm24, %zmm29
+    vpermi2q %zmm30, %zmm27, %zmm7
+    vmovdqu64 %zmm7, 192(%rsp)
+    addq $48, %rdx
+    subq $48, %rax
+    jmp .Lpdone_224
+.Lpep2_227:
+    vmovdqu64 (%rdx), %zmm0
+    vmovdqu64 48(%rdx), %zmm1
+    vmovdqa64 %zmm26, %zmm21
+    vmovdqa64 %zmm19, %zmm6
+    vmovdqu64 %zmm26, 64(%rsp)
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vpxorq %zmm0, %zmm14, %zmm27
+    vpxorq %zmm1, %zmm6, %zmm6{%k2}
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqa64 %zmm27, %zmm16
+    vmovdqu64 %zmm6, (%rsp)
+    vmovdqu64 %zmm27, 112(%rsp)
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vpternlogq $150, %zmm9, %zmm1, %zmm25
+    vpxorq %zmm18, %zmm24, %zmm29
+    vpxorq %zmm1, %zmm30, %zmm22
+    vpxorq %zmm19, %zmm25, %zmm28
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpermt2q %zmm22, %zmm12, %zmm16
+    vmovdqu64 %zmm22, 160(%rsp)
+    vaesenc %zmm3, %zmm30, %zmm14
+    vpermi2q %zmm14, %zmm22, %zmm7
+    vmovdqu64 %zmm7, 192(%rsp)
+    addq $96, %rdx
+    subq $96, %rax
+    jmp .Lpdone_224
+.Lpep3_228:
+    vmovdqu64 (%rdx), %zmm0
+    vmovdqu64 48(%rdx), %zmm1
+    vmovdqa64 %zmm26, %zmm21
+    vmovdqa64 %zmm20, %zmm6
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    valignq $2, %zmm0, %zmm0, %zmm8
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vaesenc %zmm0, %zmm28, %zmm2
+    vpxorq %zmm0, %zmm14, %zmm27
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqa64 %zmm27, %zmm16
+    vmovdqu64 %zmm27, 64(%rsp)
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vmovdqu64 96(%rdx), %zmm0
+    vpternlogq $150, %zmm9, %zmm1, %zmm25
+    vpxorq %zmm18, %zmm24, %zmm29
+    vpxorq %zmm19, %zmm25, %zmm28
+    vpxorq %zmm1, %zmm30, %zmm22
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpermt2q %zmm22, %zmm12, %zmm16
+    vmovdqa64 %zmm22, %zmm17
+    vmovdqu64 %zmm22, 112(%rsp)
+    vaesenc %zmm0, %zmm28, %zmm2
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vpxorq %zmm0, %zmm6, %zmm6{%k2}
+    vaesenc %zmm3, %zmm30, %zmm14
+    vmovdqu64 %zmm6, (%rsp)
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpxorq %zmm0, %zmm14, %zmm23
+    vpternlogq $150, %zmm8, %zmm0, %zmm26
+    vpermt2q %zmm23, %zmm12, %zmm17
+    vpxorq %zmm20, %zmm26, %zmm29
+    vmovdqu64 %zmm23, 160(%rsp)
+    vpermi2q %zmm30, %zmm23, %zmm7
+    vmovdqu64 %zmm7, 192(%rsp)
+    addq $144, %rdx
+    subq $144, %rax
+    jmp .Lpdone_224
+.Lpep4_229:
+    vmovdqu64 (%rdx), %zmm0
+    vmovdqu64 48(%rdx), %zmm1
+    vmovdqa64 %zmm26, %zmm21
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vpxorq %zmm0, %zmm14, %zmm27
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqa64 %zmm27, %zmm16
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vmovdqu64 96(%rdx), %zmm0
+    vpternlogq $150, %zmm9, %zmm1, %zmm25
+    vpxorq %zmm18, %zmm24, %zmm29
+    vmovdqa64 %zmm21, %zmm6
+    vpxorq %zmm1, %zmm30, %zmm22
+    vpxorq %zmm19, %zmm25, %zmm28
+    vaesenc %zmm1, %zmm29, %zmm3
+    vmovdqu64 144(%rdx), %zmm1
+    vpermt2q %zmm22, %zmm12, %zmm16
+    vmovdqa64 %zmm22, %zmm17
+    vmovdqu64 %zmm22, 64(%rsp)
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vaesenc %zmm3, %zmm30, %zmm14
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpxorq %zmm1, %zmm6, %zmm6{%k2}
+    vpternlogq $150, %zmm8, %zmm0, %zmm26
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpxorq %zmm0, %zmm14, %zmm23
+    vmovdqu64 %zmm6, (%rsp)
+    vpxorq %zmm20, %zmm26, %zmm29
+    vpermt2q %zmm23, %zmm12, %zmm17
+    vmovdqa64 %zmm23, %zmm18
+    vmovdqu64 %zmm23, 112(%rsp)
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpxorq %zmm1, %zmm30, %zmm24
+    vpternlogq $150, %zmm9, %zmm1, %zmm27
+    vpermt2q %zmm24, %zmm12, %zmm18
+    vpxorq %zmm21, %zmm27, %zmm28
+    vmovdqu64 %zmm24, 160(%rsp)
+    vaesenc %zmm3, %zmm30, %zmm14
+    vpermi2q %zmm14, %zmm24, %zmm7
+    vmovdqu64 %zmm7, 192(%rsp)
+    addq $192, %rdx
+    subq $192, %rax
+    jmp .Lpdone_224
+.Lpep5_230:
+    vmovdqu64 (%rdx), %zmm0
+    vmovdqu64 48(%rdx), %zmm1
+    vmovdqa64 %zmm26, %zmm21
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpxorq %zmm0, %zmm14, %zmm27
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqa64 %zmm27, %zmm16
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vmovdqu64 96(%rdx), %zmm0
+    vpternlogq $150, %zmm9, %zmm1, %zmm25
+    vpxorq %zmm18, %zmm24, %zmm29
+    vpxorq %zmm19, %zmm25, %zmm28
+    vpxorq %zmm1, %zmm30, %zmm22
+    vaesenc %zmm1, %zmm29, %zmm3
+    vmovdqu64 144(%rdx), %zmm1
+    vpermt2q %zmm22, %zmm12, %zmm16
+    vmovdqa64 %zmm22, %zmm17
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vaesenc %zmm3, %zmm30, %zmm14
+    vmovdqa64 %zmm16, %zmm6
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpternlogq $150, %zmm8, %zmm0, %zmm26
+    vpxorq %zmm0, %zmm14, %zmm23
+    vmovdqu64 192(%rdx), %zmm0
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpxorq %zmm20, %zmm26, %zmm29
+    vpermt2q %zmm23, %zmm12, %zmm17
+    vmovdqa64 %zmm23, %zmm18
+    vmovdqu64 %zmm23, 64(%rsp)
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpternlogq $150, %zmm9, %zmm1, %zmm27
+    vpxorq %zmm1, %zmm30, %zmm24
+    vpxorq %zmm21, %zmm27, %zmm28
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vpermt2q %zmm24, %zmm12, %zmm18
+    vmovdqa64 %zmm24, %zmm19
+    vpxorq %zmm0, %zmm6, %zmm6{%k2}
+    vmovdqu64 %zmm24, 112(%rsp)
+    vaesenc %zmm3, %zmm30, %zmm14
+    vaesenc %zmm0, %zmm28, %zmm2
+    vmovdqu64 %zmm6, (%rsp)
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpxorq %zmm0, %zmm14, %zmm25
+    vpternlogq $150, %zmm8, %zmm0, %zmm22
+    vpermt2q %zmm25, %zmm12, %zmm19
+    vpxorq %zmm16, %zmm22, %zmm29
+    vmovdqu64 %zmm25, 160(%rsp)
+    vpermi2q %zmm30, %zmm25, %zmm7
+    vmovdqu64 %zmm7, 192(%rsp)
+    addq $240, %rdx
+    subq $240, %rax
+    jmp .Lpdone_224
+.Lpdone_224:
+    vmovdqu (%rsp), %xmm0
+    vmovdqu 16(%rsp), %xmm1
+    vmovdqu 32(%rsp), %xmm2
+    vmovdqu 48(%rsp), %xmm3
+    vmovdqu 64(%rsp), %xmm4
+    vmovdqu 80(%rsp), %xmm5
+    vmovdqu 96(%rsp), %xmm6
+    vmovdqu 112(%rsp), %xmm7
+    vmovdqu 128(%rsp), %xmm8
+    vmovdqu 144(%rsp), %xmm9
+    vmovdqu 160(%rsp), %xmm10
+    vmovdqu 176(%rsp), %xmm11
+    vmovdqu 192(%rsp), %xmm12
+    vmovdqu 208(%rsp), %xmm13
+    vmovdqu 224(%rsp), %xmm14
+    vmovdqu 240(%rsp), %xmm15
+.Lpskip_221:
+    cmpq $256, %rax
+    jb .Ltail_231
+    .p2align 5
+.Lloop_232:
     vmovdqu64 (%rdx), %xmm16
     vmovdqu64 16(%rdx), %xmm17
     vmovdqu64 32(%rdx), %xmm18
@@ -5194,22 +5854,22 @@ hiae_func hiae_k_vaes_generic_seal
     addq $256, %rdx
     subq $256, %rax
     cmpq $256, %rax
-    jae .Lloop_212
-.Ltail_211:
+    jae .Lloop_232
+.Ltail_231:
     testq %rax, %rax
-    jz .Lfin0_213
+    jz .Lfin0_233
     testb $128, %al
-    jnz .Ldo_214
+    jnz .Ldo_234
     testb $64, %al
-    jnz .Ldo_215
+    jnz .Ldo_235
     testb $32, %al
-    jnz .Ldo_216
+    jnz .Ldo_236
     testb $16, %al
-    jnz .Ldo_217
+    jnz .Ldo_237
     testb $15, %al
-    jnz .Lpart_218
-    jmp .Lfin0_213
-.Lpart_218:
+    jnz .Lpart_238
+    jmp .Lfin0_233
+.Lpart_238:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -5221,8 +5881,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm16, %xmm3, %xmm3
     vaesenc %xmm20, %xmm13, %xmm0
     vpxorq %xmm16, %xmm13, %xmm13
-    jmp .Lfin1_219
-.Ldo_217:
+    jmp .Lfin1_239
+.Ldo_237:
     vmovdqu64 (%rdx), %xmm16
     vpxorq %xmm1, %xmm0, %xmm20
     vaesenc %xmm16, %xmm20, %xmm20
@@ -5230,9 +5890,9 @@ hiae_func hiae_k_vaes_generic_seal
     vaesenc %xmm20, %xmm13, %xmm0
     vpxorq %xmm16, %xmm13, %xmm13
     testb $15, %al
-    jnz .Lpart_220
-    jmp .Lfin1_219
-.Lpart_220:
+    jnz .Lpart_240
+    jmp .Lfin1_239
+.Lpart_240:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -5244,8 +5904,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm17, %xmm4, %xmm4
     vaesenc %xmm21, %xmm14, %xmm1
     vpxorq %xmm17, %xmm14, %xmm14
-    jmp .Lfin2_221
-.Ldo_216:
+    jmp .Lfin2_241
+.Ldo_236:
     vmovdqu64 (%rdx), %xmm16
     vmovdqu64 16(%rdx), %xmm17
     vpxorq %xmm1, %xmm0, %xmm20
@@ -5259,11 +5919,11 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm16, %xmm13, %xmm13
     vpxorq %xmm17, %xmm14, %xmm14
     testb $16, %al
-    jnz .Ldo_222
+    jnz .Ldo_242
     testb $15, %al
-    jnz .Lpart_223
-    jmp .Lfin2_221
-.Lpart_223:
+    jnz .Lpart_243
+    jmp .Lfin2_241
+.Lpart_243:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -5275,8 +5935,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm18, %xmm5, %xmm5
     vaesenc %xmm22, %xmm15, %xmm2
     vpxorq %xmm18, %xmm15, %xmm15
-    jmp .Lfin3_224
-.Ldo_222:
+    jmp .Lfin3_244
+.Ldo_242:
     vmovdqu64 32(%rdx), %xmm18
     vpxorq %xmm3, %xmm2, %xmm22
     vaesenc %xmm18, %xmm22, %xmm22
@@ -5284,9 +5944,9 @@ hiae_func hiae_k_vaes_generic_seal
     vaesenc %xmm22, %xmm15, %xmm2
     vpxorq %xmm18, %xmm15, %xmm15
     testb $15, %al
-    jnz .Lpart_225
-    jmp .Lfin3_224
-.Lpart_225:
+    jnz .Lpart_245
+    jmp .Lfin3_244
+.Lpart_245:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -5298,8 +5958,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm19, %xmm6, %xmm6
     vaesenc %xmm23, %xmm0, %xmm3
     vpxorq %xmm19, %xmm0, %xmm0
-    jmp .Lfin4_226
-.Ldo_215:
+    jmp .Lfin4_246
+.Ldo_235:
     vmovdqu64 (%rdx), %xmm16
     vmovdqu64 16(%rdx), %xmm17
     vmovdqu64 32(%rdx), %xmm18
@@ -5325,13 +5985,13 @@ hiae_func hiae_k_vaes_generic_seal
     vaesenc %xmm23, %xmm0, %xmm3
     vpxorq %xmm19, %xmm0, %xmm0
     testb $32, %al
-    jnz .Ldo_227
+    jnz .Ldo_247
     testb $16, %al
-    jnz .Ldo_228
+    jnz .Ldo_248
     testb $15, %al
-    jnz .Lpart_229
-    jmp .Lfin4_226
-.Lpart_229:
+    jnz .Lpart_249
+    jmp .Lfin4_246
+.Lpart_249:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -5343,8 +6003,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm16, %xmm7, %xmm7
     vaesenc %xmm20, %xmm1, %xmm4
     vpxorq %xmm16, %xmm1, %xmm1
-    jmp .Lfin5_230
-.Ldo_228:
+    jmp .Lfin5_250
+.Ldo_248:
     vmovdqu64 64(%rdx), %xmm16
     vpxorq %xmm5, %xmm4, %xmm20
     vaesenc %xmm16, %xmm20, %xmm20
@@ -5352,9 +6012,9 @@ hiae_func hiae_k_vaes_generic_seal
     vaesenc %xmm20, %xmm1, %xmm4
     vpxorq %xmm16, %xmm1, %xmm1
     testb $15, %al
-    jnz .Lpart_231
-    jmp .Lfin5_230
-.Lpart_231:
+    jnz .Lpart_251
+    jmp .Lfin5_250
+.Lpart_251:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -5366,8 +6026,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm17, %xmm8, %xmm8
     vaesenc %xmm21, %xmm2, %xmm5
     vpxorq %xmm17, %xmm2, %xmm2
-    jmp .Lfin6_232
-.Ldo_227:
+    jmp .Lfin6_252
+.Ldo_247:
     vmovdqu64 64(%rdx), %xmm16
     vmovdqu64 80(%rdx), %xmm17
     vpxorq %xmm5, %xmm4, %xmm20
@@ -5381,11 +6041,11 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm16, %xmm1, %xmm1
     vpxorq %xmm17, %xmm2, %xmm2
     testb $16, %al
-    jnz .Ldo_233
+    jnz .Ldo_253
     testb $15, %al
-    jnz .Lpart_234
-    jmp .Lfin6_232
-.Lpart_234:
+    jnz .Lpart_254
+    jmp .Lfin6_252
+.Lpart_254:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -5397,8 +6057,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm18, %xmm9, %xmm9
     vaesenc %xmm22, %xmm3, %xmm6
     vpxorq %xmm18, %xmm3, %xmm3
-    jmp .Lfin7_235
-.Ldo_233:
+    jmp .Lfin7_255
+.Ldo_253:
     vmovdqu64 96(%rdx), %xmm18
     vpxorq %xmm7, %xmm6, %xmm22
     vaesenc %xmm18, %xmm22, %xmm22
@@ -5406,9 +6066,9 @@ hiae_func hiae_k_vaes_generic_seal
     vaesenc %xmm22, %xmm3, %xmm6
     vpxorq %xmm18, %xmm3, %xmm3
     testb $15, %al
-    jnz .Lpart_236
-    jmp .Lfin7_235
-.Lpart_236:
+    jnz .Lpart_256
+    jmp .Lfin7_255
+.Lpart_256:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -5420,8 +6080,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm19, %xmm10, %xmm10
     vaesenc %xmm23, %xmm4, %xmm7
     vpxorq %xmm19, %xmm4, %xmm4
-    jmp .Lfin8_237
-.Ldo_214:
+    jmp .Lfin8_257
+.Ldo_234:
     vmovdqu64 (%rdx), %xmm16
     vmovdqu64 16(%rdx), %xmm17
     vmovdqu64 32(%rdx), %xmm18
@@ -5471,15 +6131,15 @@ hiae_func hiae_k_vaes_generic_seal
     vaesenc %xmm23, %xmm4, %xmm7
     vpxorq %xmm19, %xmm4, %xmm4
     testb $64, %al
-    jnz .Ldo_238
+    jnz .Ldo_258
     testb $32, %al
-    jnz .Ldo_239
+    jnz .Ldo_259
     testb $16, %al
-    jnz .Ldo_240
+    jnz .Ldo_260
     testb $15, %al
-    jnz .Lpart_241
-    jmp .Lfin8_237
-.Lpart_241:
+    jnz .Lpart_261
+    jmp .Lfin8_257
+.Lpart_261:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -5491,8 +6151,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm16, %xmm11, %xmm11
     vaesenc %xmm20, %xmm5, %xmm8
     vpxorq %xmm16, %xmm5, %xmm5
-    jmp .Lfin9_242
-.Ldo_240:
+    jmp .Lfin9_262
+.Ldo_260:
     vmovdqu64 128(%rdx), %xmm16
     vpxorq %xmm9, %xmm8, %xmm20
     vaesenc %xmm16, %xmm20, %xmm20
@@ -5500,9 +6160,9 @@ hiae_func hiae_k_vaes_generic_seal
     vaesenc %xmm20, %xmm5, %xmm8
     vpxorq %xmm16, %xmm5, %xmm5
     testb $15, %al
-    jnz .Lpart_243
-    jmp .Lfin9_242
-.Lpart_243:
+    jnz .Lpart_263
+    jmp .Lfin9_262
+.Lpart_263:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -5514,8 +6174,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm17, %xmm12, %xmm12
     vaesenc %xmm21, %xmm6, %xmm9
     vpxorq %xmm17, %xmm6, %xmm6
-    jmp .Lfin10_244
-.Ldo_239:
+    jmp .Lfin10_264
+.Ldo_259:
     vmovdqu64 128(%rdx), %xmm16
     vmovdqu64 144(%rdx), %xmm17
     vpxorq %xmm9, %xmm8, %xmm20
@@ -5529,11 +6189,11 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm16, %xmm5, %xmm5
     vpxorq %xmm17, %xmm6, %xmm6
     testb $16, %al
-    jnz .Ldo_245
+    jnz .Ldo_265
     testb $15, %al
-    jnz .Lpart_246
-    jmp .Lfin10_244
-.Lpart_246:
+    jnz .Lpart_266
+    jmp .Lfin10_264
+.Lpart_266:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -5545,8 +6205,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm18, %xmm13, %xmm13
     vaesenc %xmm22, %xmm7, %xmm10
     vpxorq %xmm18, %xmm7, %xmm7
-    jmp .Lfin11_247
-.Ldo_245:
+    jmp .Lfin11_267
+.Ldo_265:
     vmovdqu64 160(%rdx), %xmm18
     vpxorq %xmm11, %xmm10, %xmm22
     vaesenc %xmm18, %xmm22, %xmm22
@@ -5554,9 +6214,9 @@ hiae_func hiae_k_vaes_generic_seal
     vaesenc %xmm22, %xmm7, %xmm10
     vpxorq %xmm18, %xmm7, %xmm7
     testb $15, %al
-    jnz .Lpart_248
-    jmp .Lfin11_247
-.Lpart_248:
+    jnz .Lpart_268
+    jmp .Lfin11_267
+.Lpart_268:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -5568,8 +6228,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm19, %xmm14, %xmm14
     vaesenc %xmm23, %xmm8, %xmm11
     vpxorq %xmm19, %xmm8, %xmm8
-    jmp .Lfin12_249
-.Ldo_238:
+    jmp .Lfin12_269
+.Ldo_258:
     vmovdqu64 128(%rdx), %xmm16
     vmovdqu64 144(%rdx), %xmm17
     vmovdqu64 160(%rdx), %xmm18
@@ -5595,13 +6255,13 @@ hiae_func hiae_k_vaes_generic_seal
     vaesenc %xmm23, %xmm8, %xmm11
     vpxorq %xmm19, %xmm8, %xmm8
     testb $32, %al
-    jnz .Ldo_250
+    jnz .Ldo_270
     testb $16, %al
-    jnz .Ldo_251
+    jnz .Ldo_271
     testb $15, %al
-    jnz .Lpart_252
-    jmp .Lfin12_249
-.Lpart_252:
+    jnz .Lpart_272
+    jmp .Lfin12_269
+.Lpart_272:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -5613,8 +6273,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm16, %xmm15, %xmm15
     vaesenc %xmm20, %xmm9, %xmm12
     vpxorq %xmm16, %xmm9, %xmm9
-    jmp .Lfin13_253
-.Ldo_251:
+    jmp .Lfin13_273
+.Ldo_271:
     vmovdqu64 192(%rdx), %xmm16
     vpxorq %xmm13, %xmm12, %xmm20
     vaesenc %xmm16, %xmm20, %xmm20
@@ -5622,9 +6282,9 @@ hiae_func hiae_k_vaes_generic_seal
     vaesenc %xmm20, %xmm9, %xmm12
     vpxorq %xmm16, %xmm9, %xmm9
     testb $15, %al
-    jnz .Lpart_254
-    jmp .Lfin13_253
-.Lpart_254:
+    jnz .Lpart_274
+    jmp .Lfin13_273
+.Lpart_274:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -5636,8 +6296,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm17, %xmm0, %xmm0
     vaesenc %xmm21, %xmm10, %xmm13
     vpxorq %xmm17, %xmm10, %xmm10
-    jmp .Lfin14_255
-.Ldo_250:
+    jmp .Lfin14_275
+.Ldo_270:
     vmovdqu64 192(%rdx), %xmm16
     vmovdqu64 208(%rdx), %xmm17
     vpxorq %xmm13, %xmm12, %xmm20
@@ -5651,11 +6311,11 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm16, %xmm9, %xmm9
     vpxorq %xmm17, %xmm10, %xmm10
     testb $16, %al
-    jnz .Ldo_256
+    jnz .Ldo_276
     testb $15, %al
-    jnz .Lpart_257
-    jmp .Lfin14_255
-.Lpart_257:
+    jnz .Lpart_277
+    jmp .Lfin14_275
+.Lpart_277:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -5667,8 +6327,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm18, %xmm1, %xmm1
     vaesenc %xmm22, %xmm11, %xmm14
     vpxorq %xmm18, %xmm11, %xmm11
-    jmp .Lfin15_258
-.Ldo_256:
+    jmp .Lfin15_278
+.Ldo_276:
     vmovdqu64 224(%rdx), %xmm18
     vpxorq %xmm15, %xmm14, %xmm22
     vaesenc %xmm18, %xmm22, %xmm22
@@ -5676,9 +6336,9 @@ hiae_func hiae_k_vaes_generic_seal
     vaesenc %xmm22, %xmm11, %xmm14
     vpxorq %xmm18, %xmm11, %xmm11
     testb $15, %al
-    jnz .Lpart_259
-    jmp .Lfin15_258
-.Lpart_259:
+    jnz .Lpart_279
+    jmp .Lfin15_278
+.Lpart_279:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -5690,10 +6350,10 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm19, %xmm2, %xmm2
     vaesenc %xmm23, %xmm12, %xmm15
     vpxorq %xmm19, %xmm12, %xmm12
-    jmp .Lfin0_213
-.Lfin0_213:
-    jmp .Laddone_210
-.Lfin1_219:
+    jmp .Lfin0_233
+.Lfin0_233:
+    jmp .Laddone_220
+.Lfin1_239:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm1, %xmm0
     vmovdqa %xmm2, %xmm1
@@ -5711,8 +6371,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm14, %xmm13
     vmovdqa %xmm15, %xmm14
     vmovdqa64 %xmm30, %xmm15
-    jmp .Laddone_210
-.Lfin2_221:
+    jmp .Laddone_220
+.Lfin2_241:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm2, %xmm0
     vmovdqa %xmm4, %xmm2
@@ -5731,8 +6391,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm13, %xmm11
     vmovdqa %xmm15, %xmm13
     vmovdqa64 %xmm30, %xmm15
-    jmp .Laddone_210
-.Lfin3_224:
+    jmp .Laddone_220
+.Lfin3_244:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm6, %xmm3
@@ -5750,8 +6410,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm10, %xmm7
     vmovdqa %xmm13, %xmm10
     vmovdqa64 %xmm30, %xmm13
-    jmp .Laddone_210
-.Lfin4_226:
+    jmp .Laddone_220
+.Lfin4_246:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm4, %xmm0
     vmovdqa %xmm8, %xmm4
@@ -5772,8 +6432,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm11, %xmm7
     vmovdqa %xmm15, %xmm11
     vmovdqa64 %xmm30, %xmm15
-    jmp .Laddone_210
-.Lfin5_230:
+    jmp .Laddone_220
+.Lfin5_250:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm5, %xmm0
     vmovdqa %xmm10, %xmm5
@@ -5791,8 +6451,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm6, %xmm1
     vmovdqa %xmm11, %xmm6
     vmovdqa64 %xmm30, %xmm11
-    jmp .Laddone_210
-.Lfin6_232:
+    jmp .Laddone_220
+.Lfin6_252:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm6, %xmm0
     vmovdqa %xmm12, %xmm6
@@ -5811,8 +6471,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm5, %xmm15
     vmovdqa %xmm11, %xmm5
     vmovdqa64 %xmm30, %xmm11
-    jmp .Laddone_210
-.Lfin7_235:
+    jmp .Laddone_220
+.Lfin7_255:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm7, %xmm0
     vmovdqa %xmm14, %xmm7
@@ -5830,8 +6490,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm2, %xmm11
     vmovdqa %xmm9, %xmm2
     vmovdqa64 %xmm30, %xmm9
-    jmp .Laddone_210
-.Lfin8_237:
+    jmp .Laddone_220
+.Lfin8_257:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm8, %xmm0
     vmovdqa64 %xmm30, %xmm8
@@ -5856,8 +6516,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa64 %xmm7, %xmm30
     vmovdqa %xmm15, %xmm7
     vmovdqa64 %xmm30, %xmm15
-    jmp .Laddone_210
-.Lfin9_242:
+    jmp .Laddone_220
+.Lfin9_262:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm9, %xmm0
     vmovdqa %xmm2, %xmm9
@@ -5875,8 +6535,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm14, %xmm5
     vmovdqa %xmm7, %xmm14
     vmovdqa64 %xmm30, %xmm7
-    jmp .Laddone_210
-.Lfin10_244:
+    jmp .Laddone_220
+.Lfin10_264:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm10, %xmm0
     vmovdqa %xmm4, %xmm10
@@ -5895,8 +6555,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm13, %xmm3
     vmovdqa %xmm7, %xmm13
     vmovdqa64 %xmm30, %xmm7
-    jmp .Laddone_210
-.Lfin11_247:
+    jmp .Laddone_220
+.Lfin11_267:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm11, %xmm0
     vmovdqa %xmm6, %xmm11
@@ -5914,8 +6574,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm10, %xmm15
     vmovdqa %xmm5, %xmm10
     vmovdqa64 %xmm30, %xmm5
-    jmp .Laddone_210
-.Lfin12_249:
+    jmp .Laddone_220
+.Lfin12_269:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm12, %xmm0
     vmovdqa %xmm8, %xmm12
@@ -5936,8 +6596,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm11, %xmm15
     vmovdqa %xmm7, %xmm11
     vmovdqa64 %xmm30, %xmm7
-    jmp .Laddone_210
-.Lfin13_253:
+    jmp .Laddone_220
+.Lfin13_273:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm13, %xmm0
     vmovdqa %xmm10, %xmm13
@@ -5955,8 +6615,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm6, %xmm9
     vmovdqa %xmm3, %xmm6
     vmovdqa64 %xmm30, %xmm3
-    jmp .Laddone_210
-.Lfin14_255:
+    jmp .Laddone_220
+.Lfin14_275:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm14, %xmm0
     vmovdqa %xmm12, %xmm14
@@ -5975,8 +6635,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm5, %xmm7
     vmovdqa %xmm3, %xmm5
     vmovdqa64 %xmm30, %xmm3
-    jmp .Laddone_210
-.Lfin15_258:
+    jmp .Laddone_220
+.Lfin15_278:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm15, %xmm0
     vmovdqa %xmm14, %xmm15
@@ -5994,13 +6654,13 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa64 %xmm30, %xmm1
-    jmp .Laddone_210
-.Laddone_210:
+    jmp .Laddone_220
+.Laddone_220:
     movq %r10, %rax
     testq %rax, %rax
-    jz .Lmsgdone_260
+    jz .Lmsgdone_280
     cmpq $1536, %rax
-    jb .Lpskip_261
+    jb .Lpskip_281
     vmovdqu64 .Lrot_vaes_generic(%rip), %zmm31
     movl $0x3f, %edi
     kmovw %edi, %k2
@@ -6028,9 +6688,9 @@ hiae_func hiae_k_vaes_generic_seal
     vinserti32x4 $2, %xmm9, %zmm25, %zmm25
     vinserti32x4 $3, %xmm6, %zmm18, %zmm18
     vinserti32x4 $2, %xmm6, %zmm24, %zmm24
-    jmp .Lptest_263
+    jmp .Lptest_283
     .p2align 5
-.Lploop_262:
+.Lploop_282:
     vmovdqu64 (%r8), %zmm0
     vmovdqu64 48(%r8), %zmm1
     vmovdqa64 %zmm26, %zmm21
@@ -6106,21 +6766,21 @@ hiae_func hiae_k_vaes_generic_seal
     addq $288, %r8
     addq $288, %r9
     subq $288, %rax
-.Lptest_263:
+.Lptest_283:
     cmpq $304, %rax
-    jae .Lploop_262
+    jae .Lploop_282
     cmpq $256, %rax
-    jae .Lpep5_270
+    jae .Lpep5_290
     cmpq $208, %rax
-    jae .Lpep4_269
+    jae .Lpep4_289
     cmpq $160, %rax
-    jae .Lpep3_268
+    jae .Lpep3_288
     cmpq $112, %rax
-    jae .Lpep2_267
+    jae .Lpep2_287
     cmpq $64, %rax
-    jae .Lpep1_266
-    jmp .Lpep0_265
-.Lpep0_265:
+    jae .Lpep1_286
+    jmp .Lpep0_285
+.Lpep0_285:
     vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
     vmovdqa64 %zmm17, %zmm6
     vpxorq %zmm1, %zmm6, %zmm6{%k2}
@@ -6130,8 +6790,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqu64 %zmm6, (%rsp)
     vpermi2q %zmm14, %zmm26, %zmm7
     vmovdqu64 %zmm7, 192(%rsp)
-    jmp .Lpdone_264
-.Lpep1_266:
+    jmp .Lpdone_284
+.Lpep1_286:
     vmovdqu64 (%r8), %zmm0
     vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
     vmovdqa64 %zmm26, %zmm21
@@ -6156,8 +6816,8 @@ hiae_func hiae_k_vaes_generic_seal
     addq $48, %r8
     addq $48, %r9
     subq $48, %rax
-    jmp .Lpdone_264
-.Lpep2_267:
+    jmp .Lpdone_284
+.Lpep2_287:
     vmovdqu64 (%r8), %zmm0
     vmovdqu64 48(%r8), %zmm1
     vmovdqa64 %zmm26, %zmm21
@@ -6194,8 +6854,8 @@ hiae_func hiae_k_vaes_generic_seal
     addq $96, %r8
     addq $96, %r9
     subq $96, %rax
-    jmp .Lpdone_264
-.Lpep3_268:
+    jmp .Lpdone_284
+.Lpep3_288:
     vmovdqu64 (%r8), %zmm0
     vmovdqu64 48(%r8), %zmm1
     vpshufb %zmm31, %zmm20, %zmm4
@@ -6244,8 +6904,8 @@ hiae_func hiae_k_vaes_generic_seal
     addq $144, %r8
     addq $144, %r9
     subq $144, %rax
-    jmp .Lpdone_264
-.Lpep4_269:
+    jmp .Lpdone_284
+.Lpep4_289:
     vmovdqu64 (%r8), %zmm0
     vmovdqu64 48(%r8), %zmm1
     vmovdqa64 %zmm26, %zmm21
@@ -6306,8 +6966,8 @@ hiae_func hiae_k_vaes_generic_seal
     addq $192, %r8
     addq $192, %r9
     subq $192, %rax
-    jmp .Lpdone_264
-.Lpep5_270:
+    jmp .Lpdone_284
+.Lpep5_290:
     vmovdqu64 (%r8), %zmm0
     vmovdqu64 48(%r8), %zmm1
     vmovdqa64 %zmm26, %zmm21
@@ -6380,8 +7040,8 @@ hiae_func hiae_k_vaes_generic_seal
     addq $240, %r8
     addq $240, %r9
     subq $240, %rax
-    jmp .Lpdone_264
-.Lpdone_264:
+    jmp .Lpdone_284
+.Lpdone_284:
     vmovdqu (%rsp), %xmm0
     vmovdqu 16(%rsp), %xmm1
     vmovdqu 32(%rsp), %xmm2
@@ -6398,11 +7058,11 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqu 208(%rsp), %xmm13
     vmovdqu 224(%rsp), %xmm14
     vmovdqu 240(%rsp), %xmm15
-.Lpskip_261:
+.Lpskip_281:
     cmpq $256, %rax
-    jb .Ltail_271
+    jb .Ltail_291
     .p2align 5
-.Lloop_272:
+.Lloop_292:
     vmovdqu64 (%r8), %xmm16
     vmovdqu64 16(%r8), %xmm17
     vmovdqu64 32(%r8), %xmm18
@@ -6551,22 +7211,22 @@ hiae_func hiae_k_vaes_generic_seal
     addq $256, %r9
     subq $256, %rax
     cmpq $256, %rax
-    jae .Lloop_272
-.Ltail_271:
+    jae .Lloop_292
+.Ltail_291:
     testq %rax, %rax
-    jz .Lfin0_273
+    jz .Lfin0_293
     testb $128, %al
-    jnz .Ldo_274
+    jnz .Ldo_294
     testb $64, %al
-    jnz .Ldo_275
+    jnz .Ldo_295
     testb $32, %al
-    jnz .Ldo_276
+    jnz .Ldo_296
     testb $16, %al
-    jnz .Ldo_277
+    jnz .Ldo_297
     testb $15, %al
-    jnz .Lpart_278
-    jmp .Lfin0_273
-.Lpart_278:
+    jnz .Lpart_298
+    jmp .Lfin0_293
+.Lpart_298:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -6581,8 +7241,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm20, %xmm24, %xmm24
     vpxorq %xmm16, %xmm13, %xmm13
     vmovdqu8 %xmm24, (%r9){%k1}
-    jmp .Lfin1_279
-.Ldo_277:
+    jmp .Lfin1_299
+.Ldo_297:
     vmovdqu64 (%r8), %xmm16
     vpxorq %xmm1, %xmm0, %xmm20
     vpshufb %xmm31, %xmm9, %xmm24
@@ -6593,9 +7253,9 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm16, %xmm13, %xmm13
     vmovdqu64 %xmm24, (%r9)
     testb $15, %al
-    jnz .Lpart_280
-    jmp .Lfin1_279
-.Lpart_280:
+    jnz .Lpart_300
+    jmp .Lfin1_299
+.Lpart_300:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -6610,8 +7270,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm21, %xmm25, %xmm25
     vpxorq %xmm17, %xmm14, %xmm14
     vmovdqu8 %xmm25, 16(%r9){%k1}
-    jmp .Lfin2_281
-.Ldo_276:
+    jmp .Lfin2_301
+.Ldo_296:
     vmovdqu64 (%r8), %xmm16
     vmovdqu64 16(%r8), %xmm17
     vpxorq %xmm1, %xmm0, %xmm20
@@ -6631,11 +7291,11 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm17, %xmm14, %xmm14
     vmovdqu64 %xmm25, 16(%r9)
     testb $16, %al
-    jnz .Ldo_282
+    jnz .Ldo_302
     testb $15, %al
-    jnz .Lpart_283
-    jmp .Lfin2_281
-.Lpart_283:
+    jnz .Lpart_303
+    jmp .Lfin2_301
+.Lpart_303:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -6650,8 +7310,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm22, %xmm26, %xmm26
     vpxorq %xmm18, %xmm15, %xmm15
     vmovdqu8 %xmm26, 32(%r9){%k1}
-    jmp .Lfin3_284
-.Ldo_282:
+    jmp .Lfin3_304
+.Ldo_302:
     vmovdqu64 32(%r8), %xmm18
     vpxorq %xmm3, %xmm2, %xmm22
     vpshufb %xmm31, %xmm11, %xmm26
@@ -6662,9 +7322,9 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm18, %xmm15, %xmm15
     vmovdqu64 %xmm26, 32(%r9)
     testb $15, %al
-    jnz .Lpart_285
-    jmp .Lfin3_284
-.Lpart_285:
+    jnz .Lpart_305
+    jmp .Lfin3_304
+.Lpart_305:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -6679,8 +7339,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm23, %xmm27, %xmm27
     vpxorq %xmm19, %xmm0, %xmm0
     vmovdqu8 %xmm27, 48(%r9){%k1}
-    jmp .Lfin4_286
-.Ldo_275:
+    jmp .Lfin4_306
+.Ldo_295:
     vmovdqu64 (%r8), %xmm16
     vmovdqu64 16(%r8), %xmm17
     vmovdqu64 32(%r8), %xmm18
@@ -6718,13 +7378,13 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm19, %xmm0, %xmm0
     vmovdqu64 %xmm27, 48(%r9)
     testb $32, %al
-    jnz .Ldo_287
+    jnz .Ldo_307
     testb $16, %al
-    jnz .Ldo_288
+    jnz .Ldo_308
     testb $15, %al
-    jnz .Lpart_289
-    jmp .Lfin4_286
-.Lpart_289:
+    jnz .Lpart_309
+    jmp .Lfin4_306
+.Lpart_309:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -6739,8 +7399,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm20, %xmm24, %xmm24
     vpxorq %xmm16, %xmm1, %xmm1
     vmovdqu8 %xmm24, 64(%r9){%k1}
-    jmp .Lfin5_290
-.Ldo_288:
+    jmp .Lfin5_310
+.Ldo_308:
     vmovdqu64 64(%r8), %xmm16
     vpxorq %xmm5, %xmm4, %xmm20
     vpshufb %xmm31, %xmm13, %xmm24
@@ -6751,9 +7411,9 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm16, %xmm1, %xmm1
     vmovdqu64 %xmm24, 64(%r9)
     testb $15, %al
-    jnz .Lpart_291
-    jmp .Lfin5_290
-.Lpart_291:
+    jnz .Lpart_311
+    jmp .Lfin5_310
+.Lpart_311:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -6768,8 +7428,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm21, %xmm25, %xmm25
     vpxorq %xmm17, %xmm2, %xmm2
     vmovdqu8 %xmm25, 80(%r9){%k1}
-    jmp .Lfin6_292
-.Ldo_287:
+    jmp .Lfin6_312
+.Ldo_307:
     vmovdqu64 64(%r8), %xmm16
     vmovdqu64 80(%r8), %xmm17
     vpxorq %xmm5, %xmm4, %xmm20
@@ -6789,11 +7449,11 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm17, %xmm2, %xmm2
     vmovdqu64 %xmm25, 80(%r9)
     testb $16, %al
-    jnz .Ldo_293
+    jnz .Ldo_313
     testb $15, %al
-    jnz .Lpart_294
-    jmp .Lfin6_292
-.Lpart_294:
+    jnz .Lpart_314
+    jmp .Lfin6_312
+.Lpart_314:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -6808,8 +7468,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm22, %xmm26, %xmm26
     vpxorq %xmm18, %xmm3, %xmm3
     vmovdqu8 %xmm26, 96(%r9){%k1}
-    jmp .Lfin7_295
-.Ldo_293:
+    jmp .Lfin7_315
+.Ldo_313:
     vmovdqu64 96(%r8), %xmm18
     vpxorq %xmm7, %xmm6, %xmm22
     vpshufb %xmm31, %xmm15, %xmm26
@@ -6820,9 +7480,9 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm18, %xmm3, %xmm3
     vmovdqu64 %xmm26, 96(%r9)
     testb $15, %al
-    jnz .Lpart_296
-    jmp .Lfin7_295
-.Lpart_296:
+    jnz .Lpart_316
+    jmp .Lfin7_315
+.Lpart_316:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -6837,8 +7497,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm23, %xmm27, %xmm27
     vpxorq %xmm19, %xmm4, %xmm4
     vmovdqu8 %xmm27, 112(%r9){%k1}
-    jmp .Lfin8_297
-.Ldo_274:
+    jmp .Lfin8_317
+.Ldo_294:
     vmovdqu64 (%r8), %xmm16
     vmovdqu64 16(%r8), %xmm17
     vmovdqu64 32(%r8), %xmm18
@@ -6912,15 +7572,15 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm19, %xmm4, %xmm4
     vmovdqu64 %xmm27, 112(%r9)
     testb $64, %al
-    jnz .Ldo_298
+    jnz .Ldo_318
     testb $32, %al
-    jnz .Ldo_299
+    jnz .Ldo_319
     testb $16, %al
-    jnz .Ldo_300
+    jnz .Ldo_320
     testb $15, %al
-    jnz .Lpart_301
-    jmp .Lfin8_297
-.Lpart_301:
+    jnz .Lpart_321
+    jmp .Lfin8_317
+.Lpart_321:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -6935,8 +7595,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm20, %xmm24, %xmm24
     vpxorq %xmm16, %xmm5, %xmm5
     vmovdqu8 %xmm24, 128(%r9){%k1}
-    jmp .Lfin9_302
-.Ldo_300:
+    jmp .Lfin9_322
+.Ldo_320:
     vmovdqu64 128(%r8), %xmm16
     vpxorq %xmm9, %xmm8, %xmm20
     vpshufb %xmm31, %xmm1, %xmm24
@@ -6947,9 +7607,9 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm16, %xmm5, %xmm5
     vmovdqu64 %xmm24, 128(%r9)
     testb $15, %al
-    jnz .Lpart_303
-    jmp .Lfin9_302
-.Lpart_303:
+    jnz .Lpart_323
+    jmp .Lfin9_322
+.Lpart_323:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -6964,8 +7624,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm21, %xmm25, %xmm25
     vpxorq %xmm17, %xmm6, %xmm6
     vmovdqu8 %xmm25, 144(%r9){%k1}
-    jmp .Lfin10_304
-.Ldo_299:
+    jmp .Lfin10_324
+.Ldo_319:
     vmovdqu64 128(%r8), %xmm16
     vmovdqu64 144(%r8), %xmm17
     vpxorq %xmm9, %xmm8, %xmm20
@@ -6985,11 +7645,11 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm17, %xmm6, %xmm6
     vmovdqu64 %xmm25, 144(%r9)
     testb $16, %al
-    jnz .Ldo_305
+    jnz .Ldo_325
     testb $15, %al
-    jnz .Lpart_306
-    jmp .Lfin10_304
-.Lpart_306:
+    jnz .Lpart_326
+    jmp .Lfin10_324
+.Lpart_326:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -7004,8 +7664,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm22, %xmm26, %xmm26
     vpxorq %xmm18, %xmm7, %xmm7
     vmovdqu8 %xmm26, 160(%r9){%k1}
-    jmp .Lfin11_307
-.Ldo_305:
+    jmp .Lfin11_327
+.Ldo_325:
     vmovdqu64 160(%r8), %xmm18
     vpxorq %xmm11, %xmm10, %xmm22
     vpshufb %xmm31, %xmm3, %xmm26
@@ -7016,9 +7676,9 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm18, %xmm7, %xmm7
     vmovdqu64 %xmm26, 160(%r9)
     testb $15, %al
-    jnz .Lpart_308
-    jmp .Lfin11_307
-.Lpart_308:
+    jnz .Lpart_328
+    jmp .Lfin11_327
+.Lpart_328:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -7033,8 +7693,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm23, %xmm27, %xmm27
     vpxorq %xmm19, %xmm8, %xmm8
     vmovdqu8 %xmm27, 176(%r9){%k1}
-    jmp .Lfin12_309
-.Ldo_298:
+    jmp .Lfin12_329
+.Ldo_318:
     vmovdqu64 128(%r8), %xmm16
     vmovdqu64 144(%r8), %xmm17
     vmovdqu64 160(%r8), %xmm18
@@ -7072,13 +7732,13 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm19, %xmm8, %xmm8
     vmovdqu64 %xmm27, 176(%r9)
     testb $32, %al
-    jnz .Ldo_310
+    jnz .Ldo_330
     testb $16, %al
-    jnz .Ldo_311
+    jnz .Ldo_331
     testb $15, %al
-    jnz .Lpart_312
-    jmp .Lfin12_309
-.Lpart_312:
+    jnz .Lpart_332
+    jmp .Lfin12_329
+.Lpart_332:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -7093,8 +7753,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm20, %xmm24, %xmm24
     vpxorq %xmm16, %xmm9, %xmm9
     vmovdqu8 %xmm24, 192(%r9){%k1}
-    jmp .Lfin13_313
-.Ldo_311:
+    jmp .Lfin13_333
+.Ldo_331:
     vmovdqu64 192(%r8), %xmm16
     vpxorq %xmm13, %xmm12, %xmm20
     vpshufb %xmm31, %xmm5, %xmm24
@@ -7105,9 +7765,9 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm16, %xmm9, %xmm9
     vmovdqu64 %xmm24, 192(%r9)
     testb $15, %al
-    jnz .Lpart_314
-    jmp .Lfin13_313
-.Lpart_314:
+    jnz .Lpart_334
+    jmp .Lfin13_333
+.Lpart_334:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -7122,8 +7782,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm21, %xmm25, %xmm25
     vpxorq %xmm17, %xmm10, %xmm10
     vmovdqu8 %xmm25, 208(%r9){%k1}
-    jmp .Lfin14_315
-.Ldo_310:
+    jmp .Lfin14_335
+.Ldo_330:
     vmovdqu64 192(%r8), %xmm16
     vmovdqu64 208(%r8), %xmm17
     vpxorq %xmm13, %xmm12, %xmm20
@@ -7143,11 +7803,11 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm17, %xmm10, %xmm10
     vmovdqu64 %xmm25, 208(%r9)
     testb $16, %al
-    jnz .Ldo_316
+    jnz .Ldo_336
     testb $15, %al
-    jnz .Lpart_317
-    jmp .Lfin14_315
-.Lpart_317:
+    jnz .Lpart_337
+    jmp .Lfin14_335
+.Lpart_337:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -7162,8 +7822,8 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm22, %xmm26, %xmm26
     vpxorq %xmm18, %xmm11, %xmm11
     vmovdqu8 %xmm26, 224(%r9){%k1}
-    jmp .Lfin15_318
-.Ldo_316:
+    jmp .Lfin15_338
+.Ldo_336:
     vmovdqu64 224(%r8), %xmm18
     vpxorq %xmm15, %xmm14, %xmm22
     vpshufb %xmm31, %xmm7, %xmm26
@@ -7174,9 +7834,9 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm18, %xmm11, %xmm11
     vmovdqu64 %xmm26, 224(%r9)
     testb $15, %al
-    jnz .Lpart_319
-    jmp .Lfin15_318
-.Lpart_319:
+    jnz .Lpart_339
+    jmp .Lfin15_338
+.Lpart_339:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -7191,10 +7851,10 @@ hiae_func hiae_k_vaes_generic_seal
     vpxorq %xmm23, %xmm27, %xmm27
     vpxorq %xmm19, %xmm12, %xmm12
     vmovdqu8 %xmm27, 240(%r9){%k1}
-    jmp .Lfin0_273
-.Lfin0_273:
-    jmp .Lmsgdone_260
-.Lfin1_279:
+    jmp .Lfin0_293
+.Lfin0_293:
+    jmp .Lmsgdone_280
+.Lfin1_299:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm1, %xmm0
     vmovdqa %xmm2, %xmm1
@@ -7212,8 +7872,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm14, %xmm13
     vmovdqa %xmm15, %xmm14
     vmovdqa64 %xmm30, %xmm15
-    jmp .Lmsgdone_260
-.Lfin2_281:
+    jmp .Lmsgdone_280
+.Lfin2_301:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm2, %xmm0
     vmovdqa %xmm4, %xmm2
@@ -7232,8 +7892,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm13, %xmm11
     vmovdqa %xmm15, %xmm13
     vmovdqa64 %xmm30, %xmm15
-    jmp .Lmsgdone_260
-.Lfin3_284:
+    jmp .Lmsgdone_280
+.Lfin3_304:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm6, %xmm3
@@ -7251,8 +7911,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm10, %xmm7
     vmovdqa %xmm13, %xmm10
     vmovdqa64 %xmm30, %xmm13
-    jmp .Lmsgdone_260
-.Lfin4_286:
+    jmp .Lmsgdone_280
+.Lfin4_306:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm4, %xmm0
     vmovdqa %xmm8, %xmm4
@@ -7273,8 +7933,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm11, %xmm7
     vmovdqa %xmm15, %xmm11
     vmovdqa64 %xmm30, %xmm15
-    jmp .Lmsgdone_260
-.Lfin5_290:
+    jmp .Lmsgdone_280
+.Lfin5_310:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm5, %xmm0
     vmovdqa %xmm10, %xmm5
@@ -7292,8 +7952,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm6, %xmm1
     vmovdqa %xmm11, %xmm6
     vmovdqa64 %xmm30, %xmm11
-    jmp .Lmsgdone_260
-.Lfin6_292:
+    jmp .Lmsgdone_280
+.Lfin6_312:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm6, %xmm0
     vmovdqa %xmm12, %xmm6
@@ -7312,8 +7972,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm5, %xmm15
     vmovdqa %xmm11, %xmm5
     vmovdqa64 %xmm30, %xmm11
-    jmp .Lmsgdone_260
-.Lfin7_295:
+    jmp .Lmsgdone_280
+.Lfin7_315:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm7, %xmm0
     vmovdqa %xmm14, %xmm7
@@ -7331,8 +7991,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm2, %xmm11
     vmovdqa %xmm9, %xmm2
     vmovdqa64 %xmm30, %xmm9
-    jmp .Lmsgdone_260
-.Lfin8_297:
+    jmp .Lmsgdone_280
+.Lfin8_317:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm8, %xmm0
     vmovdqa64 %xmm30, %xmm8
@@ -7357,8 +8017,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa64 %xmm7, %xmm30
     vmovdqa %xmm15, %xmm7
     vmovdqa64 %xmm30, %xmm15
-    jmp .Lmsgdone_260
-.Lfin9_302:
+    jmp .Lmsgdone_280
+.Lfin9_322:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm9, %xmm0
     vmovdqa %xmm2, %xmm9
@@ -7376,8 +8036,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm14, %xmm5
     vmovdqa %xmm7, %xmm14
     vmovdqa64 %xmm30, %xmm7
-    jmp .Lmsgdone_260
-.Lfin10_304:
+    jmp .Lmsgdone_280
+.Lfin10_324:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm10, %xmm0
     vmovdqa %xmm4, %xmm10
@@ -7396,8 +8056,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm13, %xmm3
     vmovdqa %xmm7, %xmm13
     vmovdqa64 %xmm30, %xmm7
-    jmp .Lmsgdone_260
-.Lfin11_307:
+    jmp .Lmsgdone_280
+.Lfin11_327:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm11, %xmm0
     vmovdqa %xmm6, %xmm11
@@ -7415,8 +8075,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm10, %xmm15
     vmovdqa %xmm5, %xmm10
     vmovdqa64 %xmm30, %xmm5
-    jmp .Lmsgdone_260
-.Lfin12_309:
+    jmp .Lmsgdone_280
+.Lfin12_329:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm12, %xmm0
     vmovdqa %xmm8, %xmm12
@@ -7437,8 +8097,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm11, %xmm15
     vmovdqa %xmm7, %xmm11
     vmovdqa64 %xmm30, %xmm7
-    jmp .Lmsgdone_260
-.Lfin13_313:
+    jmp .Lmsgdone_280
+.Lfin13_333:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm13, %xmm0
     vmovdqa %xmm10, %xmm13
@@ -7456,8 +8116,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm6, %xmm9
     vmovdqa %xmm3, %xmm6
     vmovdqa64 %xmm30, %xmm3
-    jmp .Lmsgdone_260
-.Lfin14_315:
+    jmp .Lmsgdone_280
+.Lfin14_335:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm14, %xmm0
     vmovdqa %xmm12, %xmm14
@@ -7476,8 +8136,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm5, %xmm7
     vmovdqa %xmm3, %xmm5
     vmovdqa64 %xmm30, %xmm3
-    jmp .Lmsgdone_260
-.Lfin15_318:
+    jmp .Lmsgdone_280
+.Lfin15_338:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm15, %xmm0
     vmovdqa %xmm14, %xmm15
@@ -7495,8 +8155,8 @@ hiae_func hiae_k_vaes_generic_seal
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa64 %xmm30, %xmm1
-    jmp .Lmsgdone_260
-.Lmsgdone_260:
+    jmp .Lmsgdone_280
+.Lmsgdone_280:
     leaq (,%rcx,8), %rax
     vmovq %rax, %xmm18
     leaq (,%r10,8), %rax
@@ -7623,6 +8283,10 @@ hiae_endfunc hiae_k_vaes_generic_seal
 hiae_func hiae_k_vaes_generic_open
     movq 8(%rsp), %r10
     movq 16(%rsp), %r11
+    pushq %rbp
+    movq %rsp, %rbp
+    subq $256, %rsp
+    andq $-64, %rsp
     vmovdqu64 (%rdi), %xmm16
     vmovdqu64 .Lc01_vaes_generic(%rip), %xmm19
     vmovdqu64 16(%rdi), %xmm17
@@ -7732,11 +8396,341 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu64 .Lrot_vaes_generic(%rip), %xmm31
     movq %rcx, %rax
     testq %rax, %rax
-    jz .Laddone_320
-    cmpq $256, %rax
-    jb .Ltail_321
+    jz .Laddone_340
+    cmpq $3072, %rax
+    jb .Lpskip_341
+    movl $0x3f, %edi
+    kmovw %edi, %k2
+    vinserti32x4 $1, %xmm10, %zmm9, %zmm20
+    vinserti32x4 $1, %xmm11, %zmm10, %zmm26
+    vpxorq %xmm1, %xmm0, %xmm28
+    vpxorq %xmm2, %xmm1, %xmm17
+    vpxorq %xmm3, %xmm2, %xmm23
+    vinserti32x4 $1, %xmm7, %zmm6, %zmm19
+    vinserti32x4 $1, %xmm4, %zmm3, %zmm18
+    vinserti32x4 $2, %xmm11, %zmm20, %zmm20
+    vinserti32x4 $2, %xmm12, %zmm26, %zmm26
+    vpxorq (%rdx), %xmm23, %xmm23
+    vinserti32x4 $1, %xmm17, %zmm28, %zmm28
+    vinserti32x4 $1, %xmm14, %zmm13, %zmm14
+    vinserti32x4 $3, %xmm12, %zmm20, %zmm20
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm12
+    vinserti32x4 $2, %xmm8, %zmm19, %zmm19
+    vinserti32x4 $1, %xmm8, %zmm7, %zmm25
+    vinserti32x4 $2, %xmm5, %zmm18, %zmm18
+    vinserti32x4 $1, %xmm5, %zmm4, %zmm24
+    vinserti32x4 $2, %xmm23, %zmm28, %zmm28
+    vinserti32x4 $2, %xmm15, %zmm14, %zmm14
+    vinserti32x4 $3, %xmm9, %zmm19, %zmm19
+    vinserti32x4 $2, %xmm9, %zmm25, %zmm25
+    vinserti32x4 $3, %xmm6, %zmm18, %zmm18
+    vinserti32x4 $2, %xmm6, %zmm24, %zmm24
+    jmp .Lptest_343
     .p2align 5
-.Lloop_322:
+.Lploop_342:
+    vmovdqu64 (%rdx), %zmm0
+    vmovdqu64 48(%rdx), %zmm1
+    vmovdqa64 %zmm26, %zmm21
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vpxorq %zmm0, %zmm14, %zmm27
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqa64 %zmm27, %zmm16
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vmovdqu64 96(%rdx), %zmm0
+    vpternlogq $150, %zmm9, %zmm1, %zmm25
+    vpxorq %zmm18, %zmm24, %zmm29
+    vpxorq %zmm1, %zmm30, %zmm22
+    vpxorq %zmm19, %zmm25, %zmm28
+    vaesenc %zmm1, %zmm29, %zmm3
+    vmovdqu64 144(%rdx), %zmm1
+    vpermt2q %zmm22, %zmm12, %zmm16
+    vmovdqa64 %zmm22, %zmm17
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vaesenc %zmm3, %zmm30, %zmm14
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpxorq %zmm0, %zmm14, %zmm23
+    vpternlogq $150, %zmm8, %zmm0, %zmm26
+    vmovdqu64 192(%rdx), %zmm0
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpxorq %zmm20, %zmm26, %zmm29
+    vpermt2q %zmm23, %zmm12, %zmm17
+    vmovdqa64 %zmm23, %zmm18
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpternlogq $150, %zmm9, %zmm1, %zmm27
+    vpxorq %zmm1, %zmm30, %zmm24
+    vmovdqu64 240(%rdx), %zmm1
+    vpxorq %zmm21, %zmm27, %zmm28
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vpermt2q %zmm24, %zmm12, %zmm18
+    vmovdqa64 %zmm24, %zmm19
+    vaesenc %zmm3, %zmm30, %zmm14
+    vaesenc %zmm0, %zmm28, %zmm2
+    vpternlogq $150, %zmm8, %zmm0, %zmm22
+    vaesenc %zmm2, %zmm14, %zmm30
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpxorq %zmm0, %zmm14, %zmm25
+    vpxorq %zmm16, %zmm22, %zmm29
+    vpermt2q %zmm25, %zmm12, %zmm19
+    vmovdqa64 %zmm25, %zmm20
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpxorq %zmm1, %zmm30, %zmm26
+    vpternlogq $150, %zmm9, %zmm1, %zmm23
+    vpermt2q %zmm26, %zmm12, %zmm20
+    vpxorq %zmm17, %zmm23, %zmm28
+    vaesenc %zmm3, %zmm30, %zmm14
+    addq $288, %rdx
+    subq $288, %rax
+.Lptest_343:
+    cmpq $304, %rax
+    jae .Lploop_342
+    cmpq $256, %rax
+    jae .Lpep5_350
+    cmpq $208, %rax
+    jae .Lpep4_349
+    cmpq $160, %rax
+    jae .Lpep3_348
+    cmpq $112, %rax
+    jae .Lpep2_347
+    cmpq $64, %rax
+    jae .Lpep1_346
+    jmp .Lpep0_345
+.Lpep0_345:
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    vmovdqa64 %zmm17, %zmm6
+    vpxorq %zmm1, %zmm6, %zmm6{%k2}
+    vmovdqu64 %zmm24, 64(%rsp)
+    vmovdqu64 %zmm25, 112(%rsp)
+    vmovdqu64 %zmm26, 160(%rsp)
+    vmovdqu64 %zmm6, (%rsp)
+    vpermi2q %zmm14, %zmm26, %zmm7
+    vmovdqu64 %zmm7, 192(%rsp)
+    jmp .Lpdone_344
+.Lpep1_346:
+    vmovdqu64 (%rdx), %zmm0
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    vmovdqa64 %zmm26, %zmm21
+    vmovdqa64 %zmm18, %zmm6
+    vmovdqu64 %zmm25, 64(%rsp)
+    vmovdqu64 %zmm26, 112(%rsp)
+    vaesenc %zmm0, %zmm28, %zmm2
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vpxorq %zmm0, %zmm14, %zmm27
+    vpxorq %zmm0, %zmm6, %zmm6{%k2}
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqu64 %zmm6, (%rsp)
+    vmovdqu64 %zmm27, 160(%rsp)
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vpxorq %zmm18, %zmm24, %zmm29
+    vpermi2q %zmm30, %zmm27, %zmm7
+    vmovdqu64 %zmm7, 192(%rsp)
+    addq $48, %rdx
+    subq $48, %rax
+    jmp .Lpdone_344
+.Lpep2_347:
+    vmovdqu64 (%rdx), %zmm0
+    vmovdqu64 48(%rdx), %zmm1
+    vmovdqa64 %zmm26, %zmm21
+    vmovdqa64 %zmm19, %zmm6
+    vmovdqu64 %zmm26, 64(%rsp)
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vpxorq %zmm0, %zmm14, %zmm27
+    vpxorq %zmm1, %zmm6, %zmm6{%k2}
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqa64 %zmm27, %zmm16
+    vmovdqu64 %zmm6, (%rsp)
+    vmovdqu64 %zmm27, 112(%rsp)
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vpternlogq $150, %zmm9, %zmm1, %zmm25
+    vpxorq %zmm18, %zmm24, %zmm29
+    vpxorq %zmm1, %zmm30, %zmm22
+    vpxorq %zmm19, %zmm25, %zmm28
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpermt2q %zmm22, %zmm12, %zmm16
+    vmovdqu64 %zmm22, 160(%rsp)
+    vaesenc %zmm3, %zmm30, %zmm14
+    vpermi2q %zmm14, %zmm22, %zmm7
+    vmovdqu64 %zmm7, 192(%rsp)
+    addq $96, %rdx
+    subq $96, %rax
+    jmp .Lpdone_344
+.Lpep3_348:
+    vmovdqu64 (%rdx), %zmm0
+    vmovdqu64 48(%rdx), %zmm1
+    vmovdqa64 %zmm26, %zmm21
+    vmovdqa64 %zmm20, %zmm6
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    valignq $2, %zmm0, %zmm0, %zmm8
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vaesenc %zmm0, %zmm28, %zmm2
+    vpxorq %zmm0, %zmm14, %zmm27
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqa64 %zmm27, %zmm16
+    vmovdqu64 %zmm27, 64(%rsp)
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vmovdqu64 96(%rdx), %zmm0
+    vpternlogq $150, %zmm9, %zmm1, %zmm25
+    vpxorq %zmm18, %zmm24, %zmm29
+    vpxorq %zmm19, %zmm25, %zmm28
+    vpxorq %zmm1, %zmm30, %zmm22
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpermt2q %zmm22, %zmm12, %zmm16
+    vmovdqa64 %zmm22, %zmm17
+    vmovdqu64 %zmm22, 112(%rsp)
+    vaesenc %zmm0, %zmm28, %zmm2
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vpxorq %zmm0, %zmm6, %zmm6{%k2}
+    vaesenc %zmm3, %zmm30, %zmm14
+    vmovdqu64 %zmm6, (%rsp)
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpxorq %zmm0, %zmm14, %zmm23
+    vpternlogq $150, %zmm8, %zmm0, %zmm26
+    vpermt2q %zmm23, %zmm12, %zmm17
+    vpxorq %zmm20, %zmm26, %zmm29
+    vmovdqu64 %zmm23, 160(%rsp)
+    vpermi2q %zmm30, %zmm23, %zmm7
+    vmovdqu64 %zmm7, 192(%rsp)
+    addq $144, %rdx
+    subq $144, %rax
+    jmp .Lpdone_344
+.Lpep4_349:
+    vmovdqu64 (%rdx), %zmm0
+    vmovdqu64 48(%rdx), %zmm1
+    vmovdqa64 %zmm26, %zmm21
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vpxorq %zmm0, %zmm14, %zmm27
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqa64 %zmm27, %zmm16
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vmovdqu64 96(%rdx), %zmm0
+    vpternlogq $150, %zmm9, %zmm1, %zmm25
+    vpxorq %zmm18, %zmm24, %zmm29
+    vmovdqa64 %zmm21, %zmm6
+    vpxorq %zmm1, %zmm30, %zmm22
+    vpxorq %zmm19, %zmm25, %zmm28
+    vaesenc %zmm1, %zmm29, %zmm3
+    vmovdqu64 144(%rdx), %zmm1
+    vpermt2q %zmm22, %zmm12, %zmm16
+    vmovdqa64 %zmm22, %zmm17
+    vmovdqu64 %zmm22, 64(%rsp)
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vaesenc %zmm3, %zmm30, %zmm14
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpxorq %zmm1, %zmm6, %zmm6{%k2}
+    vpternlogq $150, %zmm8, %zmm0, %zmm26
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpxorq %zmm0, %zmm14, %zmm23
+    vmovdqu64 %zmm6, (%rsp)
+    vpxorq %zmm20, %zmm26, %zmm29
+    vpermt2q %zmm23, %zmm12, %zmm17
+    vmovdqa64 %zmm23, %zmm18
+    vmovdqu64 %zmm23, 112(%rsp)
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpxorq %zmm1, %zmm30, %zmm24
+    vpternlogq $150, %zmm9, %zmm1, %zmm27
+    vpermt2q %zmm24, %zmm12, %zmm18
+    vpxorq %zmm21, %zmm27, %zmm28
+    vmovdqu64 %zmm24, 160(%rsp)
+    vaesenc %zmm3, %zmm30, %zmm14
+    vpermi2q %zmm14, %zmm24, %zmm7
+    vmovdqu64 %zmm7, 192(%rsp)
+    addq $192, %rdx
+    subq $192, %rax
+    jmp .Lpdone_344
+.Lpep5_350:
+    vmovdqu64 (%rdx), %zmm0
+    vmovdqu64 48(%rdx), %zmm1
+    vmovdqa64 %zmm26, %zmm21
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpxorq %zmm0, %zmm14, %zmm27
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqa64 %zmm27, %zmm16
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vmovdqu64 96(%rdx), %zmm0
+    vpternlogq $150, %zmm9, %zmm1, %zmm25
+    vpxorq %zmm18, %zmm24, %zmm29
+    vpxorq %zmm19, %zmm25, %zmm28
+    vpxorq %zmm1, %zmm30, %zmm22
+    vaesenc %zmm1, %zmm29, %zmm3
+    vmovdqu64 144(%rdx), %zmm1
+    vpermt2q %zmm22, %zmm12, %zmm16
+    vmovdqa64 %zmm22, %zmm17
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vaesenc %zmm3, %zmm30, %zmm14
+    vmovdqa64 %zmm16, %zmm6
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpternlogq $150, %zmm8, %zmm0, %zmm26
+    vpxorq %zmm0, %zmm14, %zmm23
+    vmovdqu64 192(%rdx), %zmm0
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpxorq %zmm20, %zmm26, %zmm29
+    vpermt2q %zmm23, %zmm12, %zmm17
+    vmovdqa64 %zmm23, %zmm18
+    vmovdqu64 %zmm23, 64(%rsp)
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpternlogq $150, %zmm9, %zmm1, %zmm27
+    vpxorq %zmm1, %zmm30, %zmm24
+    vpxorq %zmm21, %zmm27, %zmm28
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vpermt2q %zmm24, %zmm12, %zmm18
+    vmovdqa64 %zmm24, %zmm19
+    vpxorq %zmm0, %zmm6, %zmm6{%k2}
+    vmovdqu64 %zmm24, 112(%rsp)
+    vaesenc %zmm3, %zmm30, %zmm14
+    vaesenc %zmm0, %zmm28, %zmm2
+    vmovdqu64 %zmm6, (%rsp)
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpxorq %zmm0, %zmm14, %zmm25
+    vpternlogq $150, %zmm8, %zmm0, %zmm22
+    vpermt2q %zmm25, %zmm12, %zmm19
+    vpxorq %zmm16, %zmm22, %zmm29
+    vmovdqu64 %zmm25, 160(%rsp)
+    vpermi2q %zmm30, %zmm25, %zmm7
+    vmovdqu64 %zmm7, 192(%rsp)
+    addq $240, %rdx
+    subq $240, %rax
+    jmp .Lpdone_344
+.Lpdone_344:
+    vmovdqu (%rsp), %xmm0
+    vmovdqu 16(%rsp), %xmm1
+    vmovdqu 32(%rsp), %xmm2
+    vmovdqu 48(%rsp), %xmm3
+    vmovdqu 64(%rsp), %xmm4
+    vmovdqu 80(%rsp), %xmm5
+    vmovdqu 96(%rsp), %xmm6
+    vmovdqu 112(%rsp), %xmm7
+    vmovdqu 128(%rsp), %xmm8
+    vmovdqu 144(%rsp), %xmm9
+    vmovdqu 160(%rsp), %xmm10
+    vmovdqu 176(%rsp), %xmm11
+    vmovdqu 192(%rsp), %xmm12
+    vmovdqu 208(%rsp), %xmm13
+    vmovdqu 224(%rsp), %xmm14
+    vmovdqu 240(%rsp), %xmm15
+.Lpskip_341:
+    cmpq $256, %rax
+    jb .Ltail_351
+    .p2align 5
+.Lloop_352:
     vmovdqu64 (%rdx), %xmm16
     vmovdqu64 16(%rdx), %xmm17
     vmovdqu64 32(%rdx), %xmm18
@@ -7836,22 +8830,22 @@ hiae_func hiae_k_vaes_generic_open
     addq $256, %rdx
     subq $256, %rax
     cmpq $256, %rax
-    jae .Lloop_322
-.Ltail_321:
+    jae .Lloop_352
+.Ltail_351:
     testq %rax, %rax
-    jz .Lfin0_323
+    jz .Lfin0_353
     testb $128, %al
-    jnz .Ldo_324
+    jnz .Ldo_354
     testb $64, %al
-    jnz .Ldo_325
+    jnz .Ldo_355
     testb $32, %al
-    jnz .Ldo_326
+    jnz .Ldo_356
     testb $16, %al
-    jnz .Ldo_327
+    jnz .Ldo_357
     testb $15, %al
-    jnz .Lpart_328
-    jmp .Lfin0_323
-.Lpart_328:
+    jnz .Lpart_358
+    jmp .Lfin0_353
+.Lpart_358:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -7863,8 +8857,8 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm16, %xmm3, %xmm3
     vaesenc %xmm20, %xmm13, %xmm0
     vpxorq %xmm16, %xmm13, %xmm13
-    jmp .Lfin1_329
-.Ldo_327:
+    jmp .Lfin1_359
+.Ldo_357:
     vmovdqu64 (%rdx), %xmm16
     vpxorq %xmm1, %xmm0, %xmm20
     vaesenc %xmm16, %xmm20, %xmm20
@@ -7872,9 +8866,9 @@ hiae_func hiae_k_vaes_generic_open
     vaesenc %xmm20, %xmm13, %xmm0
     vpxorq %xmm16, %xmm13, %xmm13
     testb $15, %al
-    jnz .Lpart_330
-    jmp .Lfin1_329
-.Lpart_330:
+    jnz .Lpart_360
+    jmp .Lfin1_359
+.Lpart_360:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -7886,8 +8880,8 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm17, %xmm4, %xmm4
     vaesenc %xmm21, %xmm14, %xmm1
     vpxorq %xmm17, %xmm14, %xmm14
-    jmp .Lfin2_331
-.Ldo_326:
+    jmp .Lfin2_361
+.Ldo_356:
     vmovdqu64 (%rdx), %xmm16
     vmovdqu64 16(%rdx), %xmm17
     vpxorq %xmm1, %xmm0, %xmm20
@@ -7901,11 +8895,11 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm16, %xmm13, %xmm13
     vpxorq %xmm17, %xmm14, %xmm14
     testb $16, %al
-    jnz .Ldo_332
+    jnz .Ldo_362
     testb $15, %al
-    jnz .Lpart_333
-    jmp .Lfin2_331
-.Lpart_333:
+    jnz .Lpart_363
+    jmp .Lfin2_361
+.Lpart_363:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -7917,8 +8911,8 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm18, %xmm5, %xmm5
     vaesenc %xmm22, %xmm15, %xmm2
     vpxorq %xmm18, %xmm15, %xmm15
-    jmp .Lfin3_334
-.Ldo_332:
+    jmp .Lfin3_364
+.Ldo_362:
     vmovdqu64 32(%rdx), %xmm18
     vpxorq %xmm3, %xmm2, %xmm22
     vaesenc %xmm18, %xmm22, %xmm22
@@ -7926,9 +8920,9 @@ hiae_func hiae_k_vaes_generic_open
     vaesenc %xmm22, %xmm15, %xmm2
     vpxorq %xmm18, %xmm15, %xmm15
     testb $15, %al
-    jnz .Lpart_335
-    jmp .Lfin3_334
-.Lpart_335:
+    jnz .Lpart_365
+    jmp .Lfin3_364
+.Lpart_365:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -7940,8 +8934,8 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm19, %xmm6, %xmm6
     vaesenc %xmm23, %xmm0, %xmm3
     vpxorq %xmm19, %xmm0, %xmm0
-    jmp .Lfin4_336
-.Ldo_325:
+    jmp .Lfin4_366
+.Ldo_355:
     vmovdqu64 (%rdx), %xmm16
     vmovdqu64 16(%rdx), %xmm17
     vmovdqu64 32(%rdx), %xmm18
@@ -7967,13 +8961,13 @@ hiae_func hiae_k_vaes_generic_open
     vaesenc %xmm23, %xmm0, %xmm3
     vpxorq %xmm19, %xmm0, %xmm0
     testb $32, %al
-    jnz .Ldo_337
+    jnz .Ldo_367
     testb $16, %al
-    jnz .Ldo_338
+    jnz .Ldo_368
     testb $15, %al
-    jnz .Lpart_339
-    jmp .Lfin4_336
-.Lpart_339:
+    jnz .Lpart_369
+    jmp .Lfin4_366
+.Lpart_369:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -7985,8 +8979,8 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm16, %xmm7, %xmm7
     vaesenc %xmm20, %xmm1, %xmm4
     vpxorq %xmm16, %xmm1, %xmm1
-    jmp .Lfin5_340
-.Ldo_338:
+    jmp .Lfin5_370
+.Ldo_368:
     vmovdqu64 64(%rdx), %xmm16
     vpxorq %xmm5, %xmm4, %xmm20
     vaesenc %xmm16, %xmm20, %xmm20
@@ -7994,9 +8988,9 @@ hiae_func hiae_k_vaes_generic_open
     vaesenc %xmm20, %xmm1, %xmm4
     vpxorq %xmm16, %xmm1, %xmm1
     testb $15, %al
-    jnz .Lpart_341
-    jmp .Lfin5_340
-.Lpart_341:
+    jnz .Lpart_371
+    jmp .Lfin5_370
+.Lpart_371:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -8008,8 +9002,8 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm17, %xmm8, %xmm8
     vaesenc %xmm21, %xmm2, %xmm5
     vpxorq %xmm17, %xmm2, %xmm2
-    jmp .Lfin6_342
-.Ldo_337:
+    jmp .Lfin6_372
+.Ldo_367:
     vmovdqu64 64(%rdx), %xmm16
     vmovdqu64 80(%rdx), %xmm17
     vpxorq %xmm5, %xmm4, %xmm20
@@ -8023,11 +9017,11 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm16, %xmm1, %xmm1
     vpxorq %xmm17, %xmm2, %xmm2
     testb $16, %al
-    jnz .Ldo_343
+    jnz .Ldo_373
     testb $15, %al
-    jnz .Lpart_344
-    jmp .Lfin6_342
-.Lpart_344:
+    jnz .Lpart_374
+    jmp .Lfin6_372
+.Lpart_374:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -8039,8 +9033,8 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm18, %xmm9, %xmm9
     vaesenc %xmm22, %xmm3, %xmm6
     vpxorq %xmm18, %xmm3, %xmm3
-    jmp .Lfin7_345
-.Ldo_343:
+    jmp .Lfin7_375
+.Ldo_373:
     vmovdqu64 96(%rdx), %xmm18
     vpxorq %xmm7, %xmm6, %xmm22
     vaesenc %xmm18, %xmm22, %xmm22
@@ -8048,9 +9042,9 @@ hiae_func hiae_k_vaes_generic_open
     vaesenc %xmm22, %xmm3, %xmm6
     vpxorq %xmm18, %xmm3, %xmm3
     testb $15, %al
-    jnz .Lpart_346
-    jmp .Lfin7_345
-.Lpart_346:
+    jnz .Lpart_376
+    jmp .Lfin7_375
+.Lpart_376:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -8062,8 +9056,8 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm19, %xmm10, %xmm10
     vaesenc %xmm23, %xmm4, %xmm7
     vpxorq %xmm19, %xmm4, %xmm4
-    jmp .Lfin8_347
-.Ldo_324:
+    jmp .Lfin8_377
+.Ldo_354:
     vmovdqu64 (%rdx), %xmm16
     vmovdqu64 16(%rdx), %xmm17
     vmovdqu64 32(%rdx), %xmm18
@@ -8113,15 +9107,15 @@ hiae_func hiae_k_vaes_generic_open
     vaesenc %xmm23, %xmm4, %xmm7
     vpxorq %xmm19, %xmm4, %xmm4
     testb $64, %al
-    jnz .Ldo_348
+    jnz .Ldo_378
     testb $32, %al
-    jnz .Ldo_349
+    jnz .Ldo_379
     testb $16, %al
-    jnz .Ldo_350
+    jnz .Ldo_380
     testb $15, %al
-    jnz .Lpart_351
-    jmp .Lfin8_347
-.Lpart_351:
+    jnz .Lpart_381
+    jmp .Lfin8_377
+.Lpart_381:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -8133,8 +9127,8 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm16, %xmm11, %xmm11
     vaesenc %xmm20, %xmm5, %xmm8
     vpxorq %xmm16, %xmm5, %xmm5
-    jmp .Lfin9_352
-.Ldo_350:
+    jmp .Lfin9_382
+.Ldo_380:
     vmovdqu64 128(%rdx), %xmm16
     vpxorq %xmm9, %xmm8, %xmm20
     vaesenc %xmm16, %xmm20, %xmm20
@@ -8142,9 +9136,9 @@ hiae_func hiae_k_vaes_generic_open
     vaesenc %xmm20, %xmm5, %xmm8
     vpxorq %xmm16, %xmm5, %xmm5
     testb $15, %al
-    jnz .Lpart_353
-    jmp .Lfin9_352
-.Lpart_353:
+    jnz .Lpart_383
+    jmp .Lfin9_382
+.Lpart_383:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -8156,8 +9150,8 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm17, %xmm12, %xmm12
     vaesenc %xmm21, %xmm6, %xmm9
     vpxorq %xmm17, %xmm6, %xmm6
-    jmp .Lfin10_354
-.Ldo_349:
+    jmp .Lfin10_384
+.Ldo_379:
     vmovdqu64 128(%rdx), %xmm16
     vmovdqu64 144(%rdx), %xmm17
     vpxorq %xmm9, %xmm8, %xmm20
@@ -8171,11 +9165,11 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm16, %xmm5, %xmm5
     vpxorq %xmm17, %xmm6, %xmm6
     testb $16, %al
-    jnz .Ldo_355
+    jnz .Ldo_385
     testb $15, %al
-    jnz .Lpart_356
-    jmp .Lfin10_354
-.Lpart_356:
+    jnz .Lpart_386
+    jmp .Lfin10_384
+.Lpart_386:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -8187,8 +9181,8 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm18, %xmm13, %xmm13
     vaesenc %xmm22, %xmm7, %xmm10
     vpxorq %xmm18, %xmm7, %xmm7
-    jmp .Lfin11_357
-.Ldo_355:
+    jmp .Lfin11_387
+.Ldo_385:
     vmovdqu64 160(%rdx), %xmm18
     vpxorq %xmm11, %xmm10, %xmm22
     vaesenc %xmm18, %xmm22, %xmm22
@@ -8196,9 +9190,9 @@ hiae_func hiae_k_vaes_generic_open
     vaesenc %xmm22, %xmm7, %xmm10
     vpxorq %xmm18, %xmm7, %xmm7
     testb $15, %al
-    jnz .Lpart_358
-    jmp .Lfin11_357
-.Lpart_358:
+    jnz .Lpart_388
+    jmp .Lfin11_387
+.Lpart_388:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -8210,8 +9204,8 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm19, %xmm14, %xmm14
     vaesenc %xmm23, %xmm8, %xmm11
     vpxorq %xmm19, %xmm8, %xmm8
-    jmp .Lfin12_359
-.Ldo_348:
+    jmp .Lfin12_389
+.Ldo_378:
     vmovdqu64 128(%rdx), %xmm16
     vmovdqu64 144(%rdx), %xmm17
     vmovdqu64 160(%rdx), %xmm18
@@ -8237,13 +9231,13 @@ hiae_func hiae_k_vaes_generic_open
     vaesenc %xmm23, %xmm8, %xmm11
     vpxorq %xmm19, %xmm8, %xmm8
     testb $32, %al
-    jnz .Ldo_360
+    jnz .Ldo_390
     testb $16, %al
-    jnz .Ldo_361
+    jnz .Ldo_391
     testb $15, %al
-    jnz .Lpart_362
-    jmp .Lfin12_359
-.Lpart_362:
+    jnz .Lpart_392
+    jmp .Lfin12_389
+.Lpart_392:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -8255,8 +9249,8 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm16, %xmm15, %xmm15
     vaesenc %xmm20, %xmm9, %xmm12
     vpxorq %xmm16, %xmm9, %xmm9
-    jmp .Lfin13_363
-.Ldo_361:
+    jmp .Lfin13_393
+.Ldo_391:
     vmovdqu64 192(%rdx), %xmm16
     vpxorq %xmm13, %xmm12, %xmm20
     vaesenc %xmm16, %xmm20, %xmm20
@@ -8264,9 +9258,9 @@ hiae_func hiae_k_vaes_generic_open
     vaesenc %xmm20, %xmm9, %xmm12
     vpxorq %xmm16, %xmm9, %xmm9
     testb $15, %al
-    jnz .Lpart_364
-    jmp .Lfin13_363
-.Lpart_364:
+    jnz .Lpart_394
+    jmp .Lfin13_393
+.Lpart_394:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -8278,8 +9272,8 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm17, %xmm0, %xmm0
     vaesenc %xmm21, %xmm10, %xmm13
     vpxorq %xmm17, %xmm10, %xmm10
-    jmp .Lfin14_365
-.Ldo_360:
+    jmp .Lfin14_395
+.Ldo_390:
     vmovdqu64 192(%rdx), %xmm16
     vmovdqu64 208(%rdx), %xmm17
     vpxorq %xmm13, %xmm12, %xmm20
@@ -8293,11 +9287,11 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm16, %xmm9, %xmm9
     vpxorq %xmm17, %xmm10, %xmm10
     testb $16, %al
-    jnz .Ldo_366
+    jnz .Ldo_396
     testb $15, %al
-    jnz .Lpart_367
-    jmp .Lfin14_365
-.Lpart_367:
+    jnz .Lpart_397
+    jmp .Lfin14_395
+.Lpart_397:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -8309,8 +9303,8 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm18, %xmm1, %xmm1
     vaesenc %xmm22, %xmm11, %xmm14
     vpxorq %xmm18, %xmm11, %xmm11
-    jmp .Lfin15_368
-.Ldo_366:
+    jmp .Lfin15_398
+.Ldo_396:
     vmovdqu64 224(%rdx), %xmm18
     vpxorq %xmm15, %xmm14, %xmm22
     vaesenc %xmm18, %xmm22, %xmm22
@@ -8318,9 +9312,9 @@ hiae_func hiae_k_vaes_generic_open
     vaesenc %xmm22, %xmm11, %xmm14
     vpxorq %xmm18, %xmm11, %xmm11
     testb $15, %al
-    jnz .Lpart_369
-    jmp .Lfin15_368
-.Lpart_369:
+    jnz .Lpart_399
+    jmp .Lfin15_398
+.Lpart_399:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -8332,10 +9326,10 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm19, %xmm2, %xmm2
     vaesenc %xmm23, %xmm12, %xmm15
     vpxorq %xmm19, %xmm12, %xmm12
-    jmp .Lfin0_323
-.Lfin0_323:
-    jmp .Laddone_320
-.Lfin1_329:
+    jmp .Lfin0_353
+.Lfin0_353:
+    jmp .Laddone_340
+.Lfin1_359:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm1, %xmm0
     vmovdqa %xmm2, %xmm1
@@ -8353,8 +9347,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm14, %xmm13
     vmovdqa %xmm15, %xmm14
     vmovdqa64 %xmm30, %xmm15
-    jmp .Laddone_320
-.Lfin2_331:
+    jmp .Laddone_340
+.Lfin2_361:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm2, %xmm0
     vmovdqa %xmm4, %xmm2
@@ -8373,8 +9367,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm13, %xmm11
     vmovdqa %xmm15, %xmm13
     vmovdqa64 %xmm30, %xmm15
-    jmp .Laddone_320
-.Lfin3_334:
+    jmp .Laddone_340
+.Lfin3_364:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm6, %xmm3
@@ -8392,8 +9386,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm10, %xmm7
     vmovdqa %xmm13, %xmm10
     vmovdqa64 %xmm30, %xmm13
-    jmp .Laddone_320
-.Lfin4_336:
+    jmp .Laddone_340
+.Lfin4_366:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm4, %xmm0
     vmovdqa %xmm8, %xmm4
@@ -8414,8 +9408,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm11, %xmm7
     vmovdqa %xmm15, %xmm11
     vmovdqa64 %xmm30, %xmm15
-    jmp .Laddone_320
-.Lfin5_340:
+    jmp .Laddone_340
+.Lfin5_370:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm5, %xmm0
     vmovdqa %xmm10, %xmm5
@@ -8433,8 +9427,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm6, %xmm1
     vmovdqa %xmm11, %xmm6
     vmovdqa64 %xmm30, %xmm11
-    jmp .Laddone_320
-.Lfin6_342:
+    jmp .Laddone_340
+.Lfin6_372:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm6, %xmm0
     vmovdqa %xmm12, %xmm6
@@ -8453,8 +9447,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm5, %xmm15
     vmovdqa %xmm11, %xmm5
     vmovdqa64 %xmm30, %xmm11
-    jmp .Laddone_320
-.Lfin7_345:
+    jmp .Laddone_340
+.Lfin7_375:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm7, %xmm0
     vmovdqa %xmm14, %xmm7
@@ -8472,8 +9466,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm2, %xmm11
     vmovdqa %xmm9, %xmm2
     vmovdqa64 %xmm30, %xmm9
-    jmp .Laddone_320
-.Lfin8_347:
+    jmp .Laddone_340
+.Lfin8_377:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm8, %xmm0
     vmovdqa64 %xmm30, %xmm8
@@ -8498,8 +9492,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa64 %xmm7, %xmm30
     vmovdqa %xmm15, %xmm7
     vmovdqa64 %xmm30, %xmm15
-    jmp .Laddone_320
-.Lfin9_352:
+    jmp .Laddone_340
+.Lfin9_382:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm9, %xmm0
     vmovdqa %xmm2, %xmm9
@@ -8517,8 +9511,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm14, %xmm5
     vmovdqa %xmm7, %xmm14
     vmovdqa64 %xmm30, %xmm7
-    jmp .Laddone_320
-.Lfin10_354:
+    jmp .Laddone_340
+.Lfin10_384:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm10, %xmm0
     vmovdqa %xmm4, %xmm10
@@ -8537,8 +9531,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm13, %xmm3
     vmovdqa %xmm7, %xmm13
     vmovdqa64 %xmm30, %xmm7
-    jmp .Laddone_320
-.Lfin11_357:
+    jmp .Laddone_340
+.Lfin11_387:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm11, %xmm0
     vmovdqa %xmm6, %xmm11
@@ -8556,8 +9550,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm10, %xmm15
     vmovdqa %xmm5, %xmm10
     vmovdqa64 %xmm30, %xmm5
-    jmp .Laddone_320
-.Lfin12_359:
+    jmp .Laddone_340
+.Lfin12_389:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm12, %xmm0
     vmovdqa %xmm8, %xmm12
@@ -8578,8 +9572,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm11, %xmm15
     vmovdqa %xmm7, %xmm11
     vmovdqa64 %xmm30, %xmm7
-    jmp .Laddone_320
-.Lfin13_363:
+    jmp .Laddone_340
+.Lfin13_393:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm13, %xmm0
     vmovdqa %xmm10, %xmm13
@@ -8597,8 +9591,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm6, %xmm9
     vmovdqa %xmm3, %xmm6
     vmovdqa64 %xmm30, %xmm3
-    jmp .Laddone_320
-.Lfin14_365:
+    jmp .Laddone_340
+.Lfin14_395:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm14, %xmm0
     vmovdqa %xmm12, %xmm14
@@ -8617,8 +9611,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm5, %xmm7
     vmovdqa %xmm3, %xmm5
     vmovdqa64 %xmm30, %xmm3
-    jmp .Laddone_320
-.Lfin15_368:
+    jmp .Laddone_340
+.Lfin15_398:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm15, %xmm0
     vmovdqa %xmm14, %xmm15
@@ -8636,20 +9630,20 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa64 %xmm30, %xmm1
-    jmp .Laddone_320
-.Laddone_320:
+    jmp .Laddone_340
+.Laddone_340:
     movq %r10, %rax
     testq %rax, %rax
-    jz .Lmsgdone_370
+    jz .Lmsgdone_400
     cmpq $256, %rax
-    jb .Lnoloop_371
+    jb .Lnoloop_401
     vpxorq %xmm19, %xmm19, %xmm19
     vpxorq %xmm18, %xmm18, %xmm18
     vpxorq %xmm17, %xmm17, %xmm17
     vpxorq %xmm1, %xmm0, %xmm20
     vpxorq %xmm2, %xmm1, %xmm21
     .p2align 5
-.Lloop_373:
+.Lloop_403:
     vpshufb %xmm31, %xmm9, %xmm24
     vpshufb %xmm31, %xmm10, %xmm25
     vmovdqa64 %xmm18, %xmm28
@@ -8798,512 +9792,512 @@ hiae_func hiae_k_vaes_generic_open
     addq $256, %r9
     subq $256, %rax
     cmpq $256, %rax
-    jae .Lloop_373
-.Ltail_372:
+    jae .Lloop_403
+.Ltail_402:
     testq %rax, %rax
-    jz .Lfin0_374
+    jz .Lfin0_404
     testb $128, %al
-    jnz .Ldo_375
+    jnz .Ldo_405
     testb $64, %al
-    jnz .Ldo_376
-    testb $32, %al
-    jnz .Ldo_377
-    testb $16, %al
-    jnz .Ldo_378
-    testb $15, %al
-    jnz .Lpart_379
-    jmp .Lfin0_374
-.Lpart_379:
-    movl %eax, %edi
-    andl $15, %edi
-    movl $-1, %edx
-    bzhil %edi, %edx, %edx
-    kmovw %edx, %k1
-    vmovdqu8 (%r8), %xmm24{%k1}{z}
-    vpshufb %xmm31, %xmm9, %xmm28
-    vpxorq %xmm17, %xmm20, %xmm20
-    vpxorq %xmm3, %xmm2, %xmm22
-    vpxorq %xmm18, %xmm20, %xmm20
-    vpxorq %xmm28, %xmm24, %xmm24
-    vaesenc %xmm24, %xmm20, %xmm16
-    vmovdqu8 %xmm16, %xmm16{%k1}{z}
-    vaesenc %xmm16, %xmm20, %xmm28
-    vmovdqu8 %xmm16, (%r9){%k1}
-    vaesenc %xmm28, %xmm13, %xmm0
-    vpxorq %xmm16, %xmm13, %xmm13
-    jmp .Lfin1_380
-.Ldo_378:
-    vpshufb %xmm31, %xmm9, %xmm24
-    vmovdqa64 %xmm18, %xmm28
-    vpternlogq $150, %xmm17, %xmm20, %xmm28
-    vpxorq %xmm3, %xmm2, %xmm22
-    vpxorq (%r8), %xmm24, %xmm24
-    vaesenc %xmm24, %xmm28, %xmm16
-    vaesenc %xmm24, %xmm13, %xmm0
-    vpxorq %xmm16, %xmm13, %xmm13
-    vmovdqu64 %xmm16, (%r9)
-    testb $15, %al
-    jnz .Lpart_381
-    jmp .Lfin1_380
-.Lpart_381:
-    movl %eax, %edi
-    andl $15, %edi
-    movl $-1, %edx
-    bzhil %edi, %edx, %edx
-    kmovw %edx, %k1
-    vmovdqu8 16(%r8), %xmm25{%k1}{z}
-    vpshufb %xmm31, %xmm10, %xmm28
-    vpxorq %xmm18, %xmm21, %xmm21
-    vpxorq %xmm4, %xmm3, %xmm23
-    vpxorq %xmm19, %xmm21, %xmm21
-    vpxorq %xmm28, %xmm25, %xmm25
-    vaesenc %xmm25, %xmm21, %xmm17
-    vmovdqu8 %xmm17, %xmm17{%k1}{z}
-    vaesenc %xmm17, %xmm21, %xmm28
-    vmovdqu8 %xmm17, 16(%r9){%k1}
-    vaesenc %xmm28, %xmm14, %xmm1
-    vpxorq %xmm17, %xmm14, %xmm14
-    jmp .Lfin2_382
-.Ldo_377:
-    vpshufb %xmm31, %xmm9, %xmm24
-    vpshufb %xmm31, %xmm10, %xmm25
-    vmovdqa64 %xmm18, %xmm28
-    vpternlogq $150, %xmm17, %xmm20, %xmm28
-    vpxorq (%r8), %xmm24, %xmm24
-    vpxorq 16(%r8), %xmm25, %xmm25
-    vmovdqa64 %xmm19, %xmm29
-    vpternlogq $150, %xmm18, %xmm21, %xmm29
-    vaesenc %xmm24, %xmm28, %xmm16
-    vaesenc %xmm25, %xmm29, %xmm17
-    vpxorq %xmm3, %xmm2, %xmm22
-    vpxorq %xmm4, %xmm3, %xmm23
-    vaesenc %xmm24, %xmm13, %xmm0
-    vaesenc %xmm25, %xmm14, %xmm1
-    vpxorq %xmm16, %xmm13, %xmm13
-    vmovdqu64 %xmm16, (%r9)
-    vpxorq %xmm17, %xmm14, %xmm14
-    vmovdqu64 %xmm17, 16(%r9)
-    testb $16, %al
-    jnz .Ldo_383
-    testb $15, %al
-    jnz .Lpart_384
-    jmp .Lfin2_382
-.Lpart_384:
-    movl %eax, %edi
-    andl $15, %edi
-    movl $-1, %edx
-    bzhil %edi, %edx, %edx
-    kmovw %edx, %k1
-    vmovdqu8 32(%r8), %xmm26{%k1}{z}
-    vpshufb %xmm31, %xmm11, %xmm28
-    vpxorq %xmm19, %xmm22, %xmm22
-    vpxorq %xmm5, %xmm4, %xmm20
-    vpxorq %xmm16, %xmm22, %xmm22
-    vpxorq %xmm28, %xmm26, %xmm26
-    vaesenc %xmm26, %xmm22, %xmm18
-    vmovdqu8 %xmm18, %xmm18{%k1}{z}
-    vaesenc %xmm18, %xmm22, %xmm28
-    vmovdqu8 %xmm18, 32(%r9){%k1}
-    vaesenc %xmm28, %xmm15, %xmm2
-    vpxorq %xmm18, %xmm15, %xmm15
-    jmp .Lfin3_385
-.Ldo_383:
-    vpshufb %xmm31, %xmm11, %xmm26
-    vmovdqa64 %xmm16, %xmm28
-    vpternlogq $150, %xmm19, %xmm22, %xmm28
-    vpxorq %xmm5, %xmm4, %xmm20
-    vpxorq 32(%r8), %xmm26, %xmm26
-    vaesenc %xmm26, %xmm28, %xmm18
-    vaesenc %xmm26, %xmm15, %xmm2
-    vpxorq %xmm18, %xmm15, %xmm15
-    vmovdqu64 %xmm18, 32(%r9)
-    testb $15, %al
-    jnz .Lpart_386
-    jmp .Lfin3_385
-.Lpart_386:
-    movl %eax, %edi
-    andl $15, %edi
-    movl $-1, %edx
-    bzhil %edi, %edx, %edx
-    kmovw %edx, %k1
-    vmovdqu8 48(%r8), %xmm27{%k1}{z}
-    vpshufb %xmm31, %xmm12, %xmm28
-    vpxorq %xmm16, %xmm23, %xmm23
-    vpxorq %xmm6, %xmm5, %xmm21
-    vpxorq %xmm17, %xmm23, %xmm23
-    vpxorq %xmm28, %xmm27, %xmm27
-    vaesenc %xmm27, %xmm23, %xmm19
-    vmovdqu8 %xmm19, %xmm19{%k1}{z}
-    vaesenc %xmm19, %xmm23, %xmm28
-    vmovdqu8 %xmm19, 48(%r9){%k1}
-    vaesenc %xmm28, %xmm0, %xmm3
-    vpxorq %xmm19, %xmm0, %xmm0
-    jmp .Lfin4_387
-.Ldo_376:
-    vpshufb %xmm31, %xmm9, %xmm24
-    vpshufb %xmm31, %xmm10, %xmm25
-    vmovdqa64 %xmm18, %xmm28
-    vpternlogq $150, %xmm17, %xmm20, %xmm28
-    vpxorq (%r8), %xmm24, %xmm24
-    vpxorq 16(%r8), %xmm25, %xmm25
-    vmovdqa64 %xmm19, %xmm29
-    vpternlogq $150, %xmm18, %xmm21, %xmm29
-    vaesenc %xmm24, %xmm28, %xmm16
-    vaesenc %xmm25, %xmm29, %xmm17
-    vpxorq %xmm3, %xmm2, %xmm22
-    vpxorq %xmm4, %xmm3, %xmm23
-    vaesenc %xmm24, %xmm13, %xmm0
-    vpshufb %xmm31, %xmm11, %xmm26
-    vpshufb %xmm31, %xmm12, %xmm27
-    vpxorq %xmm5, %xmm4, %xmm20
-    vpxorq 32(%r8), %xmm26, %xmm26
-    vpxorq 48(%r8), %xmm27, %xmm27
-    vpxorq %xmm6, %xmm5, %xmm21
-    vmovdqa64 %xmm16, %xmm28
-    vpternlogq $150, %xmm19, %xmm22, %xmm28
-    vmovdqa64 %xmm17, %xmm29
-    vpternlogq $150, %xmm16, %xmm23, %xmm29
-    vaesenc %xmm26, %xmm28, %xmm18
-    vaesenc %xmm27, %xmm29, %xmm19
-    vpxorq %xmm16, %xmm13, %xmm13
-    vmovdqu64 %xmm16, (%r9)
-    vaesenc %xmm25, %xmm14, %xmm1
-    vaesenc %xmm26, %xmm15, %xmm2
-    vpxorq %xmm17, %xmm14, %xmm14
-    vmovdqu64 %xmm17, 16(%r9)
-    vaesenc %xmm27, %xmm0, %xmm3
-    vpxorq %xmm18, %xmm15, %xmm15
-    vmovdqu64 %xmm18, 32(%r9)
-    vpxorq %xmm19, %xmm0, %xmm0
-    vmovdqu64 %xmm19, 48(%r9)
-    testb $32, %al
-    jnz .Ldo_388
-    testb $16, %al
-    jnz .Ldo_389
-    testb $15, %al
-    jnz .Lpart_390
-    jmp .Lfin4_387
-.Lpart_390:
-    movl %eax, %edi
-    andl $15, %edi
-    movl $-1, %edx
-    bzhil %edi, %edx, %edx
-    kmovw %edx, %k1
-    vmovdqu8 64(%r8), %xmm24{%k1}{z}
-    vpshufb %xmm31, %xmm13, %xmm28
-    vpxorq %xmm17, %xmm20, %xmm20
-    vpxorq %xmm7, %xmm6, %xmm22
-    vpxorq %xmm18, %xmm20, %xmm20
-    vpxorq %xmm28, %xmm24, %xmm24
-    vaesenc %xmm24, %xmm20, %xmm16
-    vmovdqu8 %xmm16, %xmm16{%k1}{z}
-    vaesenc %xmm16, %xmm20, %xmm28
-    vmovdqu8 %xmm16, 64(%r9){%k1}
-    vaesenc %xmm28, %xmm1, %xmm4
-    vpxorq %xmm16, %xmm1, %xmm1
-    jmp .Lfin5_391
-.Ldo_389:
-    vpshufb %xmm31, %xmm13, %xmm24
-    vmovdqa64 %xmm18, %xmm28
-    vpternlogq $150, %xmm17, %xmm20, %xmm28
-    vpxorq %xmm7, %xmm6, %xmm22
-    vpxorq 64(%r8), %xmm24, %xmm24
-    vaesenc %xmm24, %xmm28, %xmm16
-    vaesenc %xmm24, %xmm1, %xmm4
-    vpxorq %xmm16, %xmm1, %xmm1
-    vmovdqu64 %xmm16, 64(%r9)
-    testb $15, %al
-    jnz .Lpart_392
-    jmp .Lfin5_391
-.Lpart_392:
-    movl %eax, %edi
-    andl $15, %edi
-    movl $-1, %edx
-    bzhil %edi, %edx, %edx
-    kmovw %edx, %k1
-    vmovdqu8 80(%r8), %xmm25{%k1}{z}
-    vpshufb %xmm31, %xmm14, %xmm28
-    vpxorq %xmm18, %xmm21, %xmm21
-    vpxorq %xmm8, %xmm7, %xmm23
-    vpxorq %xmm19, %xmm21, %xmm21
-    vpxorq %xmm28, %xmm25, %xmm25
-    vaesenc %xmm25, %xmm21, %xmm17
-    vmovdqu8 %xmm17, %xmm17{%k1}{z}
-    vaesenc %xmm17, %xmm21, %xmm28
-    vmovdqu8 %xmm17, 80(%r9){%k1}
-    vaesenc %xmm28, %xmm2, %xmm5
-    vpxorq %xmm17, %xmm2, %xmm2
-    jmp .Lfin6_393
-.Ldo_388:
-    vpshufb %xmm31, %xmm13, %xmm24
-    vpshufb %xmm31, %xmm14, %xmm25
-    vmovdqa64 %xmm18, %xmm28
-    vpternlogq $150, %xmm17, %xmm20, %xmm28
-    vpxorq 64(%r8), %xmm24, %xmm24
-    vpxorq 80(%r8), %xmm25, %xmm25
-    vmovdqa64 %xmm19, %xmm29
-    vpternlogq $150, %xmm18, %xmm21, %xmm29
-    vaesenc %xmm24, %xmm28, %xmm16
-    vaesenc %xmm25, %xmm29, %xmm17
-    vpxorq %xmm7, %xmm6, %xmm22
-    vpxorq %xmm8, %xmm7, %xmm23
-    vaesenc %xmm24, %xmm1, %xmm4
-    vaesenc %xmm25, %xmm2, %xmm5
-    vpxorq %xmm16, %xmm1, %xmm1
-    vmovdqu64 %xmm16, 64(%r9)
-    vpxorq %xmm17, %xmm2, %xmm2
-    vmovdqu64 %xmm17, 80(%r9)
-    testb $16, %al
-    jnz .Ldo_394
-    testb $15, %al
-    jnz .Lpart_395
-    jmp .Lfin6_393
-.Lpart_395:
-    movl %eax, %edi
-    andl $15, %edi
-    movl $-1, %edx
-    bzhil %edi, %edx, %edx
-    kmovw %edx, %k1
-    vmovdqu8 96(%r8), %xmm26{%k1}{z}
-    vpshufb %xmm31, %xmm15, %xmm28
-    vpxorq %xmm19, %xmm22, %xmm22
-    vpxorq %xmm9, %xmm8, %xmm20
-    vpxorq %xmm16, %xmm22, %xmm22
-    vpxorq %xmm28, %xmm26, %xmm26
-    vaesenc %xmm26, %xmm22, %xmm18
-    vmovdqu8 %xmm18, %xmm18{%k1}{z}
-    vaesenc %xmm18, %xmm22, %xmm28
-    vmovdqu8 %xmm18, 96(%r9){%k1}
-    vaesenc %xmm28, %xmm3, %xmm6
-    vpxorq %xmm18, %xmm3, %xmm3
-    jmp .Lfin7_396
-.Ldo_394:
-    vpshufb %xmm31, %xmm15, %xmm26
-    vmovdqa64 %xmm16, %xmm28
-    vpternlogq $150, %xmm19, %xmm22, %xmm28
-    vpxorq %xmm9, %xmm8, %xmm20
-    vpxorq 96(%r8), %xmm26, %xmm26
-    vaesenc %xmm26, %xmm28, %xmm18
-    vaesenc %xmm26, %xmm3, %xmm6
-    vpxorq %xmm18, %xmm3, %xmm3
-    vmovdqu64 %xmm18, 96(%r9)
-    testb $15, %al
-    jnz .Lpart_397
-    jmp .Lfin7_396
-.Lpart_397:
-    movl %eax, %edi
-    andl $15, %edi
-    movl $-1, %edx
-    bzhil %edi, %edx, %edx
-    kmovw %edx, %k1
-    vmovdqu8 112(%r8), %xmm27{%k1}{z}
-    vpshufb %xmm31, %xmm0, %xmm28
-    vpxorq %xmm16, %xmm23, %xmm23
-    vpxorq %xmm10, %xmm9, %xmm21
-    vpxorq %xmm17, %xmm23, %xmm23
-    vpxorq %xmm28, %xmm27, %xmm27
-    vaesenc %xmm27, %xmm23, %xmm19
-    vmovdqu8 %xmm19, %xmm19{%k1}{z}
-    vaesenc %xmm19, %xmm23, %xmm28
-    vmovdqu8 %xmm19, 112(%r9){%k1}
-    vaesenc %xmm28, %xmm4, %xmm7
-    vpxorq %xmm19, %xmm4, %xmm4
-    jmp .Lfin8_398
-.Ldo_375:
-    vpshufb %xmm31, %xmm9, %xmm24
-    vpshufb %xmm31, %xmm10, %xmm25
-    vmovdqa64 %xmm18, %xmm28
-    vpternlogq $150, %xmm17, %xmm20, %xmm28
-    vpxorq (%r8), %xmm24, %xmm24
-    vpxorq 16(%r8), %xmm25, %xmm25
-    vmovdqa64 %xmm19, %xmm29
-    vpternlogq $150, %xmm18, %xmm21, %xmm29
-    vaesenc %xmm24, %xmm28, %xmm16
-    vaesenc %xmm25, %xmm29, %xmm17
-    vpxorq %xmm3, %xmm2, %xmm22
-    vpxorq %xmm4, %xmm3, %xmm23
-    vpshufb %xmm31, %xmm11, %xmm26
-    vpshufb %xmm31, %xmm12, %xmm27
-    vpxorq %xmm5, %xmm4, %xmm20
-    vpxorq %xmm6, %xmm5, %xmm21
-    vpxorq 32(%r8), %xmm26, %xmm26
-    vpxorq 48(%r8), %xmm27, %xmm27
-    vmovdqa64 %xmm16, %xmm28
-    vpternlogq $150, %xmm19, %xmm22, %xmm28
-    vmovdqa64 %xmm17, %xmm29
-    vpternlogq $150, %xmm16, %xmm23, %xmm29
-    vaesenc %xmm26, %xmm28, %xmm18
-    vaesenc %xmm27, %xmm29, %xmm19
-    vmovdqu64 %xmm16, (%r9)
-    vmovdqu64 %xmm17, 16(%r9)
-    vaesenc %xmm24, %xmm13, %xmm0
-    vpxorq %xmm16, %xmm13, %xmm13
-    vpxorq %xmm7, %xmm6, %xmm22
-    vpxorq %xmm8, %xmm7, %xmm23
-    vaesenc %xmm25, %xmm14, %xmm1
-    vpxorq %xmm17, %xmm14, %xmm14
-    vpshufb %xmm31, %xmm13, %xmm24
-    vpshufb %xmm31, %xmm14, %xmm25
-    vpxorq 64(%r8), %xmm24, %xmm24
-    vmovdqa64 %xmm18, %xmm28
-    vpternlogq $150, %xmm17, %xmm20, %xmm28
-    vpxorq 80(%r8), %xmm25, %xmm25
-    vmovdqa64 %xmm19, %xmm29
-    vpternlogq $150, %xmm18, %xmm21, %xmm29
-    vmovdqu64 %xmm18, 32(%r9)
-    vaesenc %xmm24, %xmm28, %xmm16
-    vaesenc %xmm25, %xmm29, %xmm17
-    vmovdqu64 %xmm19, 48(%r9)
-    vpxorq %xmm9, %xmm8, %xmm20
-    vaesenc %xmm26, %xmm15, %xmm2
-    vpxorq %xmm18, %xmm15, %xmm15
-    vpxorq %xmm10, %xmm9, %xmm21
-    vaesenc %xmm27, %xmm0, %xmm3
-    vpxorq %xmm19, %xmm0, %xmm0
-    vpshufb %xmm31, %xmm15, %xmm26
-    vaesenc %xmm24, %xmm1, %xmm4
-    vpshufb %xmm31, %xmm0, %xmm27
-    vpxorq 96(%r8), %xmm26, %xmm26
-    vmovdqa64 %xmm16, %xmm28
-    vpternlogq $150, %xmm19, %xmm22, %xmm28
-    vpxorq 112(%r8), %xmm27, %xmm27
-    vmovdqa64 %xmm17, %xmm29
-    vpternlogq $150, %xmm16, %xmm23, %xmm29
-    vaesenc %xmm26, %xmm28, %xmm18
-    vaesenc %xmm27, %xmm29, %xmm19
-    vpxorq %xmm16, %xmm1, %xmm1
-    vmovdqu64 %xmm16, 64(%r9)
-    vaesenc %xmm25, %xmm2, %xmm5
-    vaesenc %xmm26, %xmm3, %xmm6
-    vpxorq %xmm17, %xmm2, %xmm2
-    vmovdqu64 %xmm17, 80(%r9)
-    vaesenc %xmm27, %xmm4, %xmm7
-    vpxorq %xmm18, %xmm3, %xmm3
-    vmovdqu64 %xmm18, 96(%r9)
-    vpxorq %xmm19, %xmm4, %xmm4
-    vmovdqu64 %xmm19, 112(%r9)
-    testb $64, %al
-    jnz .Ldo_399
-    testb $32, %al
-    jnz .Ldo_400
-    testb $16, %al
-    jnz .Ldo_401
-    testb $15, %al
-    jnz .Lpart_402
-    jmp .Lfin8_398
-.Lpart_402:
-    movl %eax, %edi
-    andl $15, %edi
-    movl $-1, %edx
-    bzhil %edi, %edx, %edx
-    kmovw %edx, %k1
-    vmovdqu8 128(%r8), %xmm24{%k1}{z}
-    vpshufb %xmm31, %xmm1, %xmm28
-    vpxorq %xmm17, %xmm20, %xmm20
-    vpxorq %xmm11, %xmm10, %xmm22
-    vpxorq %xmm18, %xmm20, %xmm20
-    vpxorq %xmm28, %xmm24, %xmm24
-    vaesenc %xmm24, %xmm20, %xmm16
-    vmovdqu8 %xmm16, %xmm16{%k1}{z}
-    vaesenc %xmm16, %xmm20, %xmm28
-    vmovdqu8 %xmm16, 128(%r9){%k1}
-    vaesenc %xmm28, %xmm5, %xmm8
-    vpxorq %xmm16, %xmm5, %xmm5
-    jmp .Lfin9_403
-.Ldo_401:
-    vpshufb %xmm31, %xmm1, %xmm24
-    vmovdqa64 %xmm18, %xmm28
-    vpternlogq $150, %xmm17, %xmm20, %xmm28
-    vpxorq %xmm11, %xmm10, %xmm22
-    vpxorq 128(%r8), %xmm24, %xmm24
-    vaesenc %xmm24, %xmm28, %xmm16
-    vaesenc %xmm24, %xmm5, %xmm8
-    vpxorq %xmm16, %xmm5, %xmm5
-    vmovdqu64 %xmm16, 128(%r9)
-    testb $15, %al
-    jnz .Lpart_404
-    jmp .Lfin9_403
-.Lpart_404:
-    movl %eax, %edi
-    andl $15, %edi
-    movl $-1, %edx
-    bzhil %edi, %edx, %edx
-    kmovw %edx, %k1
-    vmovdqu8 144(%r8), %xmm25{%k1}{z}
-    vpshufb %xmm31, %xmm2, %xmm28
-    vpxorq %xmm18, %xmm21, %xmm21
-    vpxorq %xmm12, %xmm11, %xmm23
-    vpxorq %xmm19, %xmm21, %xmm21
-    vpxorq %xmm28, %xmm25, %xmm25
-    vaesenc %xmm25, %xmm21, %xmm17
-    vmovdqu8 %xmm17, %xmm17{%k1}{z}
-    vaesenc %xmm17, %xmm21, %xmm28
-    vmovdqu8 %xmm17, 144(%r9){%k1}
-    vaesenc %xmm28, %xmm6, %xmm9
-    vpxorq %xmm17, %xmm6, %xmm6
-    jmp .Lfin10_405
-.Ldo_400:
-    vpshufb %xmm31, %xmm1, %xmm24
-    vpshufb %xmm31, %xmm2, %xmm25
-    vmovdqa64 %xmm18, %xmm28
-    vpternlogq $150, %xmm17, %xmm20, %xmm28
-    vpxorq 128(%r8), %xmm24, %xmm24
-    vpxorq 144(%r8), %xmm25, %xmm25
-    vmovdqa64 %xmm19, %xmm29
-    vpternlogq $150, %xmm18, %xmm21, %xmm29
-    vaesenc %xmm24, %xmm28, %xmm16
-    vaesenc %xmm25, %xmm29, %xmm17
-    vpxorq %xmm11, %xmm10, %xmm22
-    vpxorq %xmm12, %xmm11, %xmm23
-    vaesenc %xmm24, %xmm5, %xmm8
-    vaesenc %xmm25, %xmm6, %xmm9
-    vpxorq %xmm16, %xmm5, %xmm5
-    vmovdqu64 %xmm16, 128(%r9)
-    vpxorq %xmm17, %xmm6, %xmm6
-    vmovdqu64 %xmm17, 144(%r9)
-    testb $16, %al
     jnz .Ldo_406
-    testb $15, %al
-    jnz .Lpart_407
-    jmp .Lfin10_405
-.Lpart_407:
-    movl %eax, %edi
-    andl $15, %edi
-    movl $-1, %edx
-    bzhil %edi, %edx, %edx
-    kmovw %edx, %k1
-    vmovdqu8 160(%r8), %xmm26{%k1}{z}
-    vpshufb %xmm31, %xmm3, %xmm28
-    vpxorq %xmm19, %xmm22, %xmm22
-    vpxorq %xmm13, %xmm12, %xmm20
-    vpxorq %xmm16, %xmm22, %xmm22
-    vpxorq %xmm28, %xmm26, %xmm26
-    vaesenc %xmm26, %xmm22, %xmm18
-    vmovdqu8 %xmm18, %xmm18{%k1}{z}
-    vaesenc %xmm18, %xmm22, %xmm28
-    vmovdqu8 %xmm18, 160(%r9){%k1}
-    vaesenc %xmm28, %xmm7, %xmm10
-    vpxorq %xmm18, %xmm7, %xmm7
-    jmp .Lfin11_408
-.Ldo_406:
-    vpshufb %xmm31, %xmm3, %xmm26
-    vmovdqa64 %xmm16, %xmm28
-    vpternlogq $150, %xmm19, %xmm22, %xmm28
-    vpxorq %xmm13, %xmm12, %xmm20
-    vpxorq 160(%r8), %xmm26, %xmm26
-    vaesenc %xmm26, %xmm28, %xmm18
-    vaesenc %xmm26, %xmm7, %xmm10
-    vpxorq %xmm18, %xmm7, %xmm7
-    vmovdqu64 %xmm18, 160(%r9)
+    testb $32, %al
+    jnz .Ldo_407
+    testb $16, %al
+    jnz .Ldo_408
     testb $15, %al
     jnz .Lpart_409
-    jmp .Lfin11_408
+    jmp .Lfin0_404
 .Lpart_409:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
     bzhil %edi, %edx, %edx
     kmovw %edx, %k1
+    vmovdqu8 (%r8), %xmm24{%k1}{z}
+    vpshufb %xmm31, %xmm9, %xmm28
+    vpxorq %xmm17, %xmm20, %xmm20
+    vpxorq %xmm3, %xmm2, %xmm22
+    vpxorq %xmm18, %xmm20, %xmm20
+    vpxorq %xmm28, %xmm24, %xmm24
+    vaesenc %xmm24, %xmm20, %xmm16
+    vmovdqu8 %xmm16, %xmm16{%k1}{z}
+    vaesenc %xmm16, %xmm20, %xmm28
+    vmovdqu8 %xmm16, (%r9){%k1}
+    vaesenc %xmm28, %xmm13, %xmm0
+    vpxorq %xmm16, %xmm13, %xmm13
+    jmp .Lfin1_410
+.Ldo_408:
+    vpshufb %xmm31, %xmm9, %xmm24
+    vmovdqa64 %xmm18, %xmm28
+    vpternlogq $150, %xmm17, %xmm20, %xmm28
+    vpxorq %xmm3, %xmm2, %xmm22
+    vpxorq (%r8), %xmm24, %xmm24
+    vaesenc %xmm24, %xmm28, %xmm16
+    vaesenc %xmm24, %xmm13, %xmm0
+    vpxorq %xmm16, %xmm13, %xmm13
+    vmovdqu64 %xmm16, (%r9)
+    testb $15, %al
+    jnz .Lpart_411
+    jmp .Lfin1_410
+.Lpart_411:
+    movl %eax, %edi
+    andl $15, %edi
+    movl $-1, %edx
+    bzhil %edi, %edx, %edx
+    kmovw %edx, %k1
+    vmovdqu8 16(%r8), %xmm25{%k1}{z}
+    vpshufb %xmm31, %xmm10, %xmm28
+    vpxorq %xmm18, %xmm21, %xmm21
+    vpxorq %xmm4, %xmm3, %xmm23
+    vpxorq %xmm19, %xmm21, %xmm21
+    vpxorq %xmm28, %xmm25, %xmm25
+    vaesenc %xmm25, %xmm21, %xmm17
+    vmovdqu8 %xmm17, %xmm17{%k1}{z}
+    vaesenc %xmm17, %xmm21, %xmm28
+    vmovdqu8 %xmm17, 16(%r9){%k1}
+    vaesenc %xmm28, %xmm14, %xmm1
+    vpxorq %xmm17, %xmm14, %xmm14
+    jmp .Lfin2_412
+.Ldo_407:
+    vpshufb %xmm31, %xmm9, %xmm24
+    vpshufb %xmm31, %xmm10, %xmm25
+    vmovdqa64 %xmm18, %xmm28
+    vpternlogq $150, %xmm17, %xmm20, %xmm28
+    vpxorq (%r8), %xmm24, %xmm24
+    vpxorq 16(%r8), %xmm25, %xmm25
+    vmovdqa64 %xmm19, %xmm29
+    vpternlogq $150, %xmm18, %xmm21, %xmm29
+    vaesenc %xmm24, %xmm28, %xmm16
+    vaesenc %xmm25, %xmm29, %xmm17
+    vpxorq %xmm3, %xmm2, %xmm22
+    vpxorq %xmm4, %xmm3, %xmm23
+    vaesenc %xmm24, %xmm13, %xmm0
+    vaesenc %xmm25, %xmm14, %xmm1
+    vpxorq %xmm16, %xmm13, %xmm13
+    vmovdqu64 %xmm16, (%r9)
+    vpxorq %xmm17, %xmm14, %xmm14
+    vmovdqu64 %xmm17, 16(%r9)
+    testb $16, %al
+    jnz .Ldo_413
+    testb $15, %al
+    jnz .Lpart_414
+    jmp .Lfin2_412
+.Lpart_414:
+    movl %eax, %edi
+    andl $15, %edi
+    movl $-1, %edx
+    bzhil %edi, %edx, %edx
+    kmovw %edx, %k1
+    vmovdqu8 32(%r8), %xmm26{%k1}{z}
+    vpshufb %xmm31, %xmm11, %xmm28
+    vpxorq %xmm19, %xmm22, %xmm22
+    vpxorq %xmm5, %xmm4, %xmm20
+    vpxorq %xmm16, %xmm22, %xmm22
+    vpxorq %xmm28, %xmm26, %xmm26
+    vaesenc %xmm26, %xmm22, %xmm18
+    vmovdqu8 %xmm18, %xmm18{%k1}{z}
+    vaesenc %xmm18, %xmm22, %xmm28
+    vmovdqu8 %xmm18, 32(%r9){%k1}
+    vaesenc %xmm28, %xmm15, %xmm2
+    vpxorq %xmm18, %xmm15, %xmm15
+    jmp .Lfin3_415
+.Ldo_413:
+    vpshufb %xmm31, %xmm11, %xmm26
+    vmovdqa64 %xmm16, %xmm28
+    vpternlogq $150, %xmm19, %xmm22, %xmm28
+    vpxorq %xmm5, %xmm4, %xmm20
+    vpxorq 32(%r8), %xmm26, %xmm26
+    vaesenc %xmm26, %xmm28, %xmm18
+    vaesenc %xmm26, %xmm15, %xmm2
+    vpxorq %xmm18, %xmm15, %xmm15
+    vmovdqu64 %xmm18, 32(%r9)
+    testb $15, %al
+    jnz .Lpart_416
+    jmp .Lfin3_415
+.Lpart_416:
+    movl %eax, %edi
+    andl $15, %edi
+    movl $-1, %edx
+    bzhil %edi, %edx, %edx
+    kmovw %edx, %k1
+    vmovdqu8 48(%r8), %xmm27{%k1}{z}
+    vpshufb %xmm31, %xmm12, %xmm28
+    vpxorq %xmm16, %xmm23, %xmm23
+    vpxorq %xmm6, %xmm5, %xmm21
+    vpxorq %xmm17, %xmm23, %xmm23
+    vpxorq %xmm28, %xmm27, %xmm27
+    vaesenc %xmm27, %xmm23, %xmm19
+    vmovdqu8 %xmm19, %xmm19{%k1}{z}
+    vaesenc %xmm19, %xmm23, %xmm28
+    vmovdqu8 %xmm19, 48(%r9){%k1}
+    vaesenc %xmm28, %xmm0, %xmm3
+    vpxorq %xmm19, %xmm0, %xmm0
+    jmp .Lfin4_417
+.Ldo_406:
+    vpshufb %xmm31, %xmm9, %xmm24
+    vpshufb %xmm31, %xmm10, %xmm25
+    vmovdqa64 %xmm18, %xmm28
+    vpternlogq $150, %xmm17, %xmm20, %xmm28
+    vpxorq (%r8), %xmm24, %xmm24
+    vpxorq 16(%r8), %xmm25, %xmm25
+    vmovdqa64 %xmm19, %xmm29
+    vpternlogq $150, %xmm18, %xmm21, %xmm29
+    vaesenc %xmm24, %xmm28, %xmm16
+    vaesenc %xmm25, %xmm29, %xmm17
+    vpxorq %xmm3, %xmm2, %xmm22
+    vpxorq %xmm4, %xmm3, %xmm23
+    vaesenc %xmm24, %xmm13, %xmm0
+    vpshufb %xmm31, %xmm11, %xmm26
+    vpshufb %xmm31, %xmm12, %xmm27
+    vpxorq %xmm5, %xmm4, %xmm20
+    vpxorq 32(%r8), %xmm26, %xmm26
+    vpxorq 48(%r8), %xmm27, %xmm27
+    vpxorq %xmm6, %xmm5, %xmm21
+    vmovdqa64 %xmm16, %xmm28
+    vpternlogq $150, %xmm19, %xmm22, %xmm28
+    vmovdqa64 %xmm17, %xmm29
+    vpternlogq $150, %xmm16, %xmm23, %xmm29
+    vaesenc %xmm26, %xmm28, %xmm18
+    vaesenc %xmm27, %xmm29, %xmm19
+    vpxorq %xmm16, %xmm13, %xmm13
+    vmovdqu64 %xmm16, (%r9)
+    vaesenc %xmm25, %xmm14, %xmm1
+    vaesenc %xmm26, %xmm15, %xmm2
+    vpxorq %xmm17, %xmm14, %xmm14
+    vmovdqu64 %xmm17, 16(%r9)
+    vaesenc %xmm27, %xmm0, %xmm3
+    vpxorq %xmm18, %xmm15, %xmm15
+    vmovdqu64 %xmm18, 32(%r9)
+    vpxorq %xmm19, %xmm0, %xmm0
+    vmovdqu64 %xmm19, 48(%r9)
+    testb $32, %al
+    jnz .Ldo_418
+    testb $16, %al
+    jnz .Ldo_419
+    testb $15, %al
+    jnz .Lpart_420
+    jmp .Lfin4_417
+.Lpart_420:
+    movl %eax, %edi
+    andl $15, %edi
+    movl $-1, %edx
+    bzhil %edi, %edx, %edx
+    kmovw %edx, %k1
+    vmovdqu8 64(%r8), %xmm24{%k1}{z}
+    vpshufb %xmm31, %xmm13, %xmm28
+    vpxorq %xmm17, %xmm20, %xmm20
+    vpxorq %xmm7, %xmm6, %xmm22
+    vpxorq %xmm18, %xmm20, %xmm20
+    vpxorq %xmm28, %xmm24, %xmm24
+    vaesenc %xmm24, %xmm20, %xmm16
+    vmovdqu8 %xmm16, %xmm16{%k1}{z}
+    vaesenc %xmm16, %xmm20, %xmm28
+    vmovdqu8 %xmm16, 64(%r9){%k1}
+    vaesenc %xmm28, %xmm1, %xmm4
+    vpxorq %xmm16, %xmm1, %xmm1
+    jmp .Lfin5_421
+.Ldo_419:
+    vpshufb %xmm31, %xmm13, %xmm24
+    vmovdqa64 %xmm18, %xmm28
+    vpternlogq $150, %xmm17, %xmm20, %xmm28
+    vpxorq %xmm7, %xmm6, %xmm22
+    vpxorq 64(%r8), %xmm24, %xmm24
+    vaesenc %xmm24, %xmm28, %xmm16
+    vaesenc %xmm24, %xmm1, %xmm4
+    vpxorq %xmm16, %xmm1, %xmm1
+    vmovdqu64 %xmm16, 64(%r9)
+    testb $15, %al
+    jnz .Lpart_422
+    jmp .Lfin5_421
+.Lpart_422:
+    movl %eax, %edi
+    andl $15, %edi
+    movl $-1, %edx
+    bzhil %edi, %edx, %edx
+    kmovw %edx, %k1
+    vmovdqu8 80(%r8), %xmm25{%k1}{z}
+    vpshufb %xmm31, %xmm14, %xmm28
+    vpxorq %xmm18, %xmm21, %xmm21
+    vpxorq %xmm8, %xmm7, %xmm23
+    vpxorq %xmm19, %xmm21, %xmm21
+    vpxorq %xmm28, %xmm25, %xmm25
+    vaesenc %xmm25, %xmm21, %xmm17
+    vmovdqu8 %xmm17, %xmm17{%k1}{z}
+    vaesenc %xmm17, %xmm21, %xmm28
+    vmovdqu8 %xmm17, 80(%r9){%k1}
+    vaesenc %xmm28, %xmm2, %xmm5
+    vpxorq %xmm17, %xmm2, %xmm2
+    jmp .Lfin6_423
+.Ldo_418:
+    vpshufb %xmm31, %xmm13, %xmm24
+    vpshufb %xmm31, %xmm14, %xmm25
+    vmovdqa64 %xmm18, %xmm28
+    vpternlogq $150, %xmm17, %xmm20, %xmm28
+    vpxorq 64(%r8), %xmm24, %xmm24
+    vpxorq 80(%r8), %xmm25, %xmm25
+    vmovdqa64 %xmm19, %xmm29
+    vpternlogq $150, %xmm18, %xmm21, %xmm29
+    vaesenc %xmm24, %xmm28, %xmm16
+    vaesenc %xmm25, %xmm29, %xmm17
+    vpxorq %xmm7, %xmm6, %xmm22
+    vpxorq %xmm8, %xmm7, %xmm23
+    vaesenc %xmm24, %xmm1, %xmm4
+    vaesenc %xmm25, %xmm2, %xmm5
+    vpxorq %xmm16, %xmm1, %xmm1
+    vmovdqu64 %xmm16, 64(%r9)
+    vpxorq %xmm17, %xmm2, %xmm2
+    vmovdqu64 %xmm17, 80(%r9)
+    testb $16, %al
+    jnz .Ldo_424
+    testb $15, %al
+    jnz .Lpart_425
+    jmp .Lfin6_423
+.Lpart_425:
+    movl %eax, %edi
+    andl $15, %edi
+    movl $-1, %edx
+    bzhil %edi, %edx, %edx
+    kmovw %edx, %k1
+    vmovdqu8 96(%r8), %xmm26{%k1}{z}
+    vpshufb %xmm31, %xmm15, %xmm28
+    vpxorq %xmm19, %xmm22, %xmm22
+    vpxorq %xmm9, %xmm8, %xmm20
+    vpxorq %xmm16, %xmm22, %xmm22
+    vpxorq %xmm28, %xmm26, %xmm26
+    vaesenc %xmm26, %xmm22, %xmm18
+    vmovdqu8 %xmm18, %xmm18{%k1}{z}
+    vaesenc %xmm18, %xmm22, %xmm28
+    vmovdqu8 %xmm18, 96(%r9){%k1}
+    vaesenc %xmm28, %xmm3, %xmm6
+    vpxorq %xmm18, %xmm3, %xmm3
+    jmp .Lfin7_426
+.Ldo_424:
+    vpshufb %xmm31, %xmm15, %xmm26
+    vmovdqa64 %xmm16, %xmm28
+    vpternlogq $150, %xmm19, %xmm22, %xmm28
+    vpxorq %xmm9, %xmm8, %xmm20
+    vpxorq 96(%r8), %xmm26, %xmm26
+    vaesenc %xmm26, %xmm28, %xmm18
+    vaesenc %xmm26, %xmm3, %xmm6
+    vpxorq %xmm18, %xmm3, %xmm3
+    vmovdqu64 %xmm18, 96(%r9)
+    testb $15, %al
+    jnz .Lpart_427
+    jmp .Lfin7_426
+.Lpart_427:
+    movl %eax, %edi
+    andl $15, %edi
+    movl $-1, %edx
+    bzhil %edi, %edx, %edx
+    kmovw %edx, %k1
+    vmovdqu8 112(%r8), %xmm27{%k1}{z}
+    vpshufb %xmm31, %xmm0, %xmm28
+    vpxorq %xmm16, %xmm23, %xmm23
+    vpxorq %xmm10, %xmm9, %xmm21
+    vpxorq %xmm17, %xmm23, %xmm23
+    vpxorq %xmm28, %xmm27, %xmm27
+    vaesenc %xmm27, %xmm23, %xmm19
+    vmovdqu8 %xmm19, %xmm19{%k1}{z}
+    vaesenc %xmm19, %xmm23, %xmm28
+    vmovdqu8 %xmm19, 112(%r9){%k1}
+    vaesenc %xmm28, %xmm4, %xmm7
+    vpxorq %xmm19, %xmm4, %xmm4
+    jmp .Lfin8_428
+.Ldo_405:
+    vpshufb %xmm31, %xmm9, %xmm24
+    vpshufb %xmm31, %xmm10, %xmm25
+    vmovdqa64 %xmm18, %xmm28
+    vpternlogq $150, %xmm17, %xmm20, %xmm28
+    vpxorq (%r8), %xmm24, %xmm24
+    vpxorq 16(%r8), %xmm25, %xmm25
+    vmovdqa64 %xmm19, %xmm29
+    vpternlogq $150, %xmm18, %xmm21, %xmm29
+    vaesenc %xmm24, %xmm28, %xmm16
+    vaesenc %xmm25, %xmm29, %xmm17
+    vpxorq %xmm3, %xmm2, %xmm22
+    vpxorq %xmm4, %xmm3, %xmm23
+    vpshufb %xmm31, %xmm11, %xmm26
+    vpshufb %xmm31, %xmm12, %xmm27
+    vpxorq %xmm5, %xmm4, %xmm20
+    vpxorq %xmm6, %xmm5, %xmm21
+    vpxorq 32(%r8), %xmm26, %xmm26
+    vpxorq 48(%r8), %xmm27, %xmm27
+    vmovdqa64 %xmm16, %xmm28
+    vpternlogq $150, %xmm19, %xmm22, %xmm28
+    vmovdqa64 %xmm17, %xmm29
+    vpternlogq $150, %xmm16, %xmm23, %xmm29
+    vaesenc %xmm26, %xmm28, %xmm18
+    vaesenc %xmm27, %xmm29, %xmm19
+    vmovdqu64 %xmm16, (%r9)
+    vmovdqu64 %xmm17, 16(%r9)
+    vaesenc %xmm24, %xmm13, %xmm0
+    vpxorq %xmm16, %xmm13, %xmm13
+    vpxorq %xmm7, %xmm6, %xmm22
+    vpxorq %xmm8, %xmm7, %xmm23
+    vaesenc %xmm25, %xmm14, %xmm1
+    vpxorq %xmm17, %xmm14, %xmm14
+    vpshufb %xmm31, %xmm13, %xmm24
+    vpshufb %xmm31, %xmm14, %xmm25
+    vpxorq 64(%r8), %xmm24, %xmm24
+    vmovdqa64 %xmm18, %xmm28
+    vpternlogq $150, %xmm17, %xmm20, %xmm28
+    vpxorq 80(%r8), %xmm25, %xmm25
+    vmovdqa64 %xmm19, %xmm29
+    vpternlogq $150, %xmm18, %xmm21, %xmm29
+    vmovdqu64 %xmm18, 32(%r9)
+    vaesenc %xmm24, %xmm28, %xmm16
+    vaesenc %xmm25, %xmm29, %xmm17
+    vmovdqu64 %xmm19, 48(%r9)
+    vpxorq %xmm9, %xmm8, %xmm20
+    vaesenc %xmm26, %xmm15, %xmm2
+    vpxorq %xmm18, %xmm15, %xmm15
+    vpxorq %xmm10, %xmm9, %xmm21
+    vaesenc %xmm27, %xmm0, %xmm3
+    vpxorq %xmm19, %xmm0, %xmm0
+    vpshufb %xmm31, %xmm15, %xmm26
+    vaesenc %xmm24, %xmm1, %xmm4
+    vpshufb %xmm31, %xmm0, %xmm27
+    vpxorq 96(%r8), %xmm26, %xmm26
+    vmovdqa64 %xmm16, %xmm28
+    vpternlogq $150, %xmm19, %xmm22, %xmm28
+    vpxorq 112(%r8), %xmm27, %xmm27
+    vmovdqa64 %xmm17, %xmm29
+    vpternlogq $150, %xmm16, %xmm23, %xmm29
+    vaesenc %xmm26, %xmm28, %xmm18
+    vaesenc %xmm27, %xmm29, %xmm19
+    vpxorq %xmm16, %xmm1, %xmm1
+    vmovdqu64 %xmm16, 64(%r9)
+    vaesenc %xmm25, %xmm2, %xmm5
+    vaesenc %xmm26, %xmm3, %xmm6
+    vpxorq %xmm17, %xmm2, %xmm2
+    vmovdqu64 %xmm17, 80(%r9)
+    vaesenc %xmm27, %xmm4, %xmm7
+    vpxorq %xmm18, %xmm3, %xmm3
+    vmovdqu64 %xmm18, 96(%r9)
+    vpxorq %xmm19, %xmm4, %xmm4
+    vmovdqu64 %xmm19, 112(%r9)
+    testb $64, %al
+    jnz .Ldo_429
+    testb $32, %al
+    jnz .Ldo_430
+    testb $16, %al
+    jnz .Ldo_431
+    testb $15, %al
+    jnz .Lpart_432
+    jmp .Lfin8_428
+.Lpart_432:
+    movl %eax, %edi
+    andl $15, %edi
+    movl $-1, %edx
+    bzhil %edi, %edx, %edx
+    kmovw %edx, %k1
+    vmovdqu8 128(%r8), %xmm24{%k1}{z}
+    vpshufb %xmm31, %xmm1, %xmm28
+    vpxorq %xmm17, %xmm20, %xmm20
+    vpxorq %xmm11, %xmm10, %xmm22
+    vpxorq %xmm18, %xmm20, %xmm20
+    vpxorq %xmm28, %xmm24, %xmm24
+    vaesenc %xmm24, %xmm20, %xmm16
+    vmovdqu8 %xmm16, %xmm16{%k1}{z}
+    vaesenc %xmm16, %xmm20, %xmm28
+    vmovdqu8 %xmm16, 128(%r9){%k1}
+    vaesenc %xmm28, %xmm5, %xmm8
+    vpxorq %xmm16, %xmm5, %xmm5
+    jmp .Lfin9_433
+.Ldo_431:
+    vpshufb %xmm31, %xmm1, %xmm24
+    vmovdqa64 %xmm18, %xmm28
+    vpternlogq $150, %xmm17, %xmm20, %xmm28
+    vpxorq %xmm11, %xmm10, %xmm22
+    vpxorq 128(%r8), %xmm24, %xmm24
+    vaesenc %xmm24, %xmm28, %xmm16
+    vaesenc %xmm24, %xmm5, %xmm8
+    vpxorq %xmm16, %xmm5, %xmm5
+    vmovdqu64 %xmm16, 128(%r9)
+    testb $15, %al
+    jnz .Lpart_434
+    jmp .Lfin9_433
+.Lpart_434:
+    movl %eax, %edi
+    andl $15, %edi
+    movl $-1, %edx
+    bzhil %edi, %edx, %edx
+    kmovw %edx, %k1
+    vmovdqu8 144(%r8), %xmm25{%k1}{z}
+    vpshufb %xmm31, %xmm2, %xmm28
+    vpxorq %xmm18, %xmm21, %xmm21
+    vpxorq %xmm12, %xmm11, %xmm23
+    vpxorq %xmm19, %xmm21, %xmm21
+    vpxorq %xmm28, %xmm25, %xmm25
+    vaesenc %xmm25, %xmm21, %xmm17
+    vmovdqu8 %xmm17, %xmm17{%k1}{z}
+    vaesenc %xmm17, %xmm21, %xmm28
+    vmovdqu8 %xmm17, 144(%r9){%k1}
+    vaesenc %xmm28, %xmm6, %xmm9
+    vpxorq %xmm17, %xmm6, %xmm6
+    jmp .Lfin10_435
+.Ldo_430:
+    vpshufb %xmm31, %xmm1, %xmm24
+    vpshufb %xmm31, %xmm2, %xmm25
+    vmovdqa64 %xmm18, %xmm28
+    vpternlogq $150, %xmm17, %xmm20, %xmm28
+    vpxorq 128(%r8), %xmm24, %xmm24
+    vpxorq 144(%r8), %xmm25, %xmm25
+    vmovdqa64 %xmm19, %xmm29
+    vpternlogq $150, %xmm18, %xmm21, %xmm29
+    vaesenc %xmm24, %xmm28, %xmm16
+    vaesenc %xmm25, %xmm29, %xmm17
+    vpxorq %xmm11, %xmm10, %xmm22
+    vpxorq %xmm12, %xmm11, %xmm23
+    vaesenc %xmm24, %xmm5, %xmm8
+    vaesenc %xmm25, %xmm6, %xmm9
+    vpxorq %xmm16, %xmm5, %xmm5
+    vmovdqu64 %xmm16, 128(%r9)
+    vpxorq %xmm17, %xmm6, %xmm6
+    vmovdqu64 %xmm17, 144(%r9)
+    testb $16, %al
+    jnz .Ldo_436
+    testb $15, %al
+    jnz .Lpart_437
+    jmp .Lfin10_435
+.Lpart_437:
+    movl %eax, %edi
+    andl $15, %edi
+    movl $-1, %edx
+    bzhil %edi, %edx, %edx
+    kmovw %edx, %k1
+    vmovdqu8 160(%r8), %xmm26{%k1}{z}
+    vpshufb %xmm31, %xmm3, %xmm28
+    vpxorq %xmm19, %xmm22, %xmm22
+    vpxorq %xmm13, %xmm12, %xmm20
+    vpxorq %xmm16, %xmm22, %xmm22
+    vpxorq %xmm28, %xmm26, %xmm26
+    vaesenc %xmm26, %xmm22, %xmm18
+    vmovdqu8 %xmm18, %xmm18{%k1}{z}
+    vaesenc %xmm18, %xmm22, %xmm28
+    vmovdqu8 %xmm18, 160(%r9){%k1}
+    vaesenc %xmm28, %xmm7, %xmm10
+    vpxorq %xmm18, %xmm7, %xmm7
+    jmp .Lfin11_438
+.Ldo_436:
+    vpshufb %xmm31, %xmm3, %xmm26
+    vmovdqa64 %xmm16, %xmm28
+    vpternlogq $150, %xmm19, %xmm22, %xmm28
+    vpxorq %xmm13, %xmm12, %xmm20
+    vpxorq 160(%r8), %xmm26, %xmm26
+    vaesenc %xmm26, %xmm28, %xmm18
+    vaesenc %xmm26, %xmm7, %xmm10
+    vpxorq %xmm18, %xmm7, %xmm7
+    vmovdqu64 %xmm18, 160(%r9)
+    testb $15, %al
+    jnz .Lpart_439
+    jmp .Lfin11_438
+.Lpart_439:
+    movl %eax, %edi
+    andl $15, %edi
+    movl $-1, %edx
+    bzhil %edi, %edx, %edx
+    kmovw %edx, %k1
     vmovdqu8 176(%r8), %xmm27{%k1}{z}
     vpshufb %xmm31, %xmm4, %xmm28
     vpxorq %xmm16, %xmm23, %xmm23
@@ -9316,8 +10310,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm19, 176(%r9){%k1}
     vaesenc %xmm28, %xmm8, %xmm11
     vpxorq %xmm19, %xmm8, %xmm8
-    jmp .Lfin12_410
-.Ldo_399:
+    jmp .Lfin12_440
+.Ldo_429:
     vpshufb %xmm31, %xmm1, %xmm24
     vpshufb %xmm31, %xmm2, %xmm25
     vmovdqa64 %xmm18, %xmm28
@@ -9355,13 +10349,13 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm19, %xmm8, %xmm8
     vmovdqu64 %xmm19, 176(%r9)
     testb $32, %al
-    jnz .Ldo_411
+    jnz .Ldo_441
     testb $16, %al
-    jnz .Ldo_412
+    jnz .Ldo_442
     testb $15, %al
-    jnz .Lpart_413
-    jmp .Lfin12_410
-.Lpart_413:
+    jnz .Lpart_443
+    jmp .Lfin12_440
+.Lpart_443:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -9379,8 +10373,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm16, 192(%r9){%k1}
     vaesenc %xmm28, %xmm9, %xmm12
     vpxorq %xmm16, %xmm9, %xmm9
-    jmp .Lfin13_414
-.Ldo_412:
+    jmp .Lfin13_444
+.Ldo_442:
     vpshufb %xmm31, %xmm5, %xmm24
     vmovdqa64 %xmm18, %xmm28
     vpternlogq $150, %xmm17, %xmm20, %xmm28
@@ -9391,9 +10385,9 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm16, %xmm9, %xmm9
     vmovdqu64 %xmm16, 192(%r9)
     testb $15, %al
-    jnz .Lpart_415
-    jmp .Lfin13_414
-.Lpart_415:
+    jnz .Lpart_445
+    jmp .Lfin13_444
+.Lpart_445:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -9411,8 +10405,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm17, 208(%r9){%k1}
     vaesenc %xmm28, %xmm10, %xmm13
     vpxorq %xmm17, %xmm10, %xmm10
-    jmp .Lfin14_416
-.Ldo_411:
+    jmp .Lfin14_446
+.Ldo_441:
     vpshufb %xmm31, %xmm5, %xmm24
     vpshufb %xmm31, %xmm6, %xmm25
     vmovdqa64 %xmm18, %xmm28
@@ -9432,11 +10426,11 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm17, %xmm10, %xmm10
     vmovdqu64 %xmm17, 208(%r9)
     testb $16, %al
-    jnz .Ldo_417
+    jnz .Ldo_447
     testb $15, %al
-    jnz .Lpart_418
-    jmp .Lfin14_416
-.Lpart_418:
+    jnz .Lpart_448
+    jmp .Lfin14_446
+.Lpart_448:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -9454,8 +10448,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm18, 224(%r9){%k1}
     vaesenc %xmm28, %xmm11, %xmm14
     vpxorq %xmm18, %xmm11, %xmm11
-    jmp .Lfin15_419
-.Ldo_417:
+    jmp .Lfin15_449
+.Ldo_447:
     vpshufb %xmm31, %xmm7, %xmm26
     vmovdqa64 %xmm16, %xmm28
     vpternlogq $150, %xmm19, %xmm22, %xmm28
@@ -9466,9 +10460,9 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm18, %xmm11, %xmm11
     vmovdqu64 %xmm18, 224(%r9)
     testb $15, %al
-    jnz .Lpart_420
-    jmp .Lfin15_419
-.Lpart_420:
+    jnz .Lpart_450
+    jmp .Lfin15_449
+.Lpart_450:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -9486,13 +10480,13 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm19, 240(%r9){%k1}
     vaesenc %xmm28, %xmm12, %xmm15
     vpxorq %xmm19, %xmm12, %xmm12
-    jmp .Lfin0_374
-.Lfin0_374:
+    jmp .Lfin0_404
+.Lfin0_404:
     vpxorq %xmm17, %xmm0, %xmm0
     vpxorq %xmm18, %xmm1, %xmm1
     vpxorq %xmm19, %xmm2, %xmm2
-    jmp .Lmsgdone_370
-.Lfin1_380:
+    jmp .Lmsgdone_400
+.Lfin1_410:
     vpxorq %xmm18, %xmm1, %xmm1
     vpxorq %xmm19, %xmm2, %xmm2
     vpxorq %xmm16, %xmm3, %xmm3
@@ -9513,8 +10507,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm14, %xmm13
     vmovdqa %xmm15, %xmm14
     vmovdqa64 %xmm30, %xmm15
-    jmp .Lmsgdone_370
-.Lfin2_382:
+    jmp .Lmsgdone_400
+.Lfin2_412:
     vpxorq %xmm19, %xmm2, %xmm2
     vpxorq %xmm16, %xmm3, %xmm3
     vpxorq %xmm17, %xmm4, %xmm4
@@ -9536,8 +10530,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm13, %xmm11
     vmovdqa %xmm15, %xmm13
     vmovdqa64 %xmm30, %xmm15
-    jmp .Lmsgdone_370
-.Lfin3_385:
+    jmp .Lmsgdone_400
+.Lfin3_415:
     vpxorq %xmm16, %xmm3, %xmm3
     vpxorq %xmm17, %xmm4, %xmm4
     vpxorq %xmm18, %xmm5, %xmm5
@@ -9558,8 +10552,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm10, %xmm7
     vmovdqa %xmm13, %xmm10
     vmovdqa64 %xmm30, %xmm13
-    jmp .Lmsgdone_370
-.Lfin4_387:
+    jmp .Lmsgdone_400
+.Lfin4_417:
     vpxorq %xmm17, %xmm4, %xmm4
     vpxorq %xmm18, %xmm5, %xmm5
     vpxorq %xmm19, %xmm6, %xmm6
@@ -9583,8 +10577,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm11, %xmm7
     vmovdqa %xmm15, %xmm11
     vmovdqa64 %xmm30, %xmm15
-    jmp .Lmsgdone_370
-.Lfin5_391:
+    jmp .Lmsgdone_400
+.Lfin5_421:
     vpxorq %xmm18, %xmm5, %xmm5
     vpxorq %xmm19, %xmm6, %xmm6
     vpxorq %xmm16, %xmm7, %xmm7
@@ -9605,8 +10599,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm6, %xmm1
     vmovdqa %xmm11, %xmm6
     vmovdqa64 %xmm30, %xmm11
-    jmp .Lmsgdone_370
-.Lfin6_393:
+    jmp .Lmsgdone_400
+.Lfin6_423:
     vpxorq %xmm19, %xmm6, %xmm6
     vpxorq %xmm16, %xmm7, %xmm7
     vpxorq %xmm17, %xmm8, %xmm8
@@ -9628,8 +10622,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm5, %xmm15
     vmovdqa %xmm11, %xmm5
     vmovdqa64 %xmm30, %xmm11
-    jmp .Lmsgdone_370
-.Lfin7_396:
+    jmp .Lmsgdone_400
+.Lfin7_426:
     vpxorq %xmm16, %xmm7, %xmm7
     vpxorq %xmm17, %xmm8, %xmm8
     vpxorq %xmm18, %xmm9, %xmm9
@@ -9650,8 +10644,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm2, %xmm11
     vmovdqa %xmm9, %xmm2
     vmovdqa64 %xmm30, %xmm9
-    jmp .Lmsgdone_370
-.Lfin8_398:
+    jmp .Lmsgdone_400
+.Lfin8_428:
     vpxorq %xmm17, %xmm8, %xmm8
     vpxorq %xmm18, %xmm9, %xmm9
     vpxorq %xmm19, %xmm10, %xmm10
@@ -9679,8 +10673,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa64 %xmm7, %xmm30
     vmovdqa %xmm15, %xmm7
     vmovdqa64 %xmm30, %xmm15
-    jmp .Lmsgdone_370
-.Lfin9_403:
+    jmp .Lmsgdone_400
+.Lfin9_433:
     vpxorq %xmm18, %xmm9, %xmm9
     vpxorq %xmm19, %xmm10, %xmm10
     vpxorq %xmm16, %xmm11, %xmm11
@@ -9701,8 +10695,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm14, %xmm5
     vmovdqa %xmm7, %xmm14
     vmovdqa64 %xmm30, %xmm7
-    jmp .Lmsgdone_370
-.Lfin10_405:
+    jmp .Lmsgdone_400
+.Lfin10_435:
     vpxorq %xmm19, %xmm10, %xmm10
     vpxorq %xmm16, %xmm11, %xmm11
     vpxorq %xmm17, %xmm12, %xmm12
@@ -9724,8 +10718,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm13, %xmm3
     vmovdqa %xmm7, %xmm13
     vmovdqa64 %xmm30, %xmm7
-    jmp .Lmsgdone_370
-.Lfin11_408:
+    jmp .Lmsgdone_400
+.Lfin11_438:
     vpxorq %xmm16, %xmm11, %xmm11
     vpxorq %xmm17, %xmm12, %xmm12
     vpxorq %xmm18, %xmm13, %xmm13
@@ -9746,8 +10740,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm10, %xmm15
     vmovdqa %xmm5, %xmm10
     vmovdqa64 %xmm30, %xmm5
-    jmp .Lmsgdone_370
-.Lfin12_410:
+    jmp .Lmsgdone_400
+.Lfin12_440:
     vpxorq %xmm17, %xmm12, %xmm12
     vpxorq %xmm18, %xmm13, %xmm13
     vpxorq %xmm19, %xmm14, %xmm14
@@ -9771,8 +10765,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm11, %xmm15
     vmovdqa %xmm7, %xmm11
     vmovdqa64 %xmm30, %xmm7
-    jmp .Lmsgdone_370
-.Lfin13_414:
+    jmp .Lmsgdone_400
+.Lfin13_444:
     vpxorq %xmm18, %xmm13, %xmm13
     vpxorq %xmm19, %xmm14, %xmm14
     vpxorq %xmm16, %xmm15, %xmm15
@@ -9793,8 +10787,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm6, %xmm9
     vmovdqa %xmm3, %xmm6
     vmovdqa64 %xmm30, %xmm3
-    jmp .Lmsgdone_370
-.Lfin14_416:
+    jmp .Lmsgdone_400
+.Lfin14_446:
     vpxorq %xmm19, %xmm14, %xmm14
     vpxorq %xmm16, %xmm15, %xmm15
     vpxorq %xmm17, %xmm0, %xmm0
@@ -9816,8 +10810,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm5, %xmm7
     vmovdqa %xmm3, %xmm5
     vmovdqa64 %xmm30, %xmm3
-    jmp .Lmsgdone_370
-.Lfin15_419:
+    jmp .Lmsgdone_400
+.Lfin15_449:
     vpxorq %xmm16, %xmm15, %xmm15
     vpxorq %xmm17, %xmm0, %xmm0
     vpxorq %xmm18, %xmm1, %xmm1
@@ -9838,20 +10832,20 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa64 %xmm30, %xmm1
-    jmp .Lmsgdone_370
-.Lnoloop_371:
+    jmp .Lmsgdone_400
+.Lnoloop_401:
     testb $128, %al
-    jnz .Ldo_421
+    jnz .Ldo_451
     testb $64, %al
-    jnz .Ldo_422
+    jnz .Ldo_452
     testb $32, %al
-    jnz .Ldo_423
+    jnz .Ldo_453
     testb $16, %al
-    jnz .Ldo_424
+    jnz .Ldo_454
     testb $15, %al
-    jnz .Lpart_425
-    jmp .Lfin0_426
-.Lpart_425:
+    jnz .Lpart_455
+    jmp .Lfin0_456
+.Lpart_455:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -9867,8 +10861,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm16, (%r9){%k1}
     vaesenc %xmm28, %xmm13, %xmm0
     vpxorq %xmm16, %xmm13, %xmm13
-    jmp .Lfin1_427
-.Ldo_424:
+    jmp .Lfin1_457
+.Ldo_454:
     vpshufb %xmm31, %xmm9, %xmm24
     vpxorq %xmm1, %xmm0, %xmm20
     vpxorq (%r8), %xmm24, %xmm24
@@ -9877,9 +10871,9 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm16, %xmm13, %xmm13
     vmovdqu64 %xmm16, (%r9)
     testb $15, %al
-    jnz .Lpart_428
-    jmp .Lfin1_427
-.Lpart_428:
+    jnz .Lpart_458
+    jmp .Lfin1_457
+.Lpart_458:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -9895,8 +10889,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm17, 16(%r9){%k1}
     vaesenc %xmm28, %xmm14, %xmm1
     vpxorq %xmm17, %xmm14, %xmm14
-    jmp .Lfin2_429
-.Ldo_423:
+    jmp .Lfin2_459
+.Ldo_453:
     vpshufb %xmm31, %xmm9, %xmm24
     vpshufb %xmm31, %xmm10, %xmm25
     vpxorq %xmm1, %xmm0, %xmm20
@@ -9912,11 +10906,11 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm17, %xmm14, %xmm14
     vmovdqu64 %xmm17, 16(%r9)
     testb $16, %al
-    jnz .Ldo_430
+    jnz .Ldo_460
     testb $15, %al
-    jnz .Lpart_431
-    jmp .Lfin2_429
-.Lpart_431:
+    jnz .Lpart_461
+    jmp .Lfin2_459
+.Lpart_461:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -9933,8 +10927,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm18, 32(%r9){%k1}
     vaesenc %xmm28, %xmm15, %xmm2
     vpxorq %xmm18, %xmm15, %xmm15
-    jmp .Lfin3_432
-.Ldo_430:
+    jmp .Lfin3_462
+.Ldo_460:
     vpshufb %xmm31, %xmm11, %xmm26
     vpxorq %xmm3, %xmm2, %xmm22
     vpxorq 32(%r8), %xmm26, %xmm26
@@ -9944,9 +10938,9 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm18, %xmm15, %xmm15
     vmovdqu64 %xmm18, 32(%r9)
     testb $15, %al
-    jnz .Lpart_433
-    jmp .Lfin3_432
-.Lpart_433:
+    jnz .Lpart_463
+    jmp .Lfin3_462
+.Lpart_463:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -9964,8 +10958,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm19, 48(%r9){%k1}
     vaesenc %xmm28, %xmm0, %xmm3
     vpxorq %xmm19, %xmm0, %xmm0
-    jmp .Lfin4_434
-.Ldo_422:
+    jmp .Lfin4_464
+.Ldo_452:
     vpshufb %xmm31, %xmm9, %xmm24
     vpshufb %xmm31, %xmm10, %xmm25
     vpxorq %xmm1, %xmm0, %xmm20
@@ -9998,13 +10992,13 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm19, %xmm0, %xmm0
     vmovdqu64 %xmm19, 48(%r9)
     testb $32, %al
-    jnz .Ldo_435
+    jnz .Ldo_465
     testb $16, %al
-    jnz .Ldo_436
+    jnz .Ldo_466
     testb $15, %al
-    jnz .Lpart_437
-    jmp .Lfin4_434
-.Lpart_437:
+    jnz .Lpart_467
+    jmp .Lfin4_464
+.Lpart_467:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -10022,8 +11016,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm16, 64(%r9){%k1}
     vaesenc %xmm28, %xmm1, %xmm4
     vpxorq %xmm16, %xmm1, %xmm1
-    jmp .Lfin5_438
-.Ldo_436:
+    jmp .Lfin5_468
+.Ldo_466:
     vpshufb %xmm31, %xmm13, %xmm24
     vpxorq %xmm5, %xmm4, %xmm20
     vmovdqa64 %xmm18, %xmm28
@@ -10034,9 +11028,9 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm16, %xmm1, %xmm1
     vmovdqu64 %xmm16, 64(%r9)
     testb $15, %al
-    jnz .Lpart_439
-    jmp .Lfin5_438
-.Lpart_439:
+    jnz .Lpart_469
+    jmp .Lfin5_468
+.Lpart_469:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -10054,8 +11048,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm17, 80(%r9){%k1}
     vaesenc %xmm28, %xmm2, %xmm5
     vpxorq %xmm17, %xmm2, %xmm2
-    jmp .Lfin6_440
-.Ldo_435:
+    jmp .Lfin6_470
+.Ldo_465:
     vpshufb %xmm31, %xmm13, %xmm24
     vpxorq %xmm5, %xmm4, %xmm20
     vpshufb %xmm31, %xmm14, %xmm25
@@ -10075,11 +11069,11 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm17, %xmm2, %xmm2
     vmovdqu64 %xmm17, 80(%r9)
     testb $16, %al
-    jnz .Ldo_441
+    jnz .Ldo_471
     testb $15, %al
-    jnz .Lpart_442
-    jmp .Lfin6_440
-.Lpart_442:
+    jnz .Lpart_472
+    jmp .Lfin6_470
+.Lpart_472:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -10097,8 +11091,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm18, 96(%r9){%k1}
     vaesenc %xmm28, %xmm3, %xmm6
     vpxorq %xmm18, %xmm3, %xmm3
-    jmp .Lfin7_443
-.Ldo_441:
+    jmp .Lfin7_473
+.Ldo_471:
     vpshufb %xmm31, %xmm15, %xmm26
     vpxorq %xmm7, %xmm6, %xmm22
     vmovdqa64 %xmm16, %xmm28
@@ -10109,9 +11103,9 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm18, %xmm3, %xmm3
     vmovdqu64 %xmm18, 96(%r9)
     testb $15, %al
-    jnz .Lpart_444
-    jmp .Lfin7_443
-.Lpart_444:
+    jnz .Lpart_474
+    jmp .Lfin7_473
+.Lpart_474:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -10129,8 +11123,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm19, 112(%r9){%k1}
     vaesenc %xmm28, %xmm4, %xmm7
     vpxorq %xmm19, %xmm4, %xmm4
-    jmp .Lfin8_445
-.Ldo_421:
+    jmp .Lfin8_475
+.Ldo_451:
     vpshufb %xmm31, %xmm9, %xmm24
     vpshufb %xmm31, %xmm10, %xmm25
     vpxorq %xmm1, %xmm0, %xmm20
@@ -10199,15 +11193,15 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm19, %xmm4, %xmm4
     vmovdqu64 %xmm19, 112(%r9)
     testb $64, %al
-    jnz .Ldo_446
+    jnz .Ldo_476
     testb $32, %al
-    jnz .Ldo_447
+    jnz .Ldo_477
     testb $16, %al
-    jnz .Ldo_448
+    jnz .Ldo_478
     testb $15, %al
-    jnz .Lpart_449
-    jmp .Lfin8_445
-.Lpart_449:
+    jnz .Lpart_479
+    jmp .Lfin8_475
+.Lpart_479:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -10225,8 +11219,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm16, 128(%r9){%k1}
     vaesenc %xmm28, %xmm5, %xmm8
     vpxorq %xmm16, %xmm5, %xmm5
-    jmp .Lfin9_450
-.Ldo_448:
+    jmp .Lfin9_480
+.Ldo_478:
     vpshufb %xmm31, %xmm1, %xmm24
     vpxorq %xmm9, %xmm8, %xmm20
     vmovdqa64 %xmm18, %xmm28
@@ -10237,9 +11231,9 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm16, %xmm5, %xmm5
     vmovdqu64 %xmm16, 128(%r9)
     testb $15, %al
-    jnz .Lpart_451
-    jmp .Lfin9_450
-.Lpart_451:
+    jnz .Lpart_481
+    jmp .Lfin9_480
+.Lpart_481:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -10257,8 +11251,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm17, 144(%r9){%k1}
     vaesenc %xmm28, %xmm6, %xmm9
     vpxorq %xmm17, %xmm6, %xmm6
-    jmp .Lfin10_452
-.Ldo_447:
+    jmp .Lfin10_482
+.Ldo_477:
     vpshufb %xmm31, %xmm1, %xmm24
     vpxorq %xmm9, %xmm8, %xmm20
     vpshufb %xmm31, %xmm2, %xmm25
@@ -10278,11 +11272,11 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm17, %xmm6, %xmm6
     vmovdqu64 %xmm17, 144(%r9)
     testb $16, %al
-    jnz .Ldo_453
+    jnz .Ldo_483
     testb $15, %al
-    jnz .Lpart_454
-    jmp .Lfin10_452
-.Lpart_454:
+    jnz .Lpart_484
+    jmp .Lfin10_482
+.Lpart_484:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -10300,8 +11294,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm18, 160(%r9){%k1}
     vaesenc %xmm28, %xmm7, %xmm10
     vpxorq %xmm18, %xmm7, %xmm7
-    jmp .Lfin11_455
-.Ldo_453:
+    jmp .Lfin11_485
+.Ldo_483:
     vpshufb %xmm31, %xmm3, %xmm26
     vpxorq %xmm11, %xmm10, %xmm22
     vmovdqa64 %xmm16, %xmm28
@@ -10312,9 +11306,9 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm18, %xmm7, %xmm7
     vmovdqu64 %xmm18, 160(%r9)
     testb $15, %al
-    jnz .Lpart_456
-    jmp .Lfin11_455
-.Lpart_456:
+    jnz .Lpart_486
+    jmp .Lfin11_485
+.Lpart_486:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -10332,8 +11326,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm19, 176(%r9){%k1}
     vaesenc %xmm28, %xmm8, %xmm11
     vpxorq %xmm19, %xmm8, %xmm8
-    jmp .Lfin12_457
-.Ldo_446:
+    jmp .Lfin12_487
+.Ldo_476:
     vpshufb %xmm31, %xmm1, %xmm24
     vpxorq %xmm9, %xmm8, %xmm20
     vpshufb %xmm31, %xmm2, %xmm25
@@ -10371,13 +11365,13 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm19, %xmm8, %xmm8
     vmovdqu64 %xmm19, 176(%r9)
     testb $32, %al
-    jnz .Ldo_458
+    jnz .Ldo_488
     testb $16, %al
-    jnz .Ldo_459
+    jnz .Ldo_489
     testb $15, %al
-    jnz .Lpart_460
-    jmp .Lfin12_457
-.Lpart_460:
+    jnz .Lpart_490
+    jmp .Lfin12_487
+.Lpart_490:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -10395,8 +11389,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm16, 192(%r9){%k1}
     vaesenc %xmm28, %xmm9, %xmm12
     vpxorq %xmm16, %xmm9, %xmm9
-    jmp .Lfin13_461
-.Ldo_459:
+    jmp .Lfin13_491
+.Ldo_489:
     vpshufb %xmm31, %xmm5, %xmm24
     vpxorq %xmm13, %xmm12, %xmm20
     vmovdqa64 %xmm18, %xmm28
@@ -10407,9 +11401,9 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm16, %xmm9, %xmm9
     vmovdqu64 %xmm16, 192(%r9)
     testb $15, %al
-    jnz .Lpart_462
-    jmp .Lfin13_461
-.Lpart_462:
+    jnz .Lpart_492
+    jmp .Lfin13_491
+.Lpart_492:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -10427,8 +11421,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm17, 208(%r9){%k1}
     vaesenc %xmm28, %xmm10, %xmm13
     vpxorq %xmm17, %xmm10, %xmm10
-    jmp .Lfin14_463
-.Ldo_458:
+    jmp .Lfin14_493
+.Ldo_488:
     vpshufb %xmm31, %xmm5, %xmm24
     vpxorq %xmm13, %xmm12, %xmm20
     vpshufb %xmm31, %xmm6, %xmm25
@@ -10448,11 +11442,11 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm17, %xmm10, %xmm10
     vmovdqu64 %xmm17, 208(%r9)
     testb $16, %al
-    jnz .Ldo_464
+    jnz .Ldo_494
     testb $15, %al
-    jnz .Lpart_465
-    jmp .Lfin14_463
-.Lpart_465:
+    jnz .Lpart_495
+    jmp .Lfin14_493
+.Lpart_495:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -10470,8 +11464,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm18, 224(%r9){%k1}
     vaesenc %xmm28, %xmm11, %xmm14
     vpxorq %xmm18, %xmm11, %xmm11
-    jmp .Lfin15_466
-.Ldo_464:
+    jmp .Lfin15_496
+.Ldo_494:
     vpshufb %xmm31, %xmm7, %xmm26
     vpxorq %xmm15, %xmm14, %xmm22
     vmovdqa64 %xmm16, %xmm28
@@ -10482,9 +11476,9 @@ hiae_func hiae_k_vaes_generic_open
     vpxorq %xmm18, %xmm11, %xmm11
     vmovdqu64 %xmm18, 224(%r9)
     testb $15, %al
-    jnz .Lpart_467
-    jmp .Lfin15_466
-.Lpart_467:
+    jnz .Lpart_497
+    jmp .Lfin15_496
+.Lpart_497:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %edx
@@ -10502,10 +11496,10 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqu8 %xmm19, 240(%r9){%k1}
     vaesenc %xmm28, %xmm12, %xmm15
     vpxorq %xmm19, %xmm12, %xmm12
-    jmp .Lfin16_468
-.Lfin0_426:
-    jmp .Lmsgdone_370
-.Lfin1_427:
+    jmp .Lfin16_498
+.Lfin0_456:
+    jmp .Lmsgdone_400
+.Lfin1_457:
     vpxorq %xmm16, %xmm3, %xmm3
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm1, %xmm0
@@ -10524,8 +11518,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm14, %xmm13
     vmovdqa %xmm15, %xmm14
     vmovdqa64 %xmm30, %xmm15
-    jmp .Lmsgdone_370
-.Lfin2_429:
+    jmp .Lmsgdone_400
+.Lfin2_459:
     vpxorq %xmm16, %xmm3, %xmm3
     vpxorq %xmm17, %xmm4, %xmm4
     vmovdqa64 %xmm0, %xmm30
@@ -10546,8 +11540,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm13, %xmm11
     vmovdqa %xmm15, %xmm13
     vmovdqa64 %xmm30, %xmm15
-    jmp .Lmsgdone_370
-.Lfin3_432:
+    jmp .Lmsgdone_400
+.Lfin3_462:
     vpxorq %xmm16, %xmm3, %xmm3
     vpxorq %xmm17, %xmm4, %xmm4
     vpxorq %xmm18, %xmm5, %xmm5
@@ -10568,8 +11562,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm10, %xmm7
     vmovdqa %xmm13, %xmm10
     vmovdqa64 %xmm30, %xmm13
-    jmp .Lmsgdone_370
-.Lfin4_434:
+    jmp .Lmsgdone_400
+.Lfin4_464:
     vpxorq %xmm17, %xmm4, %xmm4
     vpxorq %xmm18, %xmm5, %xmm5
     vpxorq %xmm19, %xmm6, %xmm6
@@ -10593,8 +11587,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm11, %xmm7
     vmovdqa %xmm15, %xmm11
     vmovdqa64 %xmm30, %xmm15
-    jmp .Lmsgdone_370
-.Lfin5_438:
+    jmp .Lmsgdone_400
+.Lfin5_468:
     vpxorq %xmm18, %xmm5, %xmm5
     vpxorq %xmm19, %xmm6, %xmm6
     vpxorq %xmm16, %xmm7, %xmm7
@@ -10615,8 +11609,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm6, %xmm1
     vmovdqa %xmm11, %xmm6
     vmovdqa64 %xmm30, %xmm11
-    jmp .Lmsgdone_370
-.Lfin6_440:
+    jmp .Lmsgdone_400
+.Lfin6_470:
     vpxorq %xmm19, %xmm6, %xmm6
     vpxorq %xmm16, %xmm7, %xmm7
     vpxorq %xmm17, %xmm8, %xmm8
@@ -10638,8 +11632,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm5, %xmm15
     vmovdqa %xmm11, %xmm5
     vmovdqa64 %xmm30, %xmm11
-    jmp .Lmsgdone_370
-.Lfin7_443:
+    jmp .Lmsgdone_400
+.Lfin7_473:
     vpxorq %xmm16, %xmm7, %xmm7
     vpxorq %xmm17, %xmm8, %xmm8
     vpxorq %xmm18, %xmm9, %xmm9
@@ -10660,8 +11654,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm2, %xmm11
     vmovdqa %xmm9, %xmm2
     vmovdqa64 %xmm30, %xmm9
-    jmp .Lmsgdone_370
-.Lfin8_445:
+    jmp .Lmsgdone_400
+.Lfin8_475:
     vpxorq %xmm17, %xmm8, %xmm8
     vpxorq %xmm18, %xmm9, %xmm9
     vpxorq %xmm19, %xmm10, %xmm10
@@ -10689,8 +11683,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa64 %xmm7, %xmm30
     vmovdqa %xmm15, %xmm7
     vmovdqa64 %xmm30, %xmm15
-    jmp .Lmsgdone_370
-.Lfin9_450:
+    jmp .Lmsgdone_400
+.Lfin9_480:
     vpxorq %xmm18, %xmm9, %xmm9
     vpxorq %xmm19, %xmm10, %xmm10
     vpxorq %xmm16, %xmm11, %xmm11
@@ -10711,8 +11705,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm14, %xmm5
     vmovdqa %xmm7, %xmm14
     vmovdqa64 %xmm30, %xmm7
-    jmp .Lmsgdone_370
-.Lfin10_452:
+    jmp .Lmsgdone_400
+.Lfin10_482:
     vpxorq %xmm19, %xmm10, %xmm10
     vpxorq %xmm16, %xmm11, %xmm11
     vpxorq %xmm17, %xmm12, %xmm12
@@ -10734,8 +11728,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm13, %xmm3
     vmovdqa %xmm7, %xmm13
     vmovdqa64 %xmm30, %xmm7
-    jmp .Lmsgdone_370
-.Lfin11_455:
+    jmp .Lmsgdone_400
+.Lfin11_485:
     vpxorq %xmm16, %xmm11, %xmm11
     vpxorq %xmm17, %xmm12, %xmm12
     vpxorq %xmm18, %xmm13, %xmm13
@@ -10756,8 +11750,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm10, %xmm15
     vmovdqa %xmm5, %xmm10
     vmovdqa64 %xmm30, %xmm5
-    jmp .Lmsgdone_370
-.Lfin12_457:
+    jmp .Lmsgdone_400
+.Lfin12_487:
     vpxorq %xmm17, %xmm12, %xmm12
     vpxorq %xmm18, %xmm13, %xmm13
     vpxorq %xmm19, %xmm14, %xmm14
@@ -10781,8 +11775,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm11, %xmm15
     vmovdqa %xmm7, %xmm11
     vmovdqa64 %xmm30, %xmm7
-    jmp .Lmsgdone_370
-.Lfin13_461:
+    jmp .Lmsgdone_400
+.Lfin13_491:
     vpxorq %xmm18, %xmm13, %xmm13
     vpxorq %xmm19, %xmm14, %xmm14
     vpxorq %xmm16, %xmm15, %xmm15
@@ -10803,8 +11797,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm6, %xmm9
     vmovdqa %xmm3, %xmm6
     vmovdqa64 %xmm30, %xmm3
-    jmp .Lmsgdone_370
-.Lfin14_463:
+    jmp .Lmsgdone_400
+.Lfin14_493:
     vpxorq %xmm19, %xmm14, %xmm14
     vpxorq %xmm16, %xmm15, %xmm15
     vpxorq %xmm17, %xmm0, %xmm0
@@ -10826,8 +11820,8 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm5, %xmm7
     vmovdqa %xmm3, %xmm5
     vmovdqa64 %xmm30, %xmm3
-    jmp .Lmsgdone_370
-.Lfin15_466:
+    jmp .Lmsgdone_400
+.Lfin15_496:
     vpxorq %xmm16, %xmm15, %xmm15
     vpxorq %xmm17, %xmm0, %xmm0
     vpxorq %xmm18, %xmm1, %xmm1
@@ -10848,13 +11842,13 @@ hiae_func hiae_k_vaes_generic_open
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa64 %xmm30, %xmm1
-    jmp .Lmsgdone_370
-.Lfin16_468:
+    jmp .Lmsgdone_400
+.Lfin16_498:
     vpxorq %xmm17, %xmm0, %xmm0
     vpxorq %xmm18, %xmm1, %xmm1
     vpxorq %xmm19, %xmm2, %xmm2
-    jmp .Lmsgdone_370
-.Lmsgdone_370:
+    jmp .Lmsgdone_400
+.Lmsgdone_400:
     leaq (,%rcx,8), %rax
     vmovq %rax, %xmm18
     leaq (,%r10,8), %rax
@@ -10972,11 +11966,17 @@ hiae_func hiae_k_vaes_generic_open
     vpternlogq $150, %xmm14, %xmm13, %xmm0
     vpxor %xmm15, %xmm0, %xmm0
     vmovdqu %xmm0, (%r11)
+    movq %rbp, %rsp
+    popq %rbp
     vzeroupper
     ret
 hiae_endfunc hiae_k_vaes_generic_open
 
 hiae_func hiae_k_vaes_generic_mac
+    pushq %rbp
+    movq %rsp, %rbp
+    subq $256, %rsp
+    andq $-64, %rsp
     vmovdqu64 (%rdi), %xmm16
     vmovdqu64 .Lc01_vaes_generic(%rip), %xmm19
     vmovdqu64 16(%rdi), %xmm17
@@ -11085,11 +12085,341 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm17, %xmm12, %xmm12
     movq %rcx, %rax
     testq %rax, %rax
-    jz .Lmacdone_469
-    cmpq $256, %rax
-    jb .Ltail_470
+    jz .Lmacdone_499
+    cmpq $3072, %rax
+    jb .Lpskip_500
+    movl $0x3f, %edi
+    kmovw %edi, %k2
+    vinserti32x4 $1, %xmm10, %zmm9, %zmm20
+    vinserti32x4 $1, %xmm11, %zmm10, %zmm26
+    vpxorq %xmm1, %xmm0, %xmm28
+    vpxorq %xmm2, %xmm1, %xmm17
+    vpxorq %xmm3, %xmm2, %xmm23
+    vinserti32x4 $1, %xmm7, %zmm6, %zmm19
+    vinserti32x4 $1, %xmm4, %zmm3, %zmm18
+    vinserti32x4 $2, %xmm11, %zmm20, %zmm20
+    vinserti32x4 $2, %xmm12, %zmm26, %zmm26
+    vpxorq (%rdx), %xmm23, %xmm23
+    vinserti32x4 $1, %xmm17, %zmm28, %zmm28
+    vinserti32x4 $1, %xmm14, %zmm13, %zmm14
+    vinserti32x4 $3, %xmm12, %zmm20, %zmm20
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm12
+    vinserti32x4 $2, %xmm8, %zmm19, %zmm19
+    vinserti32x4 $1, %xmm8, %zmm7, %zmm25
+    vinserti32x4 $2, %xmm5, %zmm18, %zmm18
+    vinserti32x4 $1, %xmm5, %zmm4, %zmm24
+    vinserti32x4 $2, %xmm23, %zmm28, %zmm28
+    vinserti32x4 $2, %xmm15, %zmm14, %zmm14
+    vinserti32x4 $3, %xmm9, %zmm19, %zmm19
+    vinserti32x4 $2, %xmm9, %zmm25, %zmm25
+    vinserti32x4 $3, %xmm6, %zmm18, %zmm18
+    vinserti32x4 $2, %xmm6, %zmm24, %zmm24
+    jmp .Lptest_502
     .p2align 5
-.Lloop_471:
+.Lploop_501:
+    vmovdqu64 (%rdx), %zmm0
+    vmovdqu64 48(%rdx), %zmm1
+    vmovdqa64 %zmm26, %zmm21
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vpxorq %zmm0, %zmm14, %zmm27
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqa64 %zmm27, %zmm16
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vmovdqu64 96(%rdx), %zmm0
+    vpternlogq $150, %zmm9, %zmm1, %zmm25
+    vpxorq %zmm18, %zmm24, %zmm29
+    vpxorq %zmm1, %zmm30, %zmm22
+    vpxorq %zmm19, %zmm25, %zmm28
+    vaesenc %zmm1, %zmm29, %zmm3
+    vmovdqu64 144(%rdx), %zmm1
+    vpermt2q %zmm22, %zmm12, %zmm16
+    vmovdqa64 %zmm22, %zmm17
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vaesenc %zmm3, %zmm30, %zmm14
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpxorq %zmm0, %zmm14, %zmm23
+    vpternlogq $150, %zmm8, %zmm0, %zmm26
+    vmovdqu64 192(%rdx), %zmm0
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpxorq %zmm20, %zmm26, %zmm29
+    vpermt2q %zmm23, %zmm12, %zmm17
+    vmovdqa64 %zmm23, %zmm18
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpternlogq $150, %zmm9, %zmm1, %zmm27
+    vpxorq %zmm1, %zmm30, %zmm24
+    vmovdqu64 240(%rdx), %zmm1
+    vpxorq %zmm21, %zmm27, %zmm28
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vpermt2q %zmm24, %zmm12, %zmm18
+    vmovdqa64 %zmm24, %zmm19
+    vaesenc %zmm3, %zmm30, %zmm14
+    vaesenc %zmm0, %zmm28, %zmm2
+    vpternlogq $150, %zmm8, %zmm0, %zmm22
+    vaesenc %zmm2, %zmm14, %zmm30
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpxorq %zmm0, %zmm14, %zmm25
+    vpxorq %zmm16, %zmm22, %zmm29
+    vpermt2q %zmm25, %zmm12, %zmm19
+    vmovdqa64 %zmm25, %zmm20
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpxorq %zmm1, %zmm30, %zmm26
+    vpternlogq $150, %zmm9, %zmm1, %zmm23
+    vpermt2q %zmm26, %zmm12, %zmm20
+    vpxorq %zmm17, %zmm23, %zmm28
+    vaesenc %zmm3, %zmm30, %zmm14
+    addq $288, %rdx
+    subq $288, %rax
+.Lptest_502:
+    cmpq $304, %rax
+    jae .Lploop_501
+    cmpq $256, %rax
+    jae .Lpep5_509
+    cmpq $208, %rax
+    jae .Lpep4_508
+    cmpq $160, %rax
+    jae .Lpep3_507
+    cmpq $112, %rax
+    jae .Lpep2_506
+    cmpq $64, %rax
+    jae .Lpep1_505
+    jmp .Lpep0_504
+.Lpep0_504:
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    vmovdqa64 %zmm17, %zmm6
+    vpxorq %zmm1, %zmm6, %zmm6{%k2}
+    vmovdqu64 %zmm24, 64(%rsp)
+    vmovdqu64 %zmm25, 112(%rsp)
+    vmovdqu64 %zmm26, 160(%rsp)
+    vmovdqu64 %zmm6, (%rsp)
+    vpermi2q %zmm14, %zmm26, %zmm7
+    vmovdqu64 %zmm7, 192(%rsp)
+    jmp .Lpdone_503
+.Lpep1_505:
+    vmovdqu64 (%rdx), %zmm0
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    vmovdqa64 %zmm26, %zmm21
+    vmovdqa64 %zmm18, %zmm6
+    vmovdqu64 %zmm25, 64(%rsp)
+    vmovdqu64 %zmm26, 112(%rsp)
+    vaesenc %zmm0, %zmm28, %zmm2
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vpxorq %zmm0, %zmm14, %zmm27
+    vpxorq %zmm0, %zmm6, %zmm6{%k2}
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqu64 %zmm6, (%rsp)
+    vmovdqu64 %zmm27, 160(%rsp)
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vpxorq %zmm18, %zmm24, %zmm29
+    vpermi2q %zmm30, %zmm27, %zmm7
+    vmovdqu64 %zmm7, 192(%rsp)
+    addq $48, %rdx
+    subq $48, %rax
+    jmp .Lpdone_503
+.Lpep2_506:
+    vmovdqu64 (%rdx), %zmm0
+    vmovdqu64 48(%rdx), %zmm1
+    vmovdqa64 %zmm26, %zmm21
+    vmovdqa64 %zmm19, %zmm6
+    vmovdqu64 %zmm26, 64(%rsp)
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vpxorq %zmm0, %zmm14, %zmm27
+    vpxorq %zmm1, %zmm6, %zmm6{%k2}
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqa64 %zmm27, %zmm16
+    vmovdqu64 %zmm6, (%rsp)
+    vmovdqu64 %zmm27, 112(%rsp)
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vpternlogq $150, %zmm9, %zmm1, %zmm25
+    vpxorq %zmm18, %zmm24, %zmm29
+    vpxorq %zmm1, %zmm30, %zmm22
+    vpxorq %zmm19, %zmm25, %zmm28
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpermt2q %zmm22, %zmm12, %zmm16
+    vmovdqu64 %zmm22, 160(%rsp)
+    vaesenc %zmm3, %zmm30, %zmm14
+    vpermi2q %zmm14, %zmm22, %zmm7
+    vmovdqu64 %zmm7, 192(%rsp)
+    addq $96, %rdx
+    subq $96, %rax
+    jmp .Lpdone_503
+.Lpep3_507:
+    vmovdqu64 (%rdx), %zmm0
+    vmovdqu64 48(%rdx), %zmm1
+    vmovdqa64 %zmm26, %zmm21
+    vmovdqa64 %zmm20, %zmm6
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    valignq $2, %zmm0, %zmm0, %zmm8
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vaesenc %zmm0, %zmm28, %zmm2
+    vpxorq %zmm0, %zmm14, %zmm27
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqa64 %zmm27, %zmm16
+    vmovdqu64 %zmm27, 64(%rsp)
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vmovdqu64 96(%rdx), %zmm0
+    vpternlogq $150, %zmm9, %zmm1, %zmm25
+    vpxorq %zmm18, %zmm24, %zmm29
+    vpxorq %zmm19, %zmm25, %zmm28
+    vpxorq %zmm1, %zmm30, %zmm22
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpermt2q %zmm22, %zmm12, %zmm16
+    vmovdqa64 %zmm22, %zmm17
+    vmovdqu64 %zmm22, 112(%rsp)
+    vaesenc %zmm0, %zmm28, %zmm2
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vpxorq %zmm0, %zmm6, %zmm6{%k2}
+    vaesenc %zmm3, %zmm30, %zmm14
+    vmovdqu64 %zmm6, (%rsp)
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpxorq %zmm0, %zmm14, %zmm23
+    vpternlogq $150, %zmm8, %zmm0, %zmm26
+    vpermt2q %zmm23, %zmm12, %zmm17
+    vpxorq %zmm20, %zmm26, %zmm29
+    vmovdqu64 %zmm23, 160(%rsp)
+    vpermi2q %zmm30, %zmm23, %zmm7
+    vmovdqu64 %zmm7, 192(%rsp)
+    addq $144, %rdx
+    subq $144, %rax
+    jmp .Lpdone_503
+.Lpep4_508:
+    vmovdqu64 (%rdx), %zmm0
+    vmovdqu64 48(%rdx), %zmm1
+    vmovdqa64 %zmm26, %zmm21
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vpxorq %zmm0, %zmm14, %zmm27
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqa64 %zmm27, %zmm16
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vmovdqu64 96(%rdx), %zmm0
+    vpternlogq $150, %zmm9, %zmm1, %zmm25
+    vpxorq %zmm18, %zmm24, %zmm29
+    vmovdqa64 %zmm21, %zmm6
+    vpxorq %zmm1, %zmm30, %zmm22
+    vpxorq %zmm19, %zmm25, %zmm28
+    vaesenc %zmm1, %zmm29, %zmm3
+    vmovdqu64 144(%rdx), %zmm1
+    vpermt2q %zmm22, %zmm12, %zmm16
+    vmovdqa64 %zmm22, %zmm17
+    vmovdqu64 %zmm22, 64(%rsp)
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vaesenc %zmm3, %zmm30, %zmm14
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpxorq %zmm1, %zmm6, %zmm6{%k2}
+    vpternlogq $150, %zmm8, %zmm0, %zmm26
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpxorq %zmm0, %zmm14, %zmm23
+    vmovdqu64 %zmm6, (%rsp)
+    vpxorq %zmm20, %zmm26, %zmm29
+    vpermt2q %zmm23, %zmm12, %zmm17
+    vmovdqa64 %zmm23, %zmm18
+    vmovdqu64 %zmm23, 112(%rsp)
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpxorq %zmm1, %zmm30, %zmm24
+    vpternlogq $150, %zmm9, %zmm1, %zmm27
+    vpermt2q %zmm24, %zmm12, %zmm18
+    vpxorq %zmm21, %zmm27, %zmm28
+    vmovdqu64 %zmm24, 160(%rsp)
+    vaesenc %zmm3, %zmm30, %zmm14
+    vpermi2q %zmm14, %zmm24, %zmm7
+    vmovdqu64 %zmm7, 192(%rsp)
+    addq $192, %rdx
+    subq $192, %rax
+    jmp .Lpdone_503
+.Lpep5_509:
+    vmovdqu64 (%rdx), %zmm0
+    vmovdqu64 48(%rdx), %zmm1
+    vmovdqa64 %zmm26, %zmm21
+    vmovdqu64 .Lgidx_vaes_generic(%rip), %zmm7
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpxorq %zmm0, %zmm14, %zmm27
+    vpermt2q %zmm27, %zmm12, %zmm21
+    vmovdqa64 %zmm27, %zmm16
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpternlogq $150, %zmm8, %zmm0, %zmm24
+    vmovdqu64 96(%rdx), %zmm0
+    vpternlogq $150, %zmm9, %zmm1, %zmm25
+    vpxorq %zmm18, %zmm24, %zmm29
+    vpxorq %zmm19, %zmm25, %zmm28
+    vpxorq %zmm1, %zmm30, %zmm22
+    vaesenc %zmm1, %zmm29, %zmm3
+    vmovdqu64 144(%rdx), %zmm1
+    vpermt2q %zmm22, %zmm12, %zmm16
+    vmovdqa64 %zmm22, %zmm17
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vaesenc %zmm0, %zmm28, %zmm2
+    vaesenc %zmm3, %zmm30, %zmm14
+    vmovdqa64 %zmm16, %zmm6
+    valignq $2, %zmm1, %zmm1, %zmm9
+    vpternlogq $150, %zmm8, %zmm0, %zmm26
+    vpxorq %zmm0, %zmm14, %zmm23
+    vmovdqu64 192(%rdx), %zmm0
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpxorq %zmm20, %zmm26, %zmm29
+    vpermt2q %zmm23, %zmm12, %zmm17
+    vmovdqa64 %zmm23, %zmm18
+    vmovdqu64 %zmm23, 64(%rsp)
+    vaesenc %zmm1, %zmm29, %zmm3
+    vpternlogq $150, %zmm9, %zmm1, %zmm27
+    vpxorq %zmm1, %zmm30, %zmm24
+    vpxorq %zmm21, %zmm27, %zmm28
+    valignq $2, %zmm0, %zmm0, %zmm8
+    vpermt2q %zmm24, %zmm12, %zmm18
+    vmovdqa64 %zmm24, %zmm19
+    vpxorq %zmm0, %zmm6, %zmm6{%k2}
+    vmovdqu64 %zmm24, 112(%rsp)
+    vaesenc %zmm3, %zmm30, %zmm14
+    vaesenc %zmm0, %zmm28, %zmm2
+    vmovdqu64 %zmm6, (%rsp)
+    vaesenc %zmm2, %zmm14, %zmm30
+    vpxorq %zmm0, %zmm14, %zmm25
+    vpternlogq $150, %zmm8, %zmm0, %zmm22
+    vpermt2q %zmm25, %zmm12, %zmm19
+    vpxorq %zmm16, %zmm22, %zmm29
+    vmovdqu64 %zmm25, 160(%rsp)
+    vpermi2q %zmm30, %zmm25, %zmm7
+    vmovdqu64 %zmm7, 192(%rsp)
+    addq $240, %rdx
+    subq $240, %rax
+    jmp .Lpdone_503
+.Lpdone_503:
+    vmovdqu (%rsp), %xmm0
+    vmovdqu 16(%rsp), %xmm1
+    vmovdqu 32(%rsp), %xmm2
+    vmovdqu 48(%rsp), %xmm3
+    vmovdqu 64(%rsp), %xmm4
+    vmovdqu 80(%rsp), %xmm5
+    vmovdqu 96(%rsp), %xmm6
+    vmovdqu 112(%rsp), %xmm7
+    vmovdqu 128(%rsp), %xmm8
+    vmovdqu 144(%rsp), %xmm9
+    vmovdqu 160(%rsp), %xmm10
+    vmovdqu 176(%rsp), %xmm11
+    vmovdqu 192(%rsp), %xmm12
+    vmovdqu 208(%rsp), %xmm13
+    vmovdqu 224(%rsp), %xmm14
+    vmovdqu 240(%rsp), %xmm15
+.Lpskip_500:
+    cmpq $256, %rax
+    jb .Ltail_510
+    .p2align 5
+.Lloop_511:
     vmovdqu64 (%rdx), %xmm16
     vmovdqu64 16(%rdx), %xmm17
     vmovdqu64 32(%rdx), %xmm18
@@ -11189,22 +12519,22 @@ hiae_func hiae_k_vaes_generic_mac
     addq $256, %rdx
     subq $256, %rax
     cmpq $256, %rax
-    jae .Lloop_471
-.Ltail_470:
+    jae .Lloop_511
+.Ltail_510:
     testq %rax, %rax
-    jz .Lfin0_472
+    jz .Lfin0_512
     testb $128, %al
-    jnz .Ldo_473
+    jnz .Ldo_513
     testb $64, %al
-    jnz .Ldo_474
+    jnz .Ldo_514
     testb $32, %al
-    jnz .Ldo_475
+    jnz .Ldo_515
     testb $16, %al
-    jnz .Ldo_476
+    jnz .Ldo_516
     testb $15, %al
-    jnz .Lpart_477
-    jmp .Lfin0_472
-.Lpart_477:
+    jnz .Lpart_517
+    jmp .Lfin0_512
+.Lpart_517:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -11216,8 +12546,8 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm16, %xmm3, %xmm3
     vaesenc %xmm20, %xmm13, %xmm0
     vpxorq %xmm16, %xmm13, %xmm13
-    jmp .Lfin1_478
-.Ldo_476:
+    jmp .Lfin1_518
+.Ldo_516:
     vmovdqu64 (%rdx), %xmm16
     vpxorq %xmm1, %xmm0, %xmm20
     vaesenc %xmm16, %xmm20, %xmm20
@@ -11225,9 +12555,9 @@ hiae_func hiae_k_vaes_generic_mac
     vaesenc %xmm20, %xmm13, %xmm0
     vpxorq %xmm16, %xmm13, %xmm13
     testb $15, %al
-    jnz .Lpart_479
-    jmp .Lfin1_478
-.Lpart_479:
+    jnz .Lpart_519
+    jmp .Lfin1_518
+.Lpart_519:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -11239,8 +12569,8 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm17, %xmm4, %xmm4
     vaesenc %xmm21, %xmm14, %xmm1
     vpxorq %xmm17, %xmm14, %xmm14
-    jmp .Lfin2_480
-.Ldo_475:
+    jmp .Lfin2_520
+.Ldo_515:
     vmovdqu64 (%rdx), %xmm16
     vmovdqu64 16(%rdx), %xmm17
     vpxorq %xmm1, %xmm0, %xmm20
@@ -11254,11 +12584,11 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm16, %xmm13, %xmm13
     vpxorq %xmm17, %xmm14, %xmm14
     testb $16, %al
-    jnz .Ldo_481
+    jnz .Ldo_521
     testb $15, %al
-    jnz .Lpart_482
-    jmp .Lfin2_480
-.Lpart_482:
+    jnz .Lpart_522
+    jmp .Lfin2_520
+.Lpart_522:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -11270,8 +12600,8 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm18, %xmm5, %xmm5
     vaesenc %xmm22, %xmm15, %xmm2
     vpxorq %xmm18, %xmm15, %xmm15
-    jmp .Lfin3_483
-.Ldo_481:
+    jmp .Lfin3_523
+.Ldo_521:
     vmovdqu64 32(%rdx), %xmm18
     vpxorq %xmm3, %xmm2, %xmm22
     vaesenc %xmm18, %xmm22, %xmm22
@@ -11279,9 +12609,9 @@ hiae_func hiae_k_vaes_generic_mac
     vaesenc %xmm22, %xmm15, %xmm2
     vpxorq %xmm18, %xmm15, %xmm15
     testb $15, %al
-    jnz .Lpart_484
-    jmp .Lfin3_483
-.Lpart_484:
+    jnz .Lpart_524
+    jmp .Lfin3_523
+.Lpart_524:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -11293,8 +12623,8 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm19, %xmm6, %xmm6
     vaesenc %xmm23, %xmm0, %xmm3
     vpxorq %xmm19, %xmm0, %xmm0
-    jmp .Lfin4_485
-.Ldo_474:
+    jmp .Lfin4_525
+.Ldo_514:
     vmovdqu64 (%rdx), %xmm16
     vmovdqu64 16(%rdx), %xmm17
     vmovdqu64 32(%rdx), %xmm18
@@ -11320,13 +12650,13 @@ hiae_func hiae_k_vaes_generic_mac
     vaesenc %xmm23, %xmm0, %xmm3
     vpxorq %xmm19, %xmm0, %xmm0
     testb $32, %al
-    jnz .Ldo_486
+    jnz .Ldo_526
     testb $16, %al
-    jnz .Ldo_487
+    jnz .Ldo_527
     testb $15, %al
-    jnz .Lpart_488
-    jmp .Lfin4_485
-.Lpart_488:
+    jnz .Lpart_528
+    jmp .Lfin4_525
+.Lpart_528:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -11338,8 +12668,8 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm16, %xmm7, %xmm7
     vaesenc %xmm20, %xmm1, %xmm4
     vpxorq %xmm16, %xmm1, %xmm1
-    jmp .Lfin5_489
-.Ldo_487:
+    jmp .Lfin5_529
+.Ldo_527:
     vmovdqu64 64(%rdx), %xmm16
     vpxorq %xmm5, %xmm4, %xmm20
     vaesenc %xmm16, %xmm20, %xmm20
@@ -11347,9 +12677,9 @@ hiae_func hiae_k_vaes_generic_mac
     vaesenc %xmm20, %xmm1, %xmm4
     vpxorq %xmm16, %xmm1, %xmm1
     testb $15, %al
-    jnz .Lpart_490
-    jmp .Lfin5_489
-.Lpart_490:
+    jnz .Lpart_530
+    jmp .Lfin5_529
+.Lpart_530:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -11361,8 +12691,8 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm17, %xmm8, %xmm8
     vaesenc %xmm21, %xmm2, %xmm5
     vpxorq %xmm17, %xmm2, %xmm2
-    jmp .Lfin6_491
-.Ldo_486:
+    jmp .Lfin6_531
+.Ldo_526:
     vmovdqu64 64(%rdx), %xmm16
     vmovdqu64 80(%rdx), %xmm17
     vpxorq %xmm5, %xmm4, %xmm20
@@ -11376,11 +12706,11 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm16, %xmm1, %xmm1
     vpxorq %xmm17, %xmm2, %xmm2
     testb $16, %al
-    jnz .Ldo_492
+    jnz .Ldo_532
     testb $15, %al
-    jnz .Lpart_493
-    jmp .Lfin6_491
-.Lpart_493:
+    jnz .Lpart_533
+    jmp .Lfin6_531
+.Lpart_533:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -11392,8 +12722,8 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm18, %xmm9, %xmm9
     vaesenc %xmm22, %xmm3, %xmm6
     vpxorq %xmm18, %xmm3, %xmm3
-    jmp .Lfin7_494
-.Ldo_492:
+    jmp .Lfin7_534
+.Ldo_532:
     vmovdqu64 96(%rdx), %xmm18
     vpxorq %xmm7, %xmm6, %xmm22
     vaesenc %xmm18, %xmm22, %xmm22
@@ -11401,9 +12731,9 @@ hiae_func hiae_k_vaes_generic_mac
     vaesenc %xmm22, %xmm3, %xmm6
     vpxorq %xmm18, %xmm3, %xmm3
     testb $15, %al
-    jnz .Lpart_495
-    jmp .Lfin7_494
-.Lpart_495:
+    jnz .Lpart_535
+    jmp .Lfin7_534
+.Lpart_535:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -11415,8 +12745,8 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm19, %xmm10, %xmm10
     vaesenc %xmm23, %xmm4, %xmm7
     vpxorq %xmm19, %xmm4, %xmm4
-    jmp .Lfin8_496
-.Ldo_473:
+    jmp .Lfin8_536
+.Ldo_513:
     vmovdqu64 (%rdx), %xmm16
     vmovdqu64 16(%rdx), %xmm17
     vmovdqu64 32(%rdx), %xmm18
@@ -11466,15 +12796,15 @@ hiae_func hiae_k_vaes_generic_mac
     vaesenc %xmm23, %xmm4, %xmm7
     vpxorq %xmm19, %xmm4, %xmm4
     testb $64, %al
-    jnz .Ldo_497
+    jnz .Ldo_537
     testb $32, %al
-    jnz .Ldo_498
+    jnz .Ldo_538
     testb $16, %al
-    jnz .Ldo_499
+    jnz .Ldo_539
     testb $15, %al
-    jnz .Lpart_500
-    jmp .Lfin8_496
-.Lpart_500:
+    jnz .Lpart_540
+    jmp .Lfin8_536
+.Lpart_540:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -11486,8 +12816,8 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm16, %xmm11, %xmm11
     vaesenc %xmm20, %xmm5, %xmm8
     vpxorq %xmm16, %xmm5, %xmm5
-    jmp .Lfin9_501
-.Ldo_499:
+    jmp .Lfin9_541
+.Ldo_539:
     vmovdqu64 128(%rdx), %xmm16
     vpxorq %xmm9, %xmm8, %xmm20
     vaesenc %xmm16, %xmm20, %xmm20
@@ -11495,9 +12825,9 @@ hiae_func hiae_k_vaes_generic_mac
     vaesenc %xmm20, %xmm5, %xmm8
     vpxorq %xmm16, %xmm5, %xmm5
     testb $15, %al
-    jnz .Lpart_502
-    jmp .Lfin9_501
-.Lpart_502:
+    jnz .Lpart_542
+    jmp .Lfin9_541
+.Lpart_542:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -11509,8 +12839,8 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm17, %xmm12, %xmm12
     vaesenc %xmm21, %xmm6, %xmm9
     vpxorq %xmm17, %xmm6, %xmm6
-    jmp .Lfin10_503
-.Ldo_498:
+    jmp .Lfin10_543
+.Ldo_538:
     vmovdqu64 128(%rdx), %xmm16
     vmovdqu64 144(%rdx), %xmm17
     vpxorq %xmm9, %xmm8, %xmm20
@@ -11524,11 +12854,11 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm16, %xmm5, %xmm5
     vpxorq %xmm17, %xmm6, %xmm6
     testb $16, %al
-    jnz .Ldo_504
+    jnz .Ldo_544
     testb $15, %al
-    jnz .Lpart_505
-    jmp .Lfin10_503
-.Lpart_505:
+    jnz .Lpart_545
+    jmp .Lfin10_543
+.Lpart_545:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -11540,8 +12870,8 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm18, %xmm13, %xmm13
     vaesenc %xmm22, %xmm7, %xmm10
     vpxorq %xmm18, %xmm7, %xmm7
-    jmp .Lfin11_506
-.Ldo_504:
+    jmp .Lfin11_546
+.Ldo_544:
     vmovdqu64 160(%rdx), %xmm18
     vpxorq %xmm11, %xmm10, %xmm22
     vaesenc %xmm18, %xmm22, %xmm22
@@ -11549,9 +12879,9 @@ hiae_func hiae_k_vaes_generic_mac
     vaesenc %xmm22, %xmm7, %xmm10
     vpxorq %xmm18, %xmm7, %xmm7
     testb $15, %al
-    jnz .Lpart_507
-    jmp .Lfin11_506
-.Lpart_507:
+    jnz .Lpart_547
+    jmp .Lfin11_546
+.Lpart_547:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -11563,8 +12893,8 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm19, %xmm14, %xmm14
     vaesenc %xmm23, %xmm8, %xmm11
     vpxorq %xmm19, %xmm8, %xmm8
-    jmp .Lfin12_508
-.Ldo_497:
+    jmp .Lfin12_548
+.Ldo_537:
     vmovdqu64 128(%rdx), %xmm16
     vmovdqu64 144(%rdx), %xmm17
     vmovdqu64 160(%rdx), %xmm18
@@ -11590,13 +12920,13 @@ hiae_func hiae_k_vaes_generic_mac
     vaesenc %xmm23, %xmm8, %xmm11
     vpxorq %xmm19, %xmm8, %xmm8
     testb $32, %al
-    jnz .Ldo_509
+    jnz .Ldo_549
     testb $16, %al
-    jnz .Ldo_510
+    jnz .Ldo_550
     testb $15, %al
-    jnz .Lpart_511
-    jmp .Lfin12_508
-.Lpart_511:
+    jnz .Lpart_551
+    jmp .Lfin12_548
+.Lpart_551:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -11608,8 +12938,8 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm16, %xmm15, %xmm15
     vaesenc %xmm20, %xmm9, %xmm12
     vpxorq %xmm16, %xmm9, %xmm9
-    jmp .Lfin13_512
-.Ldo_510:
+    jmp .Lfin13_552
+.Ldo_550:
     vmovdqu64 192(%rdx), %xmm16
     vpxorq %xmm13, %xmm12, %xmm20
     vaesenc %xmm16, %xmm20, %xmm20
@@ -11617,9 +12947,9 @@ hiae_func hiae_k_vaes_generic_mac
     vaesenc %xmm20, %xmm9, %xmm12
     vpxorq %xmm16, %xmm9, %xmm9
     testb $15, %al
-    jnz .Lpart_513
-    jmp .Lfin13_512
-.Lpart_513:
+    jnz .Lpart_553
+    jmp .Lfin13_552
+.Lpart_553:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -11631,8 +12961,8 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm17, %xmm0, %xmm0
     vaesenc %xmm21, %xmm10, %xmm13
     vpxorq %xmm17, %xmm10, %xmm10
-    jmp .Lfin14_514
-.Ldo_509:
+    jmp .Lfin14_554
+.Ldo_549:
     vmovdqu64 192(%rdx), %xmm16
     vmovdqu64 208(%rdx), %xmm17
     vpxorq %xmm13, %xmm12, %xmm20
@@ -11646,11 +12976,11 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm16, %xmm9, %xmm9
     vpxorq %xmm17, %xmm10, %xmm10
     testb $16, %al
-    jnz .Ldo_515
+    jnz .Ldo_555
     testb $15, %al
-    jnz .Lpart_516
-    jmp .Lfin14_514
-.Lpart_516:
+    jnz .Lpart_556
+    jmp .Lfin14_554
+.Lpart_556:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -11662,8 +12992,8 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm18, %xmm1, %xmm1
     vaesenc %xmm22, %xmm11, %xmm14
     vpxorq %xmm18, %xmm11, %xmm11
-    jmp .Lfin15_517
-.Ldo_515:
+    jmp .Lfin15_557
+.Ldo_555:
     vmovdqu64 224(%rdx), %xmm18
     vpxorq %xmm15, %xmm14, %xmm22
     vaesenc %xmm18, %xmm22, %xmm22
@@ -11671,9 +13001,9 @@ hiae_func hiae_k_vaes_generic_mac
     vaesenc %xmm22, %xmm11, %xmm14
     vpxorq %xmm18, %xmm11, %xmm11
     testb $15, %al
-    jnz .Lpart_518
-    jmp .Lfin15_517
-.Lpart_518:
+    jnz .Lpart_558
+    jmp .Lfin15_557
+.Lpart_558:
     movl %eax, %edi
     andl $15, %edi
     movl $-1, %esi
@@ -11685,10 +13015,10 @@ hiae_func hiae_k_vaes_generic_mac
     vpxorq %xmm19, %xmm2, %xmm2
     vaesenc %xmm23, %xmm12, %xmm15
     vpxorq %xmm19, %xmm12, %xmm12
-    jmp .Lfin0_472
-.Lfin0_472:
-    jmp .Lmacdone_469
-.Lfin1_478:
+    jmp .Lfin0_512
+.Lfin0_512:
+    jmp .Lmacdone_499
+.Lfin1_518:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm1, %xmm0
     vmovdqa %xmm2, %xmm1
@@ -11706,8 +13036,8 @@ hiae_func hiae_k_vaes_generic_mac
     vmovdqa %xmm14, %xmm13
     vmovdqa %xmm15, %xmm14
     vmovdqa64 %xmm30, %xmm15
-    jmp .Lmacdone_469
-.Lfin2_480:
+    jmp .Lmacdone_499
+.Lfin2_520:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm2, %xmm0
     vmovdqa %xmm4, %xmm2
@@ -11726,8 +13056,8 @@ hiae_func hiae_k_vaes_generic_mac
     vmovdqa %xmm13, %xmm11
     vmovdqa %xmm15, %xmm13
     vmovdqa64 %xmm30, %xmm15
-    jmp .Lmacdone_469
-.Lfin3_483:
+    jmp .Lmacdone_499
+.Lfin3_523:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm3, %xmm0
     vmovdqa %xmm6, %xmm3
@@ -11745,8 +13075,8 @@ hiae_func hiae_k_vaes_generic_mac
     vmovdqa %xmm10, %xmm7
     vmovdqa %xmm13, %xmm10
     vmovdqa64 %xmm30, %xmm13
-    jmp .Lmacdone_469
-.Lfin4_485:
+    jmp .Lmacdone_499
+.Lfin4_525:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm4, %xmm0
     vmovdqa %xmm8, %xmm4
@@ -11767,8 +13097,8 @@ hiae_func hiae_k_vaes_generic_mac
     vmovdqa %xmm11, %xmm7
     vmovdqa %xmm15, %xmm11
     vmovdqa64 %xmm30, %xmm15
-    jmp .Lmacdone_469
-.Lfin5_489:
+    jmp .Lmacdone_499
+.Lfin5_529:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm5, %xmm0
     vmovdqa %xmm10, %xmm5
@@ -11786,8 +13116,8 @@ hiae_func hiae_k_vaes_generic_mac
     vmovdqa %xmm6, %xmm1
     vmovdqa %xmm11, %xmm6
     vmovdqa64 %xmm30, %xmm11
-    jmp .Lmacdone_469
-.Lfin6_491:
+    jmp .Lmacdone_499
+.Lfin6_531:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm6, %xmm0
     vmovdqa %xmm12, %xmm6
@@ -11806,8 +13136,8 @@ hiae_func hiae_k_vaes_generic_mac
     vmovdqa %xmm5, %xmm15
     vmovdqa %xmm11, %xmm5
     vmovdqa64 %xmm30, %xmm11
-    jmp .Lmacdone_469
-.Lfin7_494:
+    jmp .Lmacdone_499
+.Lfin7_534:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm7, %xmm0
     vmovdqa %xmm14, %xmm7
@@ -11825,8 +13155,8 @@ hiae_func hiae_k_vaes_generic_mac
     vmovdqa %xmm2, %xmm11
     vmovdqa %xmm9, %xmm2
     vmovdqa64 %xmm30, %xmm9
-    jmp .Lmacdone_469
-.Lfin8_496:
+    jmp .Lmacdone_499
+.Lfin8_536:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm8, %xmm0
     vmovdqa64 %xmm30, %xmm8
@@ -11851,8 +13181,8 @@ hiae_func hiae_k_vaes_generic_mac
     vmovdqa64 %xmm7, %xmm30
     vmovdqa %xmm15, %xmm7
     vmovdqa64 %xmm30, %xmm15
-    jmp .Lmacdone_469
-.Lfin9_501:
+    jmp .Lmacdone_499
+.Lfin9_541:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm9, %xmm0
     vmovdqa %xmm2, %xmm9
@@ -11870,8 +13200,8 @@ hiae_func hiae_k_vaes_generic_mac
     vmovdqa %xmm14, %xmm5
     vmovdqa %xmm7, %xmm14
     vmovdqa64 %xmm30, %xmm7
-    jmp .Lmacdone_469
-.Lfin10_503:
+    jmp .Lmacdone_499
+.Lfin10_543:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm10, %xmm0
     vmovdqa %xmm4, %xmm10
@@ -11890,8 +13220,8 @@ hiae_func hiae_k_vaes_generic_mac
     vmovdqa %xmm13, %xmm3
     vmovdqa %xmm7, %xmm13
     vmovdqa64 %xmm30, %xmm7
-    jmp .Lmacdone_469
-.Lfin11_506:
+    jmp .Lmacdone_499
+.Lfin11_546:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm11, %xmm0
     vmovdqa %xmm6, %xmm11
@@ -11909,8 +13239,8 @@ hiae_func hiae_k_vaes_generic_mac
     vmovdqa %xmm10, %xmm15
     vmovdqa %xmm5, %xmm10
     vmovdqa64 %xmm30, %xmm5
-    jmp .Lmacdone_469
-.Lfin12_508:
+    jmp .Lmacdone_499
+.Lfin12_548:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm12, %xmm0
     vmovdqa %xmm8, %xmm12
@@ -11931,8 +13261,8 @@ hiae_func hiae_k_vaes_generic_mac
     vmovdqa %xmm11, %xmm15
     vmovdqa %xmm7, %xmm11
     vmovdqa64 %xmm30, %xmm7
-    jmp .Lmacdone_469
-.Lfin13_512:
+    jmp .Lmacdone_499
+.Lfin13_552:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm13, %xmm0
     vmovdqa %xmm10, %xmm13
@@ -11950,8 +13280,8 @@ hiae_func hiae_k_vaes_generic_mac
     vmovdqa %xmm6, %xmm9
     vmovdqa %xmm3, %xmm6
     vmovdqa64 %xmm30, %xmm3
-    jmp .Lmacdone_469
-.Lfin14_514:
+    jmp .Lmacdone_499
+.Lfin14_554:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm14, %xmm0
     vmovdqa %xmm12, %xmm14
@@ -11970,8 +13300,8 @@ hiae_func hiae_k_vaes_generic_mac
     vmovdqa %xmm5, %xmm7
     vmovdqa %xmm3, %xmm5
     vmovdqa64 %xmm30, %xmm3
-    jmp .Lmacdone_469
-.Lfin15_517:
+    jmp .Lmacdone_499
+.Lfin15_557:
     vmovdqa64 %xmm0, %xmm30
     vmovdqa %xmm15, %xmm0
     vmovdqa %xmm14, %xmm15
@@ -11989,8 +13319,8 @@ hiae_func hiae_k_vaes_generic_mac
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa64 %xmm30, %xmm1
-    jmp .Lmacdone_469
-.Lmacdone_469:
+    jmp .Lmacdone_499
+.Lmacdone_499:
     leaq (,%rcx,8), %rax
     vmovq %rax, %xmm18
     vpxorq %xmm1, %xmm0, %xmm20
@@ -12106,6 +13436,8 @@ hiae_func hiae_k_vaes_generic_mac
     vpternlogq $150, %xmm14, %xmm13, %xmm0
     vpxor %xmm15, %xmm0, %xmm0
     vmovdqu %xmm0, (%r8)
+    movq %rbp, %rsp
+    popq %rbp
     vzeroupper
     ret
 hiae_endfunc hiae_k_vaes_generic_mac

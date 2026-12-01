@@ -8,26 +8,26 @@
 #if HIAE_ASM_X86_64
     HIAE_TEXT
 
-hiae_func hiae_k_aesni_zen3_init
-    vmovdqu .Lhiae_aesni_zen3_c0(%rip), %xmm0
+hiae_func hiae_k_aesni_znver3_init
+    vmovdqu .Lhiae_aesni_znver3_c0(%rip), %xmm0
     vmovdqu 0(%rsi), %xmm1
     vmovdqu 0(%rdx), %xmm3
     vmovdqu 16(%rsi), %xmm4
     vmovdqu 16(%rsi), %xmm14
-    vmovdqu .Lhiae_aesni_zen3_c0(%rip), %xmm2
-    vmovdqu .Lhiae_aesni_zen3_c1(%rip), %xmm7
-    vmovdqu .Lhiae_aesni_zen3_c1(%rip), %xmm12
+    vmovdqu .Lhiae_aesni_znver3_c0(%rip), %xmm2
+    vmovdqu .Lhiae_aesni_znver3_c1(%rip), %xmm7
+    vmovdqu .Lhiae_aesni_znver3_c1(%rip), %xmm12
     vpxor %xmm1, %xmm0, %xmm11
     vaesenc 0(%rsi), %xmm11, %xmm0
     vpxor 0(%rsi), %xmm3, %xmm3
     vaesenc %xmm0, %xmm14, %xmm0
     vaesenc 16(%rsi), %xmm11, %xmm14
-    vpxor .Lhiae_aesni_zen3_c3(%rip), %xmm14, %xmm1
+    vpxor .Lhiae_aesni_znver3_c3(%rip), %xmm14, %xmm1
     vmovdqu 16(%rsi), %xmm6
     vpxor %xmm3, %xmm2, %xmm14
-    vmovdqu .Lhiae_aesni_zen3_c4(%rip), %xmm15
+    vmovdqu .Lhiae_aesni_znver3_c4(%rip), %xmm15
     vaesenc 0(%rsi), %xmm14, %xmm13
-    vpxor .Lhiae_aesni_zen3_c4(%rip), %xmm13, %xmm2
+    vpxor .Lhiae_aesni_znver3_c4(%rip), %xmm13, %xmm2
     vpxor %xmm4, %xmm3, %xmm3
     vpxor 0(%rsi), %xmm7, %xmm7
     vaesenc 16(%rsi), %xmm3, %xmm3
@@ -54,11 +54,11 @@ hiae_func hiae_k_aesni_zen3_init
     vaesenc %xmm14, %xmm10, %xmm13
     vaesenc 16(%rsi), %xmm11, %xmm14
     vaesenc %xmm14, %xmm8, %xmm11
-    vmovdqu .Lhiae_aesni_zen3_c5(%rip), %xmm12
+    vmovdqu .Lhiae_aesni_znver3_c5(%rip), %xmm12
     vpxor 0(%rsi), %xmm12, %xmm12
     vaesenc %xmm12, %xmm9, %xmm12
     vpxor 0(%rsi), %xmm15, %xmm14
-    vmovdqu .Lhiae_aesni_zen3_c2(%rip), %xmm15
+    vmovdqu .Lhiae_aesni_znver3_c2(%rip), %xmm15
     vaesenc %xmm14, %xmm11, %xmm14
     vpxor %xmm0, %xmm15, %xmm15
     vaesenc 16(%rsi), %xmm15, %xmm15
@@ -138,9 +138,9 @@ hiae_func hiae_k_aesni_zen3_init
     vmovdqu %xmm6, 192(%rdi)
     vmovdqu %xmm15, 240(%rdi)
     ret
-hiae_endfunc hiae_k_aesni_zen3_init
+hiae_endfunc hiae_k_aesni_znver3_init
 
-hiae_func hiae_k_aesni_zen3_absorb
+hiae_func hiae_k_aesni_znver3_absorb
     vmovdqu 0(%rdi), %xmm0
     vmovdqu 16(%rdi), %xmm1
     vmovdqu 32(%rdi), %xmm2
@@ -164,9 +164,9 @@ hiae_func hiae_k_aesni_zen3_absorb
     vmovdqa %xmm7, %xmm9
     mov %rdx, %rax
     shr $8, %rax
-    jz .Lhiae_aesni_zen3_tail1
+    jz .Lhiae_aesni_znver3_tail1
     .p2align 5
-.Lhiae_aesni_zen3_loop2:
+.Lhiae_aesni_znver3_loop2:
     vmovdqu 0(%rsi), %xmm7
     vpxor %xmm1, %xmm0, %xmm0
     vaesenc %xmm7, %xmm0, %xmm0
@@ -281,23 +281,23 @@ hiae_func hiae_k_aesni_zen3_absorb
     vmovdqu 48(%rdi), %xmm3
     add $256, %rsi
     dec %rax
-    jnz .Lhiae_aesni_zen3_loop2
-.Lhiae_aesni_zen3_tail1:
+    jnz .Lhiae_aesni_znver3_loop2
+.Lhiae_aesni_znver3_tail1:
     mov %edx, %r11d
     and $15, %r11d
     and $255, %edx
     test $128, %dl
-    jnz .Lhiae_aesni_zen3_t19
+    jnz .Lhiae_aesni_znver3_t19
     test $64, %dl
-    jnz .Lhiae_aesni_zen3_t20
+    jnz .Lhiae_aesni_znver3_t20
     test $32, %dl
-    jnz .Lhiae_aesni_zen3_t21
+    jnz .Lhiae_aesni_znver3_t21
     test $16, %dl
-    jnz .Lhiae_aesni_zen3_t22
+    jnz .Lhiae_aesni_znver3_t22
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin0_3
+    jz .Lhiae_aesni_znver3_fin0_3
     lea 0(%rsi), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm7
     vpinsrq $1, %rdx, %xmm7, %xmm7
     vpxor %xmm1, %xmm0, %xmm8
@@ -305,8 +305,8 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm7, %xmm8, %xmm8
     vaesenc %xmm8, %xmm13, %xmm0
     vpxor %xmm7, %xmm13, %xmm13
-    jmp .Lhiae_aesni_zen3_fin1_4
-.Lhiae_aesni_zen3_t22:
+    jmp .Lhiae_aesni_znver3_fin1_4
+.Lhiae_aesni_znver3_t22:
     vmovdqu 0(%rsi), %xmm7
     vpxor %xmm1, %xmm0, %xmm8
     vaesenc %xmm7, %xmm8, %xmm8
@@ -314,9 +314,9 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm8, %xmm13, %xmm0
     vpxor %xmm7, %xmm13, %xmm13
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin1_4
+    jz .Lhiae_aesni_znver3_fin1_4
     lea 16(%rsi), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm7
     vpinsrq $1, %rdx, %xmm7, %xmm7
     vpxor %xmm2, %xmm1, %xmm8
@@ -324,8 +324,8 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm7, %xmm8, %xmm8
     vaesenc %xmm8, %xmm14, %xmm1
     vpxor %xmm7, %xmm14, %xmm14
-    jmp .Lhiae_aesni_zen3_fin2_5
-.Lhiae_aesni_zen3_t21:
+    jmp .Lhiae_aesni_znver3_fin2_5
+.Lhiae_aesni_znver3_t21:
     vmovdqu 0(%rsi), %xmm7
     vpxor %xmm1, %xmm0, %xmm8
     vaesenc %xmm7, %xmm8, %xmm8
@@ -339,11 +339,11 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm8, %xmm14, %xmm1
     vpxor %xmm7, %xmm14, %xmm14
     test $16, %dl
-    jnz .Lhiae_aesni_zen3_t23
+    jnz .Lhiae_aesni_znver3_t23
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin2_5
+    jz .Lhiae_aesni_znver3_fin2_5
     lea 32(%rsi), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm7
     vpinsrq $1, %rdx, %xmm7, %xmm7
     vpxor %xmm3, %xmm2, %xmm8
@@ -351,8 +351,8 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm7, %xmm8, %xmm8
     vaesenc %xmm8, %xmm15, %xmm2
     vpxor %xmm7, %xmm15, %xmm15
-    jmp .Lhiae_aesni_zen3_fin3_6
-.Lhiae_aesni_zen3_t23:
+    jmp .Lhiae_aesni_znver3_fin3_6
+.Lhiae_aesni_znver3_t23:
     vmovdqu 32(%rsi), %xmm7
     vpxor %xmm3, %xmm2, %xmm8
     vaesenc %xmm7, %xmm8, %xmm8
@@ -360,9 +360,9 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm8, %xmm15, %xmm2
     vpxor %xmm7, %xmm15, %xmm15
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin3_6
+    jz .Lhiae_aesni_znver3_fin3_6
     lea 48(%rsi), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm7
     vpinsrq $1, %rdx, %xmm7, %xmm7
     vpxor %xmm4, %xmm3, %xmm3
@@ -374,8 +374,8 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm11, %xmm0, %xmm3
     vpxor %xmm7, %xmm0, %xmm0
     vmovdqu 112(%rdi), %xmm7
-    jmp .Lhiae_aesni_zen3_fin4_7
-.Lhiae_aesni_zen3_t20:
+    jmp .Lhiae_aesni_znver3_fin4_7
+.Lhiae_aesni_znver3_t20:
     vmovdqu 0(%rsi), %xmm7
     vpxor %xmm1, %xmm0, %xmm0
     vaesenc %xmm7, %xmm0, %xmm0
@@ -405,13 +405,13 @@ hiae_func hiae_k_aesni_zen3_absorb
     vpxor %xmm7, %xmm0, %xmm0
     vmovdqu 112(%rdi), %xmm7
     test $32, %dl
-    jnz .Lhiae_aesni_zen3_t24
+    jnz .Lhiae_aesni_znver3_t24
     test $16, %dl
-    jnz .Lhiae_aesni_zen3_t25
+    jnz .Lhiae_aesni_znver3_t25
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin4_7
+    jz .Lhiae_aesni_znver3_fin4_7
     lea 64(%rsi), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm11
     vpinsrq $1, %rdx, %xmm11, %xmm11
     vpxor %xmm5, %xmm4, %xmm12
@@ -419,8 +419,8 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm11, %xmm12, %xmm12
     vaesenc %xmm12, %xmm1, %xmm4
     vpxor %xmm11, %xmm1, %xmm1
-    jmp .Lhiae_aesni_zen3_fin5_8
-.Lhiae_aesni_zen3_t25:
+    jmp .Lhiae_aesni_znver3_fin5_8
+.Lhiae_aesni_znver3_t25:
     vmovdqu 64(%rsi), %xmm11
     vpxor %xmm5, %xmm4, %xmm12
     vaesenc %xmm11, %xmm12, %xmm12
@@ -428,9 +428,9 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm12, %xmm1, %xmm4
     vpxor %xmm11, %xmm1, %xmm1
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin5_8
+    jz .Lhiae_aesni_znver3_fin5_8
     lea 80(%rsi), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm11
     vpinsrq $1, %rdx, %xmm11, %xmm11
     vpxor %xmm6, %xmm5, %xmm12
@@ -438,8 +438,8 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm11, %xmm12, %xmm12
     vaesenc %xmm12, %xmm2, %xmm5
     vpxor %xmm11, %xmm2, %xmm2
-    jmp .Lhiae_aesni_zen3_fin6_9
-.Lhiae_aesni_zen3_t24:
+    jmp .Lhiae_aesni_znver3_fin6_9
+.Lhiae_aesni_znver3_t24:
     vmovdqu 64(%rsi), %xmm11
     vpxor %xmm5, %xmm4, %xmm12
     vaesenc %xmm11, %xmm12, %xmm12
@@ -453,11 +453,11 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm12, %xmm2, %xmm5
     vpxor %xmm11, %xmm2, %xmm2
     test $16, %dl
-    jnz .Lhiae_aesni_zen3_t26
+    jnz .Lhiae_aesni_znver3_t26
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin6_9
+    jz .Lhiae_aesni_znver3_fin6_9
     lea 96(%rsi), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm11
     vpinsrq $1, %rdx, %xmm11, %xmm11
     vpxor %xmm7, %xmm6, %xmm12
@@ -465,8 +465,8 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm11, %xmm12, %xmm12
     vaesenc %xmm12, %xmm3, %xmm6
     vpxor %xmm11, %xmm3, %xmm3
-    jmp .Lhiae_aesni_zen3_fin7_10
-.Lhiae_aesni_zen3_t26:
+    jmp .Lhiae_aesni_znver3_fin7_10
+.Lhiae_aesni_znver3_t26:
     vmovdqu 96(%rsi), %xmm11
     vpxor %xmm7, %xmm6, %xmm12
     vaesenc %xmm11, %xmm12, %xmm12
@@ -474,9 +474,9 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm12, %xmm3, %xmm6
     vpxor %xmm11, %xmm3, %xmm3
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin7_10
+    jz .Lhiae_aesni_znver3_fin7_10
     lea 112(%rsi), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm11
     vpinsrq $1, %rdx, %xmm11, %xmm11
     vpxor %xmm8, %xmm7, %xmm7
@@ -488,8 +488,8 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm15, %xmm4, %xmm7
     vpxor %xmm11, %xmm4, %xmm4
     vmovdqu 176(%rdi), %xmm11
-    jmp .Lhiae_aesni_zen3_fin8_11
-.Lhiae_aesni_zen3_t19:
+    jmp .Lhiae_aesni_znver3_fin8_11
+.Lhiae_aesni_znver3_t19:
     vmovdqu 0(%rsi), %xmm7
     vpxor %xmm1, %xmm0, %xmm0
     vaesenc %xmm7, %xmm0, %xmm0
@@ -547,15 +547,15 @@ hiae_func hiae_k_aesni_zen3_absorb
     vpxor %xmm11, %xmm4, %xmm4
     vmovdqu 176(%rdi), %xmm11
     test $64, %dl
-    jnz .Lhiae_aesni_zen3_t27
+    jnz .Lhiae_aesni_znver3_t27
     test $32, %dl
-    jnz .Lhiae_aesni_zen3_t28
+    jnz .Lhiae_aesni_znver3_t28
     test $16, %dl
-    jnz .Lhiae_aesni_zen3_t29
+    jnz .Lhiae_aesni_znver3_t29
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin8_11
+    jz .Lhiae_aesni_znver3_fin8_11
     lea 128(%rsi), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm9, %xmm8, %xmm0
@@ -563,8 +563,8 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm15, %xmm0, %xmm0
     vaesenc %xmm0, %xmm5, %xmm8
     vpxor %xmm15, %xmm5, %xmm5
-    jmp .Lhiae_aesni_zen3_fin9_12
-.Lhiae_aesni_zen3_t29:
+    jmp .Lhiae_aesni_znver3_fin9_12
+.Lhiae_aesni_znver3_t29:
     vmovdqu 128(%rsi), %xmm0
     vpxor %xmm9, %xmm8, %xmm15
     vaesenc %xmm0, %xmm15, %xmm15
@@ -572,9 +572,9 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm15, %xmm5, %xmm8
     vpxor %xmm0, %xmm5, %xmm5
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin9_12
+    jz .Lhiae_aesni_znver3_fin9_12
     lea 144(%rsi), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm10, %xmm9, %xmm0
@@ -582,8 +582,8 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm15, %xmm0, %xmm0
     vaesenc %xmm0, %xmm6, %xmm9
     vpxor %xmm15, %xmm6, %xmm6
-    jmp .Lhiae_aesni_zen3_fin10_13
-.Lhiae_aesni_zen3_t28:
+    jmp .Lhiae_aesni_znver3_fin10_13
+.Lhiae_aesni_znver3_t28:
     vmovdqu 128(%rsi), %xmm0
     vpxor %xmm9, %xmm8, %xmm15
     vaesenc %xmm0, %xmm15, %xmm15
@@ -597,11 +597,11 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm15, %xmm6, %xmm9
     vpxor %xmm0, %xmm6, %xmm6
     test $16, %dl
-    jnz .Lhiae_aesni_zen3_t30
+    jnz .Lhiae_aesni_znver3_t30
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin10_13
+    jz .Lhiae_aesni_znver3_fin10_13
     lea 160(%rsi), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm11, %xmm10, %xmm0
@@ -609,8 +609,8 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm15, %xmm0, %xmm0
     vaesenc %xmm0, %xmm7, %xmm10
     vpxor %xmm15, %xmm7, %xmm7
-    jmp .Lhiae_aesni_zen3_fin11_14
-.Lhiae_aesni_zen3_t30:
+    jmp .Lhiae_aesni_znver3_fin11_14
+.Lhiae_aesni_znver3_t30:
     vmovdqu 160(%rsi), %xmm0
     vpxor %xmm11, %xmm10, %xmm15
     vaesenc %xmm0, %xmm15, %xmm15
@@ -618,9 +618,9 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm15, %xmm7, %xmm10
     vpxor %xmm0, %xmm7, %xmm7
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin11_14
+    jz .Lhiae_aesni_znver3_fin11_14
     lea 176(%rsi), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm12, %xmm11, %xmm11
@@ -632,8 +632,8 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm3, %xmm8, %xmm11
     vpxor %xmm15, %xmm8, %xmm8
     vmovdqu 240(%rdi), %xmm15
-    jmp .Lhiae_aesni_zen3_fin12_15
-.Lhiae_aesni_zen3_t27:
+    jmp .Lhiae_aesni_znver3_fin12_15
+.Lhiae_aesni_znver3_t27:
     vmovdqu 128(%rsi), %xmm0
     vpxor %xmm9, %xmm8, %xmm8
     vaesenc %xmm0, %xmm8, %xmm8
@@ -663,13 +663,13 @@ hiae_func hiae_k_aesni_zen3_absorb
     vpxor %xmm0, %xmm8, %xmm8
     vmovdqu 0(%rdi), %xmm0
     test $32, %dl
-    jnz .Lhiae_aesni_zen3_t31
+    jnz .Lhiae_aesni_znver3_t31
     test $16, %dl
-    jnz .Lhiae_aesni_zen3_t32
+    jnz .Lhiae_aesni_znver3_t32
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin12_15
+    jz .Lhiae_aesni_znver3_fin12_15
     lea 192(%rsi), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm3
     vpinsrq $1, %rdx, %xmm3, %xmm3
     vpxor %xmm13, %xmm12, %xmm4
@@ -677,8 +677,8 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm3, %xmm4, %xmm4
     vaesenc %xmm4, %xmm9, %xmm12
     vpxor %xmm3, %xmm9, %xmm9
-    jmp .Lhiae_aesni_zen3_fin13_16
-.Lhiae_aesni_zen3_t32:
+    jmp .Lhiae_aesni_znver3_fin13_16
+.Lhiae_aesni_znver3_t32:
     vmovdqu 192(%rsi), %xmm3
     vpxor %xmm13, %xmm12, %xmm4
     vaesenc %xmm3, %xmm4, %xmm4
@@ -686,9 +686,9 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm4, %xmm9, %xmm12
     vpxor %xmm3, %xmm9, %xmm9
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin13_16
+    jz .Lhiae_aesni_znver3_fin13_16
     lea 208(%rsi), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm3
     vpinsrq $1, %rdx, %xmm3, %xmm3
     vpxor %xmm14, %xmm13, %xmm4
@@ -696,8 +696,8 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm3, %xmm4, %xmm4
     vaesenc %xmm4, %xmm10, %xmm13
     vpxor %xmm3, %xmm10, %xmm10
-    jmp .Lhiae_aesni_zen3_fin14_17
-.Lhiae_aesni_zen3_t31:
+    jmp .Lhiae_aesni_znver3_fin14_17
+.Lhiae_aesni_znver3_t31:
     vmovdqu 192(%rsi), %xmm3
     vpxor %xmm13, %xmm12, %xmm4
     vaesenc %xmm3, %xmm4, %xmm4
@@ -711,11 +711,11 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm4, %xmm10, %xmm13
     vpxor %xmm3, %xmm10, %xmm10
     test $16, %dl
-    jnz .Lhiae_aesni_zen3_t33
+    jnz .Lhiae_aesni_znver3_t33
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin14_17
+    jz .Lhiae_aesni_znver3_fin14_17
     lea 224(%rsi), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm3
     vpinsrq $1, %rdx, %xmm3, %xmm3
     vpxor %xmm15, %xmm14, %xmm4
@@ -723,8 +723,8 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm3, %xmm4, %xmm4
     vaesenc %xmm4, %xmm11, %xmm14
     vpxor %xmm3, %xmm11, %xmm11
-    jmp .Lhiae_aesni_zen3_fin15_18
-.Lhiae_aesni_zen3_t33:
+    jmp .Lhiae_aesni_znver3_fin15_18
+.Lhiae_aesni_znver3_t33:
     vmovdqu 224(%rsi), %xmm3
     vpxor %xmm15, %xmm14, %xmm4
     vaesenc %xmm3, %xmm4, %xmm4
@@ -732,9 +732,9 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm4, %xmm11, %xmm14
     vpxor %xmm3, %xmm11, %xmm11
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin15_18
+    jz .Lhiae_aesni_znver3_fin15_18
     lea 240(%rsi), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm3
     vpinsrq $1, %rdx, %xmm3, %xmm3
     vpxor %xmm0, %xmm15, %xmm15
@@ -746,8 +746,8 @@ hiae_func hiae_k_aesni_zen3_absorb
     vaesenc %xmm7, %xmm12, %xmm15
     vpxor %xmm3, %xmm12, %xmm12
     vmovdqu 48(%rdi), %xmm3
-    jmp .Lhiae_aesni_zen3_fin0_3
-.Lhiae_aesni_zen3_fin0_3:
+    jmp .Lhiae_aesni_znver3_fin0_3
+.Lhiae_aesni_znver3_fin0_3:
     vmovdqu %xmm0, 0(%rdi)
     vmovdqu %xmm1, 16(%rdi)
     vmovdqu %xmm2, 32(%rdi)
@@ -763,7 +763,7 @@ hiae_func hiae_k_aesni_zen3_absorb
     vmovdqu %xmm14, 224(%rdi)
     vmovdqu %xmm15, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin1_4:
+.Lhiae_aesni_znver3_fin1_4:
     vmovdqu 112(%rdi), %xmm7
     vmovdqu 128(%rdi), %xmm8
     vmovdqu %xmm1, 0(%rdi)
@@ -783,7 +783,7 @@ hiae_func hiae_k_aesni_zen3_absorb
     vmovdqu %xmm15, 224(%rdi)
     vmovdqu %xmm0, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin2_5:
+.Lhiae_aesni_znver3_fin2_5:
     vmovdqu 112(%rdi), %xmm7
     vmovdqu 128(%rdi), %xmm8
     vmovdqu %xmm2, 0(%rdi)
@@ -803,7 +803,7 @@ hiae_func hiae_k_aesni_zen3_absorb
     vmovdqu %xmm0, 224(%rdi)
     vmovdqu %xmm1, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin3_6:
+.Lhiae_aesni_znver3_fin3_6:
     vmovdqu 112(%rdi), %xmm7
     vmovdqu 128(%rdi), %xmm8
     vmovdqu %xmm3, 0(%rdi)
@@ -823,7 +823,7 @@ hiae_func hiae_k_aesni_zen3_absorb
     vmovdqu %xmm1, 224(%rdi)
     vmovdqu %xmm2, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin4_7:
+.Lhiae_aesni_znver3_fin4_7:
     vmovdqu 176(%rdi), %xmm11
     vmovdqu 192(%rdi), %xmm12
     vmovdqu %xmm4, 0(%rdi)
@@ -843,7 +843,7 @@ hiae_func hiae_k_aesni_zen3_absorb
     vmovdqu %xmm2, 224(%rdi)
     vmovdqu %xmm3, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin5_8:
+.Lhiae_aesni_znver3_fin5_8:
     vmovdqu 176(%rdi), %xmm11
     vmovdqu 192(%rdi), %xmm12
     vmovdqu %xmm5, 0(%rdi)
@@ -863,7 +863,7 @@ hiae_func hiae_k_aesni_zen3_absorb
     vmovdqu %xmm3, 224(%rdi)
     vmovdqu %xmm4, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin6_9:
+.Lhiae_aesni_znver3_fin6_9:
     vmovdqu 176(%rdi), %xmm11
     vmovdqu 192(%rdi), %xmm12
     vmovdqu %xmm6, 0(%rdi)
@@ -883,7 +883,7 @@ hiae_func hiae_k_aesni_zen3_absorb
     vmovdqu %xmm4, 224(%rdi)
     vmovdqu %xmm5, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin7_10:
+.Lhiae_aesni_znver3_fin7_10:
     vmovdqu 176(%rdi), %xmm11
     vmovdqu 192(%rdi), %xmm12
     vmovdqu %xmm7, 0(%rdi)
@@ -903,7 +903,7 @@ hiae_func hiae_k_aesni_zen3_absorb
     vmovdqu %xmm5, 224(%rdi)
     vmovdqu %xmm6, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin8_11:
+.Lhiae_aesni_znver3_fin8_11:
     vmovdqu 240(%rdi), %xmm0
     vmovdqu 0(%rdi), %xmm15
     vmovdqu %xmm8, 0(%rdi)
@@ -923,7 +923,7 @@ hiae_func hiae_k_aesni_zen3_absorb
     vmovdqu %xmm6, 224(%rdi)
     vmovdqu %xmm7, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin9_12:
+.Lhiae_aesni_znver3_fin9_12:
     vmovdqu 240(%rdi), %xmm0
     vmovdqu 0(%rdi), %xmm15
     vmovdqu %xmm9, 0(%rdi)
@@ -943,7 +943,7 @@ hiae_func hiae_k_aesni_zen3_absorb
     vmovdqu %xmm7, 224(%rdi)
     vmovdqu %xmm8, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin10_13:
+.Lhiae_aesni_znver3_fin10_13:
     vmovdqu 240(%rdi), %xmm0
     vmovdqu 0(%rdi), %xmm15
     vmovdqu %xmm10, 0(%rdi)
@@ -963,7 +963,7 @@ hiae_func hiae_k_aesni_zen3_absorb
     vmovdqu %xmm8, 224(%rdi)
     vmovdqu %xmm9, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin11_14:
+.Lhiae_aesni_znver3_fin11_14:
     vmovdqu 240(%rdi), %xmm0
     vmovdqu 0(%rdi), %xmm15
     vmovdqu %xmm11, 0(%rdi)
@@ -983,7 +983,7 @@ hiae_func hiae_k_aesni_zen3_absorb
     vmovdqu %xmm9, 224(%rdi)
     vmovdqu %xmm10, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin12_15:
+.Lhiae_aesni_znver3_fin12_15:
     vmovdqu 48(%rdi), %xmm3
     vmovdqu 64(%rdi), %xmm4
     vmovdqu %xmm12, 0(%rdi)
@@ -1003,7 +1003,7 @@ hiae_func hiae_k_aesni_zen3_absorb
     vmovdqu %xmm10, 224(%rdi)
     vmovdqu %xmm11, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin13_16:
+.Lhiae_aesni_znver3_fin13_16:
     vmovdqu 48(%rdi), %xmm3
     vmovdqu 64(%rdi), %xmm4
     vmovdqu %xmm13, 0(%rdi)
@@ -1023,7 +1023,7 @@ hiae_func hiae_k_aesni_zen3_absorb
     vmovdqu %xmm11, 224(%rdi)
     vmovdqu %xmm12, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin14_17:
+.Lhiae_aesni_znver3_fin14_17:
     vmovdqu 48(%rdi), %xmm3
     vmovdqu 64(%rdi), %xmm4
     vmovdqu %xmm14, 0(%rdi)
@@ -1043,7 +1043,7 @@ hiae_func hiae_k_aesni_zen3_absorb
     vmovdqu %xmm12, 224(%rdi)
     vmovdqu %xmm13, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin15_18:
+.Lhiae_aesni_znver3_fin15_18:
     vmovdqu 48(%rdi), %xmm3
     vmovdqu 64(%rdi), %xmm4
     vmovdqu %xmm15, 0(%rdi)
@@ -1063,9 +1063,9 @@ hiae_func hiae_k_aesni_zen3_absorb
     vmovdqu %xmm13, 224(%rdi)
     vmovdqu %xmm14, 240(%rdi)
     ret
-hiae_endfunc hiae_k_aesni_zen3_absorb
+hiae_endfunc hiae_k_aesni_znver3_absorb
 
-hiae_func hiae_k_aesni_zen3_enc
+hiae_func hiae_k_aesni_znver3_enc
     vmovdqu 0(%rdi), %xmm0
     vmovdqu 16(%rdi), %xmm1
     vmovdqu 32(%rdi), %xmm2
@@ -1089,9 +1089,9 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqa %xmm7, %xmm9
     mov %rcx, %rax
     shr $8, %rax
-    jz .Lhiae_aesni_zen3_tail34
+    jz .Lhiae_aesni_znver3_tail34
     .p2align 5
-.Lhiae_aesni_zen3_loop35:
+.Lhiae_aesni_znver3_loop35:
     vmovdqu 0(%rdx), %xmm7
     vpxor %xmm1, %xmm0, %xmm0
     vpalignr $11, %xmm9, %xmm9, %xmm8
@@ -1255,23 +1255,23 @@ hiae_func hiae_k_aesni_zen3_enc
     add $256, %rdx
     add $256, %rsi
     dec %rax
-    jnz .Lhiae_aesni_zen3_loop35
-.Lhiae_aesni_zen3_tail34:
+    jnz .Lhiae_aesni_znver3_loop35
+.Lhiae_aesni_znver3_tail34:
     mov %ecx, %r11d
     and $15, %r11d
     and $255, %ecx
     test $128, %cl
-    jnz .Lhiae_aesni_zen3_t52
+    jnz .Lhiae_aesni_znver3_t52
     test $64, %cl
-    jnz .Lhiae_aesni_zen3_t53
+    jnz .Lhiae_aesni_znver3_t53
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t54
+    jnz .Lhiae_aesni_znver3_t54
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t55
+    jnz .Lhiae_aesni_znver3_t55
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin0_36
+    jz .Lhiae_aesni_znver3_fin0_36
     lea 0(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm7
     vpinsrq $1, %rdx, %xmm7, %xmm7
     vpxor %xmm1, %xmm0, %xmm8
@@ -1286,9 +1286,9 @@ hiae_func hiae_k_aesni_zen3_enc
     lea 0(%rsi), %r10
     vmovq %xmm7, %rax
     vpextrq $1, %xmm7, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin1_37
-.Lhiae_aesni_zen3_t55:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin1_37
+.Lhiae_aesni_znver3_t55:
     vmovdqu 0(%rdx), %xmm7
     vpxor %xmm1, %xmm0, %xmm8
     vpalignr $11, %xmm9, %xmm9, %xmm0
@@ -1300,9 +1300,9 @@ hiae_func hiae_k_aesni_zen3_enc
     vaesenc %xmm8, %xmm13, %xmm0
     vmovdqa %xmm7, %xmm13
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin1_37
+    jz .Lhiae_aesni_znver3_fin1_37
     lea 16(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm7
     vpinsrq $1, %rdx, %xmm7, %xmm7
     vpxor %xmm2, %xmm1, %xmm8
@@ -1317,9 +1317,9 @@ hiae_func hiae_k_aesni_zen3_enc
     lea 16(%rsi), %r10
     vmovq %xmm7, %rax
     vpextrq $1, %xmm7, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin2_38
-.Lhiae_aesni_zen3_t54:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin2_38
+.Lhiae_aesni_znver3_t54:
     vmovdqu 0(%rdx), %xmm7
     vpxor %xmm1, %xmm0, %xmm8
     vpalignr $11, %xmm9, %xmm9, %xmm0
@@ -1343,11 +1343,11 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqa %xmm0, %xmm14
     vmovdqa %xmm8, %xmm0
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t56
+    jnz .Lhiae_aesni_znver3_t56
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin2_38
+    jz .Lhiae_aesni_znver3_fin2_38
     lea 32(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm7
     vpinsrq $1, %rdx, %xmm7, %xmm7
     vpxor %xmm3, %xmm2, %xmm8
@@ -1362,9 +1362,9 @@ hiae_func hiae_k_aesni_zen3_enc
     lea 32(%rsi), %r10
     vmovq %xmm7, %rax
     vpextrq $1, %xmm7, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin3_39
-.Lhiae_aesni_zen3_t56:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin3_39
+.Lhiae_aesni_znver3_t56:
     vmovdqu 32(%rdx), %xmm7
     vpxor %xmm3, %xmm2, %xmm8
     vpalignr $11, %xmm11, %xmm11, %xmm2
@@ -1376,9 +1376,9 @@ hiae_func hiae_k_aesni_zen3_enc
     vaesenc %xmm8, %xmm15, %xmm2
     vmovdqa %xmm7, %xmm15
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin3_39
+    jz .Lhiae_aesni_znver3_fin3_39
     lea 48(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm7
     vpinsrq $1, %rdx, %xmm7, %xmm7
     vpxor %xmm4, %xmm3, %xmm3
@@ -1396,9 +1396,9 @@ hiae_func hiae_k_aesni_zen3_enc
     lea 48(%rsi), %r10
     vmovq %xmm11, %rax
     vpextrq $1, %xmm11, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin4_40
-.Lhiae_aesni_zen3_t53:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin4_40
+.Lhiae_aesni_znver3_t53:
     vmovdqu 0(%rdx), %xmm7
     vpxor %xmm1, %xmm0, %xmm0
     vpalignr $11, %xmm9, %xmm9, %xmm8
@@ -1440,13 +1440,13 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqu 112(%rdi), %xmm7
     vmovdqu %xmm11, 48(%rsi)
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t57
+    jnz .Lhiae_aesni_znver3_t57
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t58
+    jnz .Lhiae_aesni_znver3_t58
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin4_40
+    jz .Lhiae_aesni_znver3_fin4_40
     lea 64(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm11
     vpinsrq $1, %rdx, %xmm11, %xmm11
     vpxor %xmm5, %xmm4, %xmm12
@@ -1461,9 +1461,9 @@ hiae_func hiae_k_aesni_zen3_enc
     lea 64(%rsi), %r10
     vmovq %xmm11, %rax
     vpextrq $1, %xmm11, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin5_41
-.Lhiae_aesni_zen3_t58:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin5_41
+.Lhiae_aesni_znver3_t58:
     vmovdqu 64(%rdx), %xmm11
     vpxor %xmm5, %xmm4, %xmm12
     vpalignr $11, %xmm13, %xmm13, %xmm4
@@ -1475,9 +1475,9 @@ hiae_func hiae_k_aesni_zen3_enc
     vaesenc %xmm12, %xmm1, %xmm4
     vmovdqa %xmm11, %xmm1
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin5_41
+    jz .Lhiae_aesni_znver3_fin5_41
     lea 80(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm11
     vpinsrq $1, %rdx, %xmm11, %xmm11
     vpxor %xmm6, %xmm5, %xmm12
@@ -1492,9 +1492,9 @@ hiae_func hiae_k_aesni_zen3_enc
     lea 80(%rsi), %r10
     vmovq %xmm11, %rax
     vpextrq $1, %xmm11, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin6_42
-.Lhiae_aesni_zen3_t57:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin6_42
+.Lhiae_aesni_znver3_t57:
     vmovdqu 64(%rdx), %xmm11
     vpxor %xmm5, %xmm4, %xmm12
     vpalignr $11, %xmm13, %xmm13, %xmm4
@@ -1518,11 +1518,11 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqa %xmm1, %xmm4
     vmovdqa %xmm11, %xmm1
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t59
+    jnz .Lhiae_aesni_znver3_t59
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin6_42
+    jz .Lhiae_aesni_znver3_fin6_42
     lea 96(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm11
     vpinsrq $1, %rdx, %xmm11, %xmm11
     vpxor %xmm7, %xmm6, %xmm12
@@ -1537,9 +1537,9 @@ hiae_func hiae_k_aesni_zen3_enc
     lea 96(%rsi), %r10
     vmovq %xmm11, %rax
     vpextrq $1, %xmm11, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin7_43
-.Lhiae_aesni_zen3_t59:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin7_43
+.Lhiae_aesni_znver3_t59:
     vmovdqu 96(%rdx), %xmm11
     vpxor %xmm7, %xmm6, %xmm12
     vpalignr $11, %xmm15, %xmm15, %xmm6
@@ -1551,9 +1551,9 @@ hiae_func hiae_k_aesni_zen3_enc
     vaesenc %xmm12, %xmm3, %xmm6
     vmovdqa %xmm11, %xmm3
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin7_43
+    jz .Lhiae_aesni_znver3_fin7_43
     lea 112(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm11
     vpinsrq $1, %rdx, %xmm11, %xmm11
     vpxor %xmm8, %xmm7, %xmm7
@@ -1571,9 +1571,9 @@ hiae_func hiae_k_aesni_zen3_enc
     lea 112(%rsi), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin8_44
-.Lhiae_aesni_zen3_t52:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin8_44
+.Lhiae_aesni_znver3_t52:
     vmovdqu 0(%rdx), %xmm7
     vpxor %xmm1, %xmm0, %xmm0
     vpalignr $11, %xmm9, %xmm9, %xmm8
@@ -1655,15 +1655,15 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqu 176(%rdi), %xmm11
     vmovdqu %xmm0, 112(%rsi)
     test $64, %cl
-    jnz .Lhiae_aesni_zen3_t60
+    jnz .Lhiae_aesni_znver3_t60
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t61
+    jnz .Lhiae_aesni_znver3_t61
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t62
+    jnz .Lhiae_aesni_znver3_t62
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin8_44
+    jz .Lhiae_aesni_znver3_fin8_44
     lea 128(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm9, %xmm8, %xmm0
@@ -1678,9 +1678,9 @@ hiae_func hiae_k_aesni_zen3_enc
     lea 128(%rsi), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin9_45
-.Lhiae_aesni_zen3_t62:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin9_45
+.Lhiae_aesni_znver3_t62:
     vmovdqu 128(%rdx), %xmm0
     vpxor %xmm9, %xmm8, %xmm15
     vpalignr $11, %xmm1, %xmm1, %xmm8
@@ -1692,9 +1692,9 @@ hiae_func hiae_k_aesni_zen3_enc
     vaesenc %xmm15, %xmm5, %xmm8
     vmovdqa %xmm0, %xmm5
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin9_45
+    jz .Lhiae_aesni_znver3_fin9_45
     lea 144(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm10, %xmm9, %xmm0
@@ -1709,9 +1709,9 @@ hiae_func hiae_k_aesni_zen3_enc
     lea 144(%rsi), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin10_46
-.Lhiae_aesni_zen3_t61:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin10_46
+.Lhiae_aesni_znver3_t61:
     vmovdqu 128(%rdx), %xmm0
     vpxor %xmm9, %xmm8, %xmm15
     vpalignr $11, %xmm1, %xmm1, %xmm8
@@ -1735,11 +1735,11 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqa %xmm5, %xmm8
     vmovdqa %xmm0, %xmm5
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t63
+    jnz .Lhiae_aesni_znver3_t63
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin10_46
+    jz .Lhiae_aesni_znver3_fin10_46
     lea 160(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm11, %xmm10, %xmm0
@@ -1754,9 +1754,9 @@ hiae_func hiae_k_aesni_zen3_enc
     lea 160(%rsi), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin11_47
-.Lhiae_aesni_zen3_t63:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin11_47
+.Lhiae_aesni_znver3_t63:
     vmovdqu 160(%rdx), %xmm0
     vpxor %xmm11, %xmm10, %xmm15
     vpalignr $11, %xmm3, %xmm3, %xmm10
@@ -1768,9 +1768,9 @@ hiae_func hiae_k_aesni_zen3_enc
     vaesenc %xmm15, %xmm7, %xmm10
     vmovdqa %xmm0, %xmm7
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin11_47
+    jz .Lhiae_aesni_znver3_fin11_47
     lea 176(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm12, %xmm11, %xmm11
@@ -1788,9 +1788,9 @@ hiae_func hiae_k_aesni_zen3_enc
     lea 176(%rsi), %r10
     vmovq %xmm3, %rax
     vpextrq $1, %xmm3, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin12_48
-.Lhiae_aesni_zen3_t60:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin12_48
+.Lhiae_aesni_znver3_t60:
     vmovdqu 128(%rdx), %xmm0
     vpxor %xmm9, %xmm8, %xmm8
     vpalignr $11, %xmm1, %xmm1, %xmm15
@@ -1832,13 +1832,13 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqu 0(%rdi), %xmm0
     vmovdqu %xmm3, 176(%rsi)
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t64
+    jnz .Lhiae_aesni_znver3_t64
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t65
+    jnz .Lhiae_aesni_znver3_t65
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin12_48
+    jz .Lhiae_aesni_znver3_fin12_48
     lea 192(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm3
     vpinsrq $1, %rdx, %xmm3, %xmm3
     vpxor %xmm13, %xmm12, %xmm4
@@ -1853,9 +1853,9 @@ hiae_func hiae_k_aesni_zen3_enc
     lea 192(%rsi), %r10
     vmovq %xmm3, %rax
     vpextrq $1, %xmm3, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin13_49
-.Lhiae_aesni_zen3_t65:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin13_49
+.Lhiae_aesni_znver3_t65:
     vmovdqu 192(%rdx), %xmm3
     vpxor %xmm13, %xmm12, %xmm4
     vpalignr $11, %xmm5, %xmm5, %xmm12
@@ -1867,9 +1867,9 @@ hiae_func hiae_k_aesni_zen3_enc
     vaesenc %xmm4, %xmm9, %xmm12
     vmovdqa %xmm3, %xmm9
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin13_49
+    jz .Lhiae_aesni_znver3_fin13_49
     lea 208(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm3
     vpinsrq $1, %rdx, %xmm3, %xmm3
     vpxor %xmm14, %xmm13, %xmm4
@@ -1884,9 +1884,9 @@ hiae_func hiae_k_aesni_zen3_enc
     lea 208(%rsi), %r10
     vmovq %xmm3, %rax
     vpextrq $1, %xmm3, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin14_50
-.Lhiae_aesni_zen3_t64:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin14_50
+.Lhiae_aesni_znver3_t64:
     vmovdqu 192(%rdx), %xmm3
     vpxor %xmm13, %xmm12, %xmm4
     vpalignr $11, %xmm5, %xmm5, %xmm12
@@ -1910,11 +1910,11 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqa %xmm12, %xmm10
     vmovdqa %xmm4, %xmm12
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t66
+    jnz .Lhiae_aesni_znver3_t66
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin14_50
+    jz .Lhiae_aesni_znver3_fin14_50
     lea 224(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm3
     vpinsrq $1, %rdx, %xmm3, %xmm3
     vpxor %xmm15, %xmm14, %xmm4
@@ -1929,9 +1929,9 @@ hiae_func hiae_k_aesni_zen3_enc
     lea 224(%rsi), %r10
     vmovq %xmm3, %rax
     vpextrq $1, %xmm3, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin15_51
-.Lhiae_aesni_zen3_t66:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin15_51
+.Lhiae_aesni_znver3_t66:
     vmovdqu 224(%rdx), %xmm3
     vpxor %xmm15, %xmm14, %xmm4
     vpalignr $11, %xmm7, %xmm7, %xmm14
@@ -1943,9 +1943,9 @@ hiae_func hiae_k_aesni_zen3_enc
     vaesenc %xmm4, %xmm11, %xmm14
     vmovdqa %xmm3, %xmm11
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin15_51
+    jz .Lhiae_aesni_znver3_fin15_51
     lea 240(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm3
     vpinsrq $1, %rdx, %xmm3, %xmm3
     vpxor %xmm0, %xmm15, %xmm15
@@ -1963,9 +1963,9 @@ hiae_func hiae_k_aesni_zen3_enc
     lea 240(%rsi), %r10
     vmovq %xmm7, %rax
     vpextrq $1, %xmm7, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin0_36
-.Lhiae_aesni_zen3_fin0_36:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin0_36
+.Lhiae_aesni_znver3_fin0_36:
     vmovdqu %xmm0, 0(%rdi)
     vmovdqu %xmm1, 16(%rdi)
     vmovdqu %xmm2, 32(%rdi)
@@ -1981,7 +1981,7 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqu %xmm14, 224(%rdi)
     vmovdqu %xmm15, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin1_37:
+.Lhiae_aesni_znver3_fin1_37:
     vmovdqu 112(%rdi), %xmm7
     vmovdqu 128(%rdi), %xmm8
     vmovdqu %xmm1, 0(%rdi)
@@ -2001,7 +2001,7 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqu %xmm15, 224(%rdi)
     vmovdqu %xmm0, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin2_38:
+.Lhiae_aesni_znver3_fin2_38:
     vmovdqu 112(%rdi), %xmm7
     vmovdqu 128(%rdi), %xmm8
     vmovdqu %xmm2, 0(%rdi)
@@ -2021,7 +2021,7 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqu %xmm0, 224(%rdi)
     vmovdqu %xmm1, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin3_39:
+.Lhiae_aesni_znver3_fin3_39:
     vmovdqu 112(%rdi), %xmm7
     vmovdqu 128(%rdi), %xmm8
     vmovdqu %xmm3, 0(%rdi)
@@ -2041,7 +2041,7 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqu %xmm1, 224(%rdi)
     vmovdqu %xmm2, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin4_40:
+.Lhiae_aesni_znver3_fin4_40:
     vmovdqu 176(%rdi), %xmm11
     vmovdqu 192(%rdi), %xmm12
     vmovdqu %xmm4, 0(%rdi)
@@ -2061,7 +2061,7 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqu %xmm2, 224(%rdi)
     vmovdqu %xmm3, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin5_41:
+.Lhiae_aesni_znver3_fin5_41:
     vmovdqu 176(%rdi), %xmm11
     vmovdqu 192(%rdi), %xmm12
     vmovdqu %xmm5, 0(%rdi)
@@ -2081,7 +2081,7 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqu %xmm3, 224(%rdi)
     vmovdqu %xmm4, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin6_42:
+.Lhiae_aesni_znver3_fin6_42:
     vmovdqu 176(%rdi), %xmm11
     vmovdqu 192(%rdi), %xmm12
     vmovdqu %xmm6, 0(%rdi)
@@ -2101,7 +2101,7 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqu %xmm4, 224(%rdi)
     vmovdqu %xmm5, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin7_43:
+.Lhiae_aesni_znver3_fin7_43:
     vmovdqu 176(%rdi), %xmm11
     vmovdqu 192(%rdi), %xmm12
     vmovdqu %xmm7, 0(%rdi)
@@ -2121,7 +2121,7 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqu %xmm5, 224(%rdi)
     vmovdqu %xmm6, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin8_44:
+.Lhiae_aesni_znver3_fin8_44:
     vmovdqu 240(%rdi), %xmm0
     vmovdqu 0(%rdi), %xmm15
     vmovdqu %xmm8, 0(%rdi)
@@ -2141,7 +2141,7 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqu %xmm6, 224(%rdi)
     vmovdqu %xmm7, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin9_45:
+.Lhiae_aesni_znver3_fin9_45:
     vmovdqu 240(%rdi), %xmm0
     vmovdqu 0(%rdi), %xmm15
     vmovdqu %xmm9, 0(%rdi)
@@ -2161,7 +2161,7 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqu %xmm7, 224(%rdi)
     vmovdqu %xmm8, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin10_46:
+.Lhiae_aesni_znver3_fin10_46:
     vmovdqu 240(%rdi), %xmm0
     vmovdqu 0(%rdi), %xmm15
     vmovdqu %xmm10, 0(%rdi)
@@ -2181,7 +2181,7 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqu %xmm8, 224(%rdi)
     vmovdqu %xmm9, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin11_47:
+.Lhiae_aesni_znver3_fin11_47:
     vmovdqu 240(%rdi), %xmm0
     vmovdqu 0(%rdi), %xmm15
     vmovdqu %xmm11, 0(%rdi)
@@ -2201,7 +2201,7 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqu %xmm9, 224(%rdi)
     vmovdqu %xmm10, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin12_48:
+.Lhiae_aesni_znver3_fin12_48:
     vmovdqu 48(%rdi), %xmm3
     vmovdqu 64(%rdi), %xmm4
     vmovdqu %xmm12, 0(%rdi)
@@ -2221,7 +2221,7 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqu %xmm10, 224(%rdi)
     vmovdqu %xmm11, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin13_49:
+.Lhiae_aesni_znver3_fin13_49:
     vmovdqu 48(%rdi), %xmm3
     vmovdqu 64(%rdi), %xmm4
     vmovdqu %xmm13, 0(%rdi)
@@ -2241,7 +2241,7 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqu %xmm11, 224(%rdi)
     vmovdqu %xmm12, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin14_50:
+.Lhiae_aesni_znver3_fin14_50:
     vmovdqu 48(%rdi), %xmm3
     vmovdqu 64(%rdi), %xmm4
     vmovdqu %xmm14, 0(%rdi)
@@ -2261,7 +2261,7 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqu %xmm12, 224(%rdi)
     vmovdqu %xmm13, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin15_51:
+.Lhiae_aesni_znver3_fin15_51:
     vmovdqu 48(%rdi), %xmm3
     vmovdqu 64(%rdi), %xmm4
     vmovdqu %xmm15, 0(%rdi)
@@ -2281,9 +2281,9 @@ hiae_func hiae_k_aesni_zen3_enc
     vmovdqu %xmm13, 224(%rdi)
     vmovdqu %xmm14, 240(%rdi)
     ret
-hiae_endfunc hiae_k_aesni_zen3_enc
+hiae_endfunc hiae_k_aesni_znver3_enc
 
-hiae_func hiae_k_aesni_zen3_dec
+hiae_func hiae_k_aesni_znver3_dec
     vmovdqu 0(%rdi), %xmm0
     vmovdqu 16(%rdi), %xmm1
     vmovdqu 32(%rdi), %xmm2
@@ -2307,9 +2307,9 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqa %xmm0, %xmm9
     mov %rcx, %rax
     shr $8, %rax
-    jz .Lhiae_aesni_zen3_tail67
+    jz .Lhiae_aesni_znver3_tail67
     .p2align 5
-.Lhiae_aesni_zen3_loop68:
+.Lhiae_aesni_znver3_loop68:
     vmovdqu 48(%rdi), %xmm11
     vpalignr $11, %xmm1, %xmm1, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -2492,26 +2492,26 @@ hiae_func hiae_k_aesni_zen3_dec
     add $256, %rdx
     add $256, %rsi
     dec %rax
-    jnz .Lhiae_aesni_zen3_loop68
-.Lhiae_aesni_zen3_tail67:
+    jnz .Lhiae_aesni_znver3_loop68
+.Lhiae_aesni_znver3_tail67:
     mov %ecx, %r11d
     and $15, %r11d
     and $255, %ecx
     test $128, %cl
-    jnz .Lhiae_aesni_zen3_t85
+    jnz .Lhiae_aesni_znver3_t85
     test $64, %cl
-    jnz .Lhiae_aesni_zen3_t86
+    jnz .Lhiae_aesni_znver3_t86
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t87
+    jnz .Lhiae_aesni_znver3_t87
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t88
+    jnz .Lhiae_aesni_znver3_t88
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin0_69
+    jz .Lhiae_aesni_znver3_fin0_69
     lea 0(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm1, %xmm1, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -2527,9 +2527,9 @@ hiae_func hiae_k_aesni_zen3_dec
     lea 0(%rsi), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin1_70
-.Lhiae_aesni_zen3_t88:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin1_70
+.Lhiae_aesni_znver3_t88:
     vmovdqu 48(%rdi), %xmm11
     vpalignr $11, %xmm1, %xmm1, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -2541,12 +2541,12 @@ hiae_func hiae_k_aesni_zen3_dec
     vaesenc %xmm12, %xmm5, %xmm0
     vpxor %xmm13, %xmm5, %xmm5
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin1_70
+    jz .Lhiae_aesni_znver3_fin1_70
     lea 16(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm2, %xmm2, %xmm12
     vpxor %xmm10, %xmm9, %xmm13
@@ -2562,9 +2562,9 @@ hiae_func hiae_k_aesni_zen3_dec
     lea 16(%rsi), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin2_71
-.Lhiae_aesni_zen3_t87:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin2_71
+.Lhiae_aesni_znver3_t87:
     vmovdqu 48(%rdi), %xmm11
     vpalignr $11, %xmm1, %xmm1, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -2587,14 +2587,14 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqu %xmm12, 16(%rsi)
     vmovdqa %xmm2, %xmm5
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t89
+    jnz .Lhiae_aesni_znver3_t89
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin2_71
+    jz .Lhiae_aesni_znver3_fin2_71
     lea 32(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm3, %xmm3, %xmm12
     vpxor %xmm11, %xmm10, %xmm13
@@ -2610,9 +2610,9 @@ hiae_func hiae_k_aesni_zen3_dec
     lea 32(%rsi), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin3_72
-.Lhiae_aesni_zen3_t89:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin3_72
+.Lhiae_aesni_znver3_t89:
     vmovdqu 80(%rdi), %xmm9
     vpalignr $11, %xmm3, %xmm3, %xmm12
     vpxor %xmm11, %xmm10, %xmm13
@@ -2624,12 +2624,12 @@ hiae_func hiae_k_aesni_zen3_dec
     vaesenc %xmm12, %xmm7, %xmm2
     vpxor %xmm13, %xmm7, %xmm7
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin3_72
+    jz .Lhiae_aesni_znver3_fin3_72
     lea 48(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm4, %xmm4, %xmm12
     vpxor %xmm8, %xmm11, %xmm13
@@ -2645,9 +2645,9 @@ hiae_func hiae_k_aesni_zen3_dec
     lea 48(%rsi), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin4_73
-.Lhiae_aesni_zen3_t86:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin4_73
+.Lhiae_aesni_znver3_t86:
     vmovdqu 48(%rdi), %xmm11
     vpalignr $11, %xmm1, %xmm1, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -2693,16 +2693,16 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqa %xmm13, %xmm1
     vmovdqa %xmm12, %xmm2
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t90
+    jnz .Lhiae_aesni_znver3_t90
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t91
+    jnz .Lhiae_aesni_znver3_t91
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin4_73
+    jz .Lhiae_aesni_znver3_fin4_73
     lea 64(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm5, %xmm5, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -2718,9 +2718,9 @@ hiae_func hiae_k_aesni_zen3_dec
     lea 64(%rsi), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin5_74
-.Lhiae_aesni_zen3_t91:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin5_74
+.Lhiae_aesni_znver3_t91:
     vmovdqu 112(%rdi), %xmm11
     vpalignr $11, %xmm5, %xmm5, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -2732,12 +2732,12 @@ hiae_func hiae_k_aesni_zen3_dec
     vaesenc %xmm12, %xmm1, %xmm4
     vpxor %xmm13, %xmm1, %xmm1
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin5_74
+    jz .Lhiae_aesni_znver3_fin5_74
     lea 80(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm6, %xmm6, %xmm12
     vpxor %xmm10, %xmm9, %xmm13
@@ -2753,9 +2753,9 @@ hiae_func hiae_k_aesni_zen3_dec
     lea 80(%rsi), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin6_75
-.Lhiae_aesni_zen3_t90:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin6_75
+.Lhiae_aesni_znver3_t90:
     vmovdqu 112(%rdi), %xmm11
     vpalignr $11, %xmm5, %xmm5, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -2778,14 +2778,14 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqu %xmm12, 80(%rsi)
     vmovdqa %xmm6, %xmm1
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t92
+    jnz .Lhiae_aesni_znver3_t92
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin6_75
+    jz .Lhiae_aesni_znver3_fin6_75
     lea 96(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm7, %xmm7, %xmm12
     vpxor %xmm11, %xmm10, %xmm13
@@ -2801,9 +2801,9 @@ hiae_func hiae_k_aesni_zen3_dec
     lea 96(%rsi), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin7_76
-.Lhiae_aesni_zen3_t92:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin7_76
+.Lhiae_aesni_znver3_t92:
     vmovdqu 144(%rdi), %xmm9
     vpalignr $11, %xmm7, %xmm7, %xmm12
     vpxor %xmm11, %xmm10, %xmm13
@@ -2815,12 +2815,12 @@ hiae_func hiae_k_aesni_zen3_dec
     vaesenc %xmm12, %xmm3, %xmm6
     vpxor %xmm13, %xmm3, %xmm3
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin7_76
+    jz .Lhiae_aesni_znver3_fin7_76
     lea 112(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm0, %xmm0, %xmm12
     vpxor %xmm8, %xmm11, %xmm13
@@ -2836,9 +2836,9 @@ hiae_func hiae_k_aesni_zen3_dec
     lea 112(%rsi), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin8_77
-.Lhiae_aesni_zen3_t85:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin8_77
+.Lhiae_aesni_znver3_t85:
     vmovdqu 48(%rdi), %xmm11
     vpalignr $11, %xmm1, %xmm1, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -2930,18 +2930,18 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqa %xmm1, %xmm8
     vmovdqa %xmm14, %xmm1
     test $64, %cl
-    jnz .Lhiae_aesni_zen3_t93
+    jnz .Lhiae_aesni_znver3_t93
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t94
+    jnz .Lhiae_aesni_znver3_t94
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t95
+    jnz .Lhiae_aesni_znver3_t95
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin8_77
+    jz .Lhiae_aesni_znver3_fin8_77
     lea 128(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm1, %xmm1, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -2957,9 +2957,9 @@ hiae_func hiae_k_aesni_zen3_dec
     lea 128(%rsi), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin9_78
-.Lhiae_aesni_zen3_t95:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin9_78
+.Lhiae_aesni_znver3_t95:
     vmovdqu 176(%rdi), %xmm11
     vpalignr $11, %xmm1, %xmm1, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -2971,12 +2971,12 @@ hiae_func hiae_k_aesni_zen3_dec
     vaesenc %xmm12, %xmm5, %xmm0
     vpxor %xmm13, %xmm5, %xmm5
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin9_78
+    jz .Lhiae_aesni_znver3_fin9_78
     lea 144(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm2, %xmm2, %xmm12
     vpxor %xmm10, %xmm9, %xmm13
@@ -2992,9 +2992,9 @@ hiae_func hiae_k_aesni_zen3_dec
     lea 144(%rsi), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin10_79
-.Lhiae_aesni_zen3_t94:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin10_79
+.Lhiae_aesni_znver3_t94:
     vmovdqu 176(%rdi), %xmm11
     vpalignr $11, %xmm1, %xmm1, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -3017,14 +3017,14 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqu %xmm12, 144(%rsi)
     vmovdqa %xmm2, %xmm5
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t96
+    jnz .Lhiae_aesni_znver3_t96
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin10_79
+    jz .Lhiae_aesni_znver3_fin10_79
     lea 160(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm3, %xmm3, %xmm12
     vpxor %xmm11, %xmm10, %xmm13
@@ -3040,9 +3040,9 @@ hiae_func hiae_k_aesni_zen3_dec
     lea 160(%rsi), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin11_80
-.Lhiae_aesni_zen3_t96:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin11_80
+.Lhiae_aesni_znver3_t96:
     vmovdqu 208(%rdi), %xmm9
     vpalignr $11, %xmm3, %xmm3, %xmm12
     vpxor %xmm11, %xmm10, %xmm13
@@ -3054,12 +3054,12 @@ hiae_func hiae_k_aesni_zen3_dec
     vaesenc %xmm12, %xmm7, %xmm2
     vpxor %xmm13, %xmm7, %xmm7
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin11_80
+    jz .Lhiae_aesni_znver3_fin11_80
     lea 176(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm4, %xmm4, %xmm12
     vpxor %xmm8, %xmm11, %xmm13
@@ -3075,9 +3075,9 @@ hiae_func hiae_k_aesni_zen3_dec
     lea 176(%rsi), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin12_81
-.Lhiae_aesni_zen3_t93:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin12_81
+.Lhiae_aesni_znver3_t93:
     vmovdqu 176(%rdi), %xmm11
     vpalignr $11, %xmm1, %xmm1, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -3123,16 +3123,16 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqa %xmm13, %xmm1
     vmovdqa %xmm12, %xmm2
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t97
+    jnz .Lhiae_aesni_znver3_t97
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t98
+    jnz .Lhiae_aesni_znver3_t98
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin12_81
+    jz .Lhiae_aesni_znver3_fin12_81
     lea 192(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm5, %xmm5, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -3148,9 +3148,9 @@ hiae_func hiae_k_aesni_zen3_dec
     lea 192(%rsi), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin13_82
-.Lhiae_aesni_zen3_t98:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin13_82
+.Lhiae_aesni_znver3_t98:
     vmovdqu 240(%rdi), %xmm11
     vpalignr $11, %xmm5, %xmm5, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -3162,12 +3162,12 @@ hiae_func hiae_k_aesni_zen3_dec
     vaesenc %xmm12, %xmm1, %xmm4
     vpxor %xmm13, %xmm1, %xmm1
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin13_82
+    jz .Lhiae_aesni_znver3_fin13_82
     lea 208(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm6, %xmm6, %xmm12
     vpxor %xmm10, %xmm9, %xmm13
@@ -3183,9 +3183,9 @@ hiae_func hiae_k_aesni_zen3_dec
     lea 208(%rsi), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin14_83
-.Lhiae_aesni_zen3_t97:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin14_83
+.Lhiae_aesni_znver3_t97:
     vmovdqu 240(%rdi), %xmm11
     vpalignr $11, %xmm5, %xmm5, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -3208,14 +3208,14 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqu %xmm12, 208(%rsi)
     vmovdqa %xmm6, %xmm1
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t99
+    jnz .Lhiae_aesni_znver3_t99
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin14_83
+    jz .Lhiae_aesni_znver3_fin14_83
     lea 224(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm7, %xmm7, %xmm12
     vpxor %xmm11, %xmm10, %xmm13
@@ -3231,9 +3231,9 @@ hiae_func hiae_k_aesni_zen3_dec
     lea 224(%rsi), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin15_84
-.Lhiae_aesni_zen3_t99:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin15_84
+.Lhiae_aesni_znver3_t99:
     vmovdqu 16(%rdi), %xmm9
     vpalignr $11, %xmm7, %xmm7, %xmm12
     vpxor %xmm11, %xmm10, %xmm13
@@ -3245,12 +3245,12 @@ hiae_func hiae_k_aesni_zen3_dec
     vaesenc %xmm12, %xmm3, %xmm6
     vpxor %xmm13, %xmm3, %xmm3
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin15_84
+    jz .Lhiae_aesni_znver3_fin15_84
     lea 240(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm0, %xmm0, %xmm12
     vpxor %xmm8, %xmm11, %xmm13
@@ -3266,9 +3266,9 @@ hiae_func hiae_k_aesni_zen3_dec
     lea 240(%rsi), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin0_69
-.Lhiae_aesni_zen3_fin0_69:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin0_69
+.Lhiae_aesni_znver3_fin0_69:
     vmovdqu %xmm8, 0(%rdi)
     vmovdqu %xmm9, 16(%rdi)
     vmovdqu %xmm10, 32(%rdi)
@@ -3280,7 +3280,7 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqu %xmm6, 224(%rdi)
     vmovdqu %xmm7, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin1_70:
+.Lhiae_aesni_znver3_fin1_70:
     vmovdqu 64(%rdi), %xmm1
     vmovdqu 80(%rdi), %xmm8
     vmovdqu 96(%rdi), %xmm12
@@ -3304,7 +3304,7 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqu %xmm7, 224(%rdi)
     vmovdqu %xmm0, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin2_71:
+.Lhiae_aesni_znver3_fin2_71:
     vmovdqu 80(%rdi), %xmm2
     vmovdqu 96(%rdi), %xmm9
     vmovdqu 112(%rdi), %xmm12
@@ -3328,7 +3328,7 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqu %xmm0, 224(%rdi)
     vmovdqu %xmm1, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin3_72:
+.Lhiae_aesni_znver3_fin3_72:
     vmovdqu 96(%rdi), %xmm3
     vmovdqu 112(%rdi), %xmm10
     vmovdqu 128(%rdi), %xmm12
@@ -3352,7 +3352,7 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqu %xmm1, 224(%rdi)
     vmovdqu %xmm2, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin4_73:
+.Lhiae_aesni_znver3_fin4_73:
     vmovdqu 112(%rdi), %xmm4
     vmovdqu 128(%rdi), %xmm11
     vmovdqu 144(%rdi), %xmm12
@@ -3376,7 +3376,7 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqu %xmm2, 224(%rdi)
     vmovdqu %xmm3, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin5_74:
+.Lhiae_aesni_znver3_fin5_74:
     vmovdqu 128(%rdi), %xmm5
     vmovdqu 144(%rdi), %xmm8
     vmovdqu 160(%rdi), %xmm12
@@ -3400,7 +3400,7 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqu %xmm3, 224(%rdi)
     vmovdqu %xmm4, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin6_75:
+.Lhiae_aesni_znver3_fin6_75:
     vmovdqu 144(%rdi), %xmm6
     vmovdqu 160(%rdi), %xmm9
     vmovdqu 176(%rdi), %xmm12
@@ -3424,7 +3424,7 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqu %xmm4, 224(%rdi)
     vmovdqu %xmm5, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin7_76:
+.Lhiae_aesni_znver3_fin7_76:
     vmovdqu 160(%rdi), %xmm7
     vmovdqu 176(%rdi), %xmm10
     vmovdqu 192(%rdi), %xmm12
@@ -3448,7 +3448,7 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqu %xmm5, 224(%rdi)
     vmovdqu %xmm6, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin8_77:
+.Lhiae_aesni_znver3_fin8_77:
     vmovdqu 176(%rdi), %xmm0
     vmovdqu 192(%rdi), %xmm11
     vmovdqu 208(%rdi), %xmm12
@@ -3472,7 +3472,7 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqu %xmm6, 224(%rdi)
     vmovdqu %xmm7, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin9_78:
+.Lhiae_aesni_znver3_fin9_78:
     vmovdqu 192(%rdi), %xmm1
     vmovdqu 208(%rdi), %xmm8
     vmovdqu 224(%rdi), %xmm12
@@ -3496,7 +3496,7 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqu %xmm7, 224(%rdi)
     vmovdqu %xmm0, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin10_79:
+.Lhiae_aesni_znver3_fin10_79:
     vmovdqu 208(%rdi), %xmm2
     vmovdqu 224(%rdi), %xmm9
     vmovdqu 240(%rdi), %xmm12
@@ -3520,7 +3520,7 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqu %xmm0, 224(%rdi)
     vmovdqu %xmm1, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin11_80:
+.Lhiae_aesni_znver3_fin11_80:
     vmovdqu 224(%rdi), %xmm3
     vmovdqu 240(%rdi), %xmm10
     vmovdqu 0(%rdi), %xmm12
@@ -3544,7 +3544,7 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqu %xmm1, 224(%rdi)
     vmovdqu %xmm2, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin12_81:
+.Lhiae_aesni_znver3_fin12_81:
     vmovdqu 240(%rdi), %xmm4
     vmovdqu 0(%rdi), %xmm11
     vmovdqu 16(%rdi), %xmm12
@@ -3568,7 +3568,7 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqu %xmm2, 224(%rdi)
     vmovdqu %xmm3, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin13_82:
+.Lhiae_aesni_znver3_fin13_82:
     vmovdqu 0(%rdi), %xmm5
     vmovdqu 16(%rdi), %xmm8
     vmovdqu 32(%rdi), %xmm12
@@ -3592,7 +3592,7 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqu %xmm3, 224(%rdi)
     vmovdqu %xmm4, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin14_83:
+.Lhiae_aesni_znver3_fin14_83:
     vmovdqu 16(%rdi), %xmm6
     vmovdqu 32(%rdi), %xmm9
     vmovdqu 48(%rdi), %xmm12
@@ -3616,7 +3616,7 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqu %xmm4, 224(%rdi)
     vmovdqu %xmm5, 240(%rdi)
     ret
-.Lhiae_aesni_zen3_fin15_84:
+.Lhiae_aesni_znver3_fin15_84:
     vmovdqu 32(%rdi), %xmm7
     vmovdqu 48(%rdi), %xmm10
     vmovdqu 64(%rdi), %xmm12
@@ -3640,9 +3640,9 @@ hiae_func hiae_k_aesni_zen3_dec
     vmovdqu %xmm5, 224(%rdi)
     vmovdqu %xmm6, 240(%rdi)
     ret
-hiae_endfunc hiae_k_aesni_zen3_dec
+hiae_endfunc hiae_k_aesni_znver3_dec
 
-hiae_func hiae_k_aesni_zen3_finalize
+hiae_func hiae_k_aesni_znver3_finalize
     shl $3, %rsi
     shl $3, %rdx
     vmovq %rsi, %xmm15
@@ -3788,29 +3788,29 @@ hiae_func hiae_k_aesni_zen3_finalize
     vpxor %xmm15, %xmm0, %xmm0
     vmovdqu %xmm0, (%rcx)
     ret
-hiae_endfunc hiae_k_aesni_zen3_finalize
+hiae_endfunc hiae_k_aesni_znver3_finalize
 
-hiae_func hiae_k_aesni_zen3_seal
+hiae_func hiae_k_aesni_znver3_seal
     sub $264, %rsp
-    vmovdqu .Lhiae_aesni_zen3_c0(%rip), %xmm0
+    vmovdqu .Lhiae_aesni_znver3_c0(%rip), %xmm0
     vmovdqu 0(%rdi), %xmm1
     vmovdqu 0(%rsi), %xmm3
     vmovdqu 16(%rdi), %xmm4
     vmovdqu 16(%rdi), %xmm14
-    vmovdqu .Lhiae_aesni_zen3_c0(%rip), %xmm2
-    vmovdqu .Lhiae_aesni_zen3_c1(%rip), %xmm7
-    vmovdqu .Lhiae_aesni_zen3_c1(%rip), %xmm12
+    vmovdqu .Lhiae_aesni_znver3_c0(%rip), %xmm2
+    vmovdqu .Lhiae_aesni_znver3_c1(%rip), %xmm7
+    vmovdqu .Lhiae_aesni_znver3_c1(%rip), %xmm12
     vpxor %xmm1, %xmm0, %xmm11
     vaesenc 0(%rdi), %xmm11, %xmm0
     vpxor 0(%rdi), %xmm3, %xmm3
     vaesenc %xmm0, %xmm14, %xmm0
     vaesenc 16(%rdi), %xmm11, %xmm14
-    vpxor .Lhiae_aesni_zen3_c3(%rip), %xmm14, %xmm1
+    vpxor .Lhiae_aesni_znver3_c3(%rip), %xmm14, %xmm1
     vmovdqu 16(%rdi), %xmm6
     vpxor %xmm3, %xmm2, %xmm14
-    vmovdqu .Lhiae_aesni_zen3_c4(%rip), %xmm15
+    vmovdqu .Lhiae_aesni_znver3_c4(%rip), %xmm15
     vaesenc 0(%rdi), %xmm14, %xmm13
-    vpxor .Lhiae_aesni_zen3_c4(%rip), %xmm13, %xmm2
+    vpxor .Lhiae_aesni_znver3_c4(%rip), %xmm13, %xmm2
     vpxor %xmm4, %xmm3, %xmm3
     vpxor 0(%rdi), %xmm7, %xmm7
     vaesenc 16(%rdi), %xmm3, %xmm3
@@ -3837,11 +3837,11 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm14, %xmm10, %xmm13
     vaesenc 16(%rdi), %xmm11, %xmm14
     vaesenc %xmm14, %xmm8, %xmm11
-    vmovdqu .Lhiae_aesni_zen3_c5(%rip), %xmm12
+    vmovdqu .Lhiae_aesni_znver3_c5(%rip), %xmm12
     vpxor 0(%rdi), %xmm12, %xmm12
     vaesenc %xmm12, %xmm9, %xmm12
     vpxor 0(%rdi), %xmm15, %xmm14
-    vmovdqu .Lhiae_aesni_zen3_c2(%rip), %xmm15
+    vmovdqu .Lhiae_aesni_znver3_c2(%rip), %xmm15
     vaesenc %xmm14, %xmm11, %xmm14
     vpxor %xmm0, %xmm15, %xmm15
     vaesenc 16(%rdi), %xmm15, %xmm15
@@ -3909,12 +3909,12 @@ hiae_func hiae_k_aesni_zen3_seal
     mov %rcx, %rdi
     mov 272(%rsp), %rsi
     test %rcx, %rcx
-    jz .Lhiae_aesni_zen3_msg101
+    jz .Lhiae_aesni_znver3_msg101
     mov %rcx, %rax
     shr $8, %rax
-    jz .Lhiae_aesni_zen3_tail102
+    jz .Lhiae_aesni_znver3_tail102
     .p2align 5
-.Lhiae_aesni_zen3_loop103:
+.Lhiae_aesni_znver3_loop103:
     vmovdqu 0(%rdx), %xmm7
     vpxor %xmm1, %xmm0, %xmm0
     vaesenc %xmm7, %xmm0, %xmm0
@@ -4029,23 +4029,23 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqu 48(%rsp), %xmm3
     add $256, %rdx
     dec %rax
-    jnz .Lhiae_aesni_zen3_loop103
-.Lhiae_aesni_zen3_tail102:
+    jnz .Lhiae_aesni_znver3_loop103
+.Lhiae_aesni_znver3_tail102:
     mov %ecx, %r11d
     and $15, %r11d
     and $255, %ecx
     test $128, %cl
-    jnz .Lhiae_aesni_zen3_t120
+    jnz .Lhiae_aesni_znver3_t120
     test $64, %cl
-    jnz .Lhiae_aesni_zen3_t121
+    jnz .Lhiae_aesni_znver3_t121
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t122
+    jnz .Lhiae_aesni_znver3_t122
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t123
+    jnz .Lhiae_aesni_znver3_t123
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin0_104
+    jz .Lhiae_aesni_znver3_fin0_104
     lea 0(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm7
     vpinsrq $1, %rdx, %xmm7, %xmm7
     vpxor %xmm1, %xmm0, %xmm8
@@ -4053,8 +4053,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm7, %xmm8, %xmm8
     vaesenc %xmm8, %xmm13, %xmm0
     vpxor %xmm7, %xmm13, %xmm13
-    jmp .Lhiae_aesni_zen3_fin1_105
-.Lhiae_aesni_zen3_t123:
+    jmp .Lhiae_aesni_znver3_fin1_105
+.Lhiae_aesni_znver3_t123:
     vmovdqu 0(%rdx), %xmm7
     vpxor %xmm1, %xmm0, %xmm8
     vaesenc %xmm7, %xmm8, %xmm8
@@ -4062,9 +4062,9 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm8, %xmm13, %xmm0
     vpxor %xmm7, %xmm13, %xmm13
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin1_105
+    jz .Lhiae_aesni_znver3_fin1_105
     lea 16(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm7
     vpinsrq $1, %rdx, %xmm7, %xmm7
     vpxor %xmm2, %xmm1, %xmm8
@@ -4072,8 +4072,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm7, %xmm8, %xmm8
     vaesenc %xmm8, %xmm14, %xmm1
     vpxor %xmm7, %xmm14, %xmm14
-    jmp .Lhiae_aesni_zen3_fin2_106
-.Lhiae_aesni_zen3_t122:
+    jmp .Lhiae_aesni_znver3_fin2_106
+.Lhiae_aesni_znver3_t122:
     vmovdqu 0(%rdx), %xmm7
     vpxor %xmm1, %xmm0, %xmm8
     vaesenc %xmm7, %xmm8, %xmm8
@@ -4087,11 +4087,11 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm8, %xmm14, %xmm1
     vpxor %xmm7, %xmm14, %xmm14
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t124
+    jnz .Lhiae_aesni_znver3_t124
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin2_106
+    jz .Lhiae_aesni_znver3_fin2_106
     lea 32(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm7
     vpinsrq $1, %rdx, %xmm7, %xmm7
     vpxor %xmm3, %xmm2, %xmm8
@@ -4099,8 +4099,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm7, %xmm8, %xmm8
     vaesenc %xmm8, %xmm15, %xmm2
     vpxor %xmm7, %xmm15, %xmm15
-    jmp .Lhiae_aesni_zen3_fin3_107
-.Lhiae_aesni_zen3_t124:
+    jmp .Lhiae_aesni_znver3_fin3_107
+.Lhiae_aesni_znver3_t124:
     vmovdqu 32(%rdx), %xmm7
     vpxor %xmm3, %xmm2, %xmm8
     vaesenc %xmm7, %xmm8, %xmm8
@@ -4108,9 +4108,9 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm8, %xmm15, %xmm2
     vpxor %xmm7, %xmm15, %xmm15
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin3_107
+    jz .Lhiae_aesni_znver3_fin3_107
     lea 48(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm7
     vpinsrq $1, %rdx, %xmm7, %xmm7
     vpxor %xmm4, %xmm3, %xmm3
@@ -4122,8 +4122,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm11, %xmm0, %xmm3
     vpxor %xmm7, %xmm0, %xmm0
     vmovdqu 112(%rsp), %xmm7
-    jmp .Lhiae_aesni_zen3_fin4_108
-.Lhiae_aesni_zen3_t121:
+    jmp .Lhiae_aesni_znver3_fin4_108
+.Lhiae_aesni_znver3_t121:
     vmovdqu 0(%rdx), %xmm7
     vpxor %xmm1, %xmm0, %xmm0
     vaesenc %xmm7, %xmm0, %xmm0
@@ -4153,13 +4153,13 @@ hiae_func hiae_k_aesni_zen3_seal
     vpxor %xmm7, %xmm0, %xmm0
     vmovdqu 112(%rsp), %xmm7
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t125
+    jnz .Lhiae_aesni_znver3_t125
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t126
+    jnz .Lhiae_aesni_znver3_t126
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin4_108
+    jz .Lhiae_aesni_znver3_fin4_108
     lea 64(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm11
     vpinsrq $1, %rdx, %xmm11, %xmm11
     vpxor %xmm5, %xmm4, %xmm12
@@ -4167,8 +4167,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm11, %xmm12, %xmm12
     vaesenc %xmm12, %xmm1, %xmm4
     vpxor %xmm11, %xmm1, %xmm1
-    jmp .Lhiae_aesni_zen3_fin5_109
-.Lhiae_aesni_zen3_t126:
+    jmp .Lhiae_aesni_znver3_fin5_109
+.Lhiae_aesni_znver3_t126:
     vmovdqu 64(%rdx), %xmm11
     vpxor %xmm5, %xmm4, %xmm12
     vaesenc %xmm11, %xmm12, %xmm12
@@ -4176,9 +4176,9 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm12, %xmm1, %xmm4
     vpxor %xmm11, %xmm1, %xmm1
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin5_109
+    jz .Lhiae_aesni_znver3_fin5_109
     lea 80(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm11
     vpinsrq $1, %rdx, %xmm11, %xmm11
     vpxor %xmm6, %xmm5, %xmm12
@@ -4186,8 +4186,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm11, %xmm12, %xmm12
     vaesenc %xmm12, %xmm2, %xmm5
     vpxor %xmm11, %xmm2, %xmm2
-    jmp .Lhiae_aesni_zen3_fin6_110
-.Lhiae_aesni_zen3_t125:
+    jmp .Lhiae_aesni_znver3_fin6_110
+.Lhiae_aesni_znver3_t125:
     vmovdqu 64(%rdx), %xmm11
     vpxor %xmm5, %xmm4, %xmm12
     vaesenc %xmm11, %xmm12, %xmm12
@@ -4201,11 +4201,11 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm12, %xmm2, %xmm5
     vpxor %xmm11, %xmm2, %xmm2
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t127
+    jnz .Lhiae_aesni_znver3_t127
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin6_110
+    jz .Lhiae_aesni_znver3_fin6_110
     lea 96(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm11
     vpinsrq $1, %rdx, %xmm11, %xmm11
     vpxor %xmm7, %xmm6, %xmm12
@@ -4213,8 +4213,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm11, %xmm12, %xmm12
     vaesenc %xmm12, %xmm3, %xmm6
     vpxor %xmm11, %xmm3, %xmm3
-    jmp .Lhiae_aesni_zen3_fin7_111
-.Lhiae_aesni_zen3_t127:
+    jmp .Lhiae_aesni_znver3_fin7_111
+.Lhiae_aesni_znver3_t127:
     vmovdqu 96(%rdx), %xmm11
     vpxor %xmm7, %xmm6, %xmm12
     vaesenc %xmm11, %xmm12, %xmm12
@@ -4222,9 +4222,9 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm12, %xmm3, %xmm6
     vpxor %xmm11, %xmm3, %xmm3
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin7_111
+    jz .Lhiae_aesni_znver3_fin7_111
     lea 112(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm11
     vpinsrq $1, %rdx, %xmm11, %xmm11
     vpxor %xmm8, %xmm7, %xmm7
@@ -4236,8 +4236,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm15, %xmm4, %xmm7
     vpxor %xmm11, %xmm4, %xmm4
     vmovdqu 176(%rsp), %xmm11
-    jmp .Lhiae_aesni_zen3_fin8_112
-.Lhiae_aesni_zen3_t120:
+    jmp .Lhiae_aesni_znver3_fin8_112
+.Lhiae_aesni_znver3_t120:
     vmovdqu 0(%rdx), %xmm7
     vpxor %xmm1, %xmm0, %xmm0
     vaesenc %xmm7, %xmm0, %xmm0
@@ -4295,15 +4295,15 @@ hiae_func hiae_k_aesni_zen3_seal
     vpxor %xmm11, %xmm4, %xmm4
     vmovdqu 176(%rsp), %xmm11
     test $64, %cl
-    jnz .Lhiae_aesni_zen3_t128
+    jnz .Lhiae_aesni_znver3_t128
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t129
+    jnz .Lhiae_aesni_znver3_t129
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t130
+    jnz .Lhiae_aesni_znver3_t130
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin8_112
+    jz .Lhiae_aesni_znver3_fin8_112
     lea 128(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm9, %xmm8, %xmm0
@@ -4311,8 +4311,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm15, %xmm0, %xmm0
     vaesenc %xmm0, %xmm5, %xmm8
     vpxor %xmm15, %xmm5, %xmm5
-    jmp .Lhiae_aesni_zen3_fin9_113
-.Lhiae_aesni_zen3_t130:
+    jmp .Lhiae_aesni_znver3_fin9_113
+.Lhiae_aesni_znver3_t130:
     vmovdqu 128(%rdx), %xmm0
     vpxor %xmm9, %xmm8, %xmm15
     vaesenc %xmm0, %xmm15, %xmm15
@@ -4320,9 +4320,9 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm15, %xmm5, %xmm8
     vpxor %xmm0, %xmm5, %xmm5
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin9_113
+    jz .Lhiae_aesni_znver3_fin9_113
     lea 144(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm10, %xmm9, %xmm0
@@ -4330,8 +4330,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm15, %xmm0, %xmm0
     vaesenc %xmm0, %xmm6, %xmm9
     vpxor %xmm15, %xmm6, %xmm6
-    jmp .Lhiae_aesni_zen3_fin10_114
-.Lhiae_aesni_zen3_t129:
+    jmp .Lhiae_aesni_znver3_fin10_114
+.Lhiae_aesni_znver3_t129:
     vmovdqu 128(%rdx), %xmm0
     vpxor %xmm9, %xmm8, %xmm15
     vaesenc %xmm0, %xmm15, %xmm15
@@ -4345,11 +4345,11 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm15, %xmm6, %xmm9
     vpxor %xmm0, %xmm6, %xmm6
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t131
+    jnz .Lhiae_aesni_znver3_t131
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin10_114
+    jz .Lhiae_aesni_znver3_fin10_114
     lea 160(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm11, %xmm10, %xmm0
@@ -4357,8 +4357,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm15, %xmm0, %xmm0
     vaesenc %xmm0, %xmm7, %xmm10
     vpxor %xmm15, %xmm7, %xmm7
-    jmp .Lhiae_aesni_zen3_fin11_115
-.Lhiae_aesni_zen3_t131:
+    jmp .Lhiae_aesni_znver3_fin11_115
+.Lhiae_aesni_znver3_t131:
     vmovdqu 160(%rdx), %xmm0
     vpxor %xmm11, %xmm10, %xmm15
     vaesenc %xmm0, %xmm15, %xmm15
@@ -4366,9 +4366,9 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm15, %xmm7, %xmm10
     vpxor %xmm0, %xmm7, %xmm7
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin11_115
+    jz .Lhiae_aesni_znver3_fin11_115
     lea 176(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm12, %xmm11, %xmm11
@@ -4380,8 +4380,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm3, %xmm8, %xmm11
     vpxor %xmm15, %xmm8, %xmm8
     vmovdqu 240(%rsp), %xmm15
-    jmp .Lhiae_aesni_zen3_fin12_116
-.Lhiae_aesni_zen3_t128:
+    jmp .Lhiae_aesni_znver3_fin12_116
+.Lhiae_aesni_znver3_t128:
     vmovdqu 128(%rdx), %xmm0
     vpxor %xmm9, %xmm8, %xmm8
     vaesenc %xmm0, %xmm8, %xmm8
@@ -4411,13 +4411,13 @@ hiae_func hiae_k_aesni_zen3_seal
     vpxor %xmm0, %xmm8, %xmm8
     vmovdqu 0(%rsp), %xmm0
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t132
+    jnz .Lhiae_aesni_znver3_t132
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t133
+    jnz .Lhiae_aesni_znver3_t133
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin12_116
+    jz .Lhiae_aesni_znver3_fin12_116
     lea 192(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm3
     vpinsrq $1, %rdx, %xmm3, %xmm3
     vpxor %xmm13, %xmm12, %xmm4
@@ -4425,8 +4425,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm3, %xmm4, %xmm4
     vaesenc %xmm4, %xmm9, %xmm12
     vpxor %xmm3, %xmm9, %xmm9
-    jmp .Lhiae_aesni_zen3_fin13_117
-.Lhiae_aesni_zen3_t133:
+    jmp .Lhiae_aesni_znver3_fin13_117
+.Lhiae_aesni_znver3_t133:
     vmovdqu 192(%rdx), %xmm3
     vpxor %xmm13, %xmm12, %xmm4
     vaesenc %xmm3, %xmm4, %xmm4
@@ -4434,9 +4434,9 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm4, %xmm9, %xmm12
     vpxor %xmm3, %xmm9, %xmm9
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin13_117
+    jz .Lhiae_aesni_znver3_fin13_117
     lea 208(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm3
     vpinsrq $1, %rdx, %xmm3, %xmm3
     vpxor %xmm14, %xmm13, %xmm4
@@ -4444,8 +4444,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm3, %xmm4, %xmm4
     vaesenc %xmm4, %xmm10, %xmm13
     vpxor %xmm3, %xmm10, %xmm10
-    jmp .Lhiae_aesni_zen3_fin14_118
-.Lhiae_aesni_zen3_t132:
+    jmp .Lhiae_aesni_znver3_fin14_118
+.Lhiae_aesni_znver3_t132:
     vmovdqu 192(%rdx), %xmm3
     vpxor %xmm13, %xmm12, %xmm4
     vaesenc %xmm3, %xmm4, %xmm4
@@ -4459,11 +4459,11 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm4, %xmm10, %xmm13
     vpxor %xmm3, %xmm10, %xmm10
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t134
+    jnz .Lhiae_aesni_znver3_t134
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin14_118
+    jz .Lhiae_aesni_znver3_fin14_118
     lea 224(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm3
     vpinsrq $1, %rdx, %xmm3, %xmm3
     vpxor %xmm15, %xmm14, %xmm4
@@ -4471,8 +4471,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm3, %xmm4, %xmm4
     vaesenc %xmm4, %xmm11, %xmm14
     vpxor %xmm3, %xmm11, %xmm11
-    jmp .Lhiae_aesni_zen3_fin15_119
-.Lhiae_aesni_zen3_t134:
+    jmp .Lhiae_aesni_znver3_fin15_119
+.Lhiae_aesni_znver3_t134:
     vmovdqu 224(%rdx), %xmm3
     vpxor %xmm15, %xmm14, %xmm4
     vaesenc %xmm3, %xmm4, %xmm4
@@ -4480,9 +4480,9 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm4, %xmm11, %xmm14
     vpxor %xmm3, %xmm11, %xmm11
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin15_119
+    jz .Lhiae_aesni_znver3_fin15_119
     lea 240(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm3
     vpinsrq $1, %rdx, %xmm3, %xmm3
     vpxor %xmm0, %xmm15, %xmm15
@@ -4494,10 +4494,10 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm7, %xmm12, %xmm15
     vpxor %xmm3, %xmm12, %xmm12
     vmovdqu 48(%rsp), %xmm3
-    jmp .Lhiae_aesni_zen3_fin0_104
-.Lhiae_aesni_zen3_fin0_104:
-    jmp .Lhiae_aesni_zen3_msg101
-.Lhiae_aesni_zen3_fin1_105:
+    jmp .Lhiae_aesni_znver3_fin0_104
+.Lhiae_aesni_znver3_fin0_104:
+    jmp .Lhiae_aesni_znver3_msg101
+.Lhiae_aesni_znver3_fin1_105:
     vmovdqu 112(%rsp), %xmm7
     vmovdqu 128(%rsp), %xmm8
     vmovdqu %xmm8, 112(%rsp)
@@ -4516,8 +4516,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm5, %xmm4
     vmovdqa %xmm6, %xmm5
     vmovdqa %xmm7, %xmm6
-    jmp .Lhiae_aesni_zen3_msg101
-.Lhiae_aesni_zen3_fin2_106:
+    jmp .Lhiae_aesni_znver3_msg101
+.Lhiae_aesni_znver3_fin2_106:
     vmovdqu 112(%rsp), %xmm7
     vmovdqu 128(%rsp), %xmm8
     vmovdqu %xmm9, 112(%rsp)
@@ -4536,8 +4536,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm3, %xmm1
     vmovdqa %xmm5, %xmm3
     vmovdqa %xmm7, %xmm5
-    jmp .Lhiae_aesni_zen3_msg101
-.Lhiae_aesni_zen3_fin3_107:
+    jmp .Lhiae_aesni_znver3_msg101
+.Lhiae_aesni_znver3_fin3_107:
     vmovdqu 112(%rsp), %xmm7
     vmovdqu 128(%rsp), %xmm8
     vmovdqu %xmm10, 112(%rsp)
@@ -4556,8 +4556,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm2, %xmm15
     vmovdqa %xmm5, %xmm2
     vmovdqa %xmm8, %xmm5
-    jmp .Lhiae_aesni_zen3_msg101
-.Lhiae_aesni_zen3_fin4_108:
+    jmp .Lhiae_aesni_znver3_msg101
+.Lhiae_aesni_znver3_fin4_108:
     vmovdqu 176(%rsp), %xmm11
     vmovdqu 192(%rsp), %xmm12
     vmovdqu %xmm11, 112(%rsp)
@@ -4578,8 +4578,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm14, %xmm10
     vmovdqa %xmm2, %xmm14
     vmovdqa %xmm7, %xmm2
-    jmp .Lhiae_aesni_zen3_msg101
-.Lhiae_aesni_zen3_fin5_109:
+    jmp .Lhiae_aesni_znver3_msg101
+.Lhiae_aesni_znver3_fin5_109:
     vmovdqu 176(%rsp), %xmm11
     vmovdqu 192(%rsp), %xmm12
     vmovdqu %xmm12, 112(%rsp)
@@ -4598,8 +4598,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm14, %xmm9
     vmovdqa %xmm3, %xmm14
     vmovdqa %xmm8, %xmm3
-    jmp .Lhiae_aesni_zen3_msg101
-.Lhiae_aesni_zen3_fin6_110:
+    jmp .Lhiae_aesni_znver3_msg101
+.Lhiae_aesni_znver3_fin6_110:
     vmovdqu 176(%rsp), %xmm11
     vmovdqu 192(%rsp), %xmm12
     vmovdqu %xmm13, 112(%rsp)
@@ -4618,8 +4618,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm11, %xmm5
     vmovdqa %xmm1, %xmm11
     vmovdqa %xmm7, %xmm1
-    jmp .Lhiae_aesni_zen3_msg101
-.Lhiae_aesni_zen3_fin7_111:
+    jmp .Lhiae_aesni_znver3_msg101
+.Lhiae_aesni_znver3_fin7_111:
     vmovdqu 176(%rsp), %xmm11
     vmovdqu 192(%rsp), %xmm12
     vmovdqu %xmm14, 112(%rsp)
@@ -4638,8 +4638,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm9, %xmm2
     vmovdqa %xmm0, %xmm9
     vmovdqa %xmm7, %xmm0
-    jmp .Lhiae_aesni_zen3_msg101
-.Lhiae_aesni_zen3_fin8_112:
+    jmp .Lhiae_aesni_znver3_msg101
+.Lhiae_aesni_znver3_fin8_112:
     vmovdqu 240(%rsp), %xmm0
     vmovdqu 0(%rsp), %xmm15
     vmovdqu %xmm0, 112(%rsp)
@@ -4664,8 +4664,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm14, %xmm7
     vmovdqa %xmm6, %xmm14
     vmovdqa %xmm7, %xmm6
-    jmp .Lhiae_aesni_zen3_msg101
-.Lhiae_aesni_zen3_fin9_113:
+    jmp .Lhiae_aesni_znver3_msg101
+.Lhiae_aesni_znver3_fin9_113:
     vmovdqu 240(%rsp), %xmm0
     vmovdqu 0(%rsp), %xmm15
     vmovdqu %xmm15, 112(%rsp)
@@ -4685,8 +4685,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm6, %xmm13
     vmovdqa %xmm0, %xmm6
     vmovdqa %xmm7, %xmm0
-    jmp .Lhiae_aesni_zen3_msg101
-.Lhiae_aesni_zen3_fin10_114:
+    jmp .Lhiae_aesni_znver3_msg101
+.Lhiae_aesni_znver3_fin10_114:
     vmovdqu 240(%rsp), %xmm0
     vmovdqu 0(%rsp), %xmm15
     vmovdqu %xmm1, 112(%rsp)
@@ -4705,8 +4705,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm3, %xmm9
     vmovdqa %xmm13, %xmm3
     vmovdqa %xmm7, %xmm13
-    jmp .Lhiae_aesni_zen3_msg101
-.Lhiae_aesni_zen3_fin11_115:
+    jmp .Lhiae_aesni_znver3_msg101
+.Lhiae_aesni_znver3_fin11_115:
     vmovdqu 240(%rsp), %xmm0
     vmovdqu 0(%rsp), %xmm15
     vmovdqu %xmm2, 112(%rsp)
@@ -4726,8 +4726,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm10, %xmm15
     vmovdqa %xmm5, %xmm10
     vmovdqa %xmm7, %xmm5
-    jmp .Lhiae_aesni_zen3_msg101
-.Lhiae_aesni_zen3_fin12_116:
+    jmp .Lhiae_aesni_znver3_msg101
+.Lhiae_aesni_znver3_fin12_116:
     vmovdqu 48(%rsp), %xmm3
     vmovdqu 64(%rsp), %xmm4
     vmovdqu %xmm3, 112(%rsp)
@@ -4748,8 +4748,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm6, %xmm10
     vmovdqa %xmm2, %xmm6
     vmovdqa %xmm7, %xmm2
-    jmp .Lhiae_aesni_zen3_msg101
-.Lhiae_aesni_zen3_fin13_117:
+    jmp .Lhiae_aesni_znver3_msg101
+.Lhiae_aesni_znver3_fin13_117:
     vmovdqu 48(%rsp), %xmm3
     vmovdqu 64(%rsp), %xmm4
     vmovdqu %xmm4, 112(%rsp)
@@ -4768,8 +4768,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm13, %xmm0
     vmovdqa %xmm10, %xmm13
     vmovdqa %xmm7, %xmm10
-    jmp .Lhiae_aesni_zen3_msg101
-.Lhiae_aesni_zen3_fin14_118:
+    jmp .Lhiae_aesni_znver3_msg101
+.Lhiae_aesni_znver3_fin14_118:
     vmovdqu 48(%rsp), %xmm3
     vmovdqu 64(%rsp), %xmm4
     vmovdqu %xmm5, 112(%rsp)
@@ -4788,8 +4788,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm11, %xmm13
     vmovdqa %xmm9, %xmm11
     vmovdqa %xmm7, %xmm9
-    jmp .Lhiae_aesni_zen3_msg101
-.Lhiae_aesni_zen3_fin15_119:
+    jmp .Lhiae_aesni_znver3_msg101
+.Lhiae_aesni_znver3_fin15_119:
     vmovdqu 48(%rsp), %xmm3
     vmovdqu 64(%rsp), %xmm4
     vmovdqu %xmm6, 112(%rsp)
@@ -4808,16 +4808,16 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm10, %xmm11
     vmovdqa %xmm9, %xmm10
     vmovdqa %xmm8, %xmm9
-    jmp .Lhiae_aesni_zen3_msg101
-.Lhiae_aesni_zen3_msg101:
+    jmp .Lhiae_aesni_znver3_msg101
+.Lhiae_aesni_znver3_msg101:
     mov %rsi, %rcx
     test %rcx, %rcx
-    jz .Lhiae_aesni_zen3_final100
+    jz .Lhiae_aesni_znver3_final100
     mov %rcx, %rax
     shr $8, %rax
-    jz .Lhiae_aesni_zen3_tail135
+    jz .Lhiae_aesni_znver3_tail135
     .p2align 5
-.Lhiae_aesni_zen3_loop136:
+.Lhiae_aesni_znver3_loop136:
     vmovdqu 0(%r8), %xmm7
     vpxor %xmm1, %xmm0, %xmm0
     vpalignr $11, %xmm9, %xmm9, %xmm8
@@ -4981,23 +4981,23 @@ hiae_func hiae_k_aesni_zen3_seal
     add $256, %r8
     add $256, %r9
     dec %rax
-    jnz .Lhiae_aesni_zen3_loop136
-.Lhiae_aesni_zen3_tail135:
+    jnz .Lhiae_aesni_znver3_loop136
+.Lhiae_aesni_znver3_tail135:
     mov %ecx, %r11d
     and $15, %r11d
     and $255, %ecx
     test $128, %cl
-    jnz .Lhiae_aesni_zen3_t153
+    jnz .Lhiae_aesni_znver3_t153
     test $64, %cl
-    jnz .Lhiae_aesni_zen3_t154
+    jnz .Lhiae_aesni_znver3_t154
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t155
+    jnz .Lhiae_aesni_znver3_t155
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t156
+    jnz .Lhiae_aesni_znver3_t156
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin0_137
+    jz .Lhiae_aesni_znver3_fin0_137
     lea 0(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm7
     vpinsrq $1, %rdx, %xmm7, %xmm7
     vpxor %xmm1, %xmm0, %xmm8
@@ -5012,9 +5012,9 @@ hiae_func hiae_k_aesni_zen3_seal
     lea 0(%r9), %r10
     vmovq %xmm7, %rax
     vpextrq $1, %xmm7, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin1_138
-.Lhiae_aesni_zen3_t156:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin1_138
+.Lhiae_aesni_znver3_t156:
     vmovdqu 0(%r8), %xmm7
     vpxor %xmm1, %xmm0, %xmm8
     vpalignr $11, %xmm9, %xmm9, %xmm0
@@ -5026,9 +5026,9 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm8, %xmm13, %xmm0
     vmovdqa %xmm7, %xmm13
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin1_138
+    jz .Lhiae_aesni_znver3_fin1_138
     lea 16(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm7
     vpinsrq $1, %rdx, %xmm7, %xmm7
     vpxor %xmm2, %xmm1, %xmm8
@@ -5043,9 +5043,9 @@ hiae_func hiae_k_aesni_zen3_seal
     lea 16(%r9), %r10
     vmovq %xmm7, %rax
     vpextrq $1, %xmm7, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin2_139
-.Lhiae_aesni_zen3_t155:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin2_139
+.Lhiae_aesni_znver3_t155:
     vmovdqu 0(%r8), %xmm7
     vpxor %xmm1, %xmm0, %xmm8
     vpalignr $11, %xmm9, %xmm9, %xmm0
@@ -5069,11 +5069,11 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm0, %xmm14
     vmovdqa %xmm8, %xmm0
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t157
+    jnz .Lhiae_aesni_znver3_t157
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin2_139
+    jz .Lhiae_aesni_znver3_fin2_139
     lea 32(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm7
     vpinsrq $1, %rdx, %xmm7, %xmm7
     vpxor %xmm3, %xmm2, %xmm8
@@ -5088,9 +5088,9 @@ hiae_func hiae_k_aesni_zen3_seal
     lea 32(%r9), %r10
     vmovq %xmm7, %rax
     vpextrq $1, %xmm7, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin3_140
-.Lhiae_aesni_zen3_t157:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin3_140
+.Lhiae_aesni_znver3_t157:
     vmovdqu 32(%r8), %xmm7
     vpxor %xmm3, %xmm2, %xmm8
     vpalignr $11, %xmm11, %xmm11, %xmm2
@@ -5102,9 +5102,9 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm8, %xmm15, %xmm2
     vmovdqa %xmm7, %xmm15
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin3_140
+    jz .Lhiae_aesni_znver3_fin3_140
     lea 48(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm7
     vpinsrq $1, %rdx, %xmm7, %xmm7
     vpxor %xmm4, %xmm3, %xmm3
@@ -5122,9 +5122,9 @@ hiae_func hiae_k_aesni_zen3_seal
     lea 48(%r9), %r10
     vmovq %xmm11, %rax
     vpextrq $1, %xmm11, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin4_141
-.Lhiae_aesni_zen3_t154:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin4_141
+.Lhiae_aesni_znver3_t154:
     vmovdqu 0(%r8), %xmm7
     vpxor %xmm1, %xmm0, %xmm0
     vpalignr $11, %xmm9, %xmm9, %xmm8
@@ -5166,13 +5166,13 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqu 112(%rsp), %xmm7
     vmovdqu %xmm11, 48(%r9)
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t158
+    jnz .Lhiae_aesni_znver3_t158
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t159
+    jnz .Lhiae_aesni_znver3_t159
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin4_141
+    jz .Lhiae_aesni_znver3_fin4_141
     lea 64(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm11
     vpinsrq $1, %rdx, %xmm11, %xmm11
     vpxor %xmm5, %xmm4, %xmm12
@@ -5187,9 +5187,9 @@ hiae_func hiae_k_aesni_zen3_seal
     lea 64(%r9), %r10
     vmovq %xmm11, %rax
     vpextrq $1, %xmm11, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin5_142
-.Lhiae_aesni_zen3_t159:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin5_142
+.Lhiae_aesni_znver3_t159:
     vmovdqu 64(%r8), %xmm11
     vpxor %xmm5, %xmm4, %xmm12
     vpalignr $11, %xmm13, %xmm13, %xmm4
@@ -5201,9 +5201,9 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm12, %xmm1, %xmm4
     vmovdqa %xmm11, %xmm1
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin5_142
+    jz .Lhiae_aesni_znver3_fin5_142
     lea 80(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm11
     vpinsrq $1, %rdx, %xmm11, %xmm11
     vpxor %xmm6, %xmm5, %xmm12
@@ -5218,9 +5218,9 @@ hiae_func hiae_k_aesni_zen3_seal
     lea 80(%r9), %r10
     vmovq %xmm11, %rax
     vpextrq $1, %xmm11, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin6_143
-.Lhiae_aesni_zen3_t158:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin6_143
+.Lhiae_aesni_znver3_t158:
     vmovdqu 64(%r8), %xmm11
     vpxor %xmm5, %xmm4, %xmm12
     vpalignr $11, %xmm13, %xmm13, %xmm4
@@ -5244,11 +5244,11 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm1, %xmm4
     vmovdqa %xmm11, %xmm1
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t160
+    jnz .Lhiae_aesni_znver3_t160
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin6_143
+    jz .Lhiae_aesni_znver3_fin6_143
     lea 96(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm11
     vpinsrq $1, %rdx, %xmm11, %xmm11
     vpxor %xmm7, %xmm6, %xmm12
@@ -5263,9 +5263,9 @@ hiae_func hiae_k_aesni_zen3_seal
     lea 96(%r9), %r10
     vmovq %xmm11, %rax
     vpextrq $1, %xmm11, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin7_144
-.Lhiae_aesni_zen3_t160:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin7_144
+.Lhiae_aesni_znver3_t160:
     vmovdqu 96(%r8), %xmm11
     vpxor %xmm7, %xmm6, %xmm12
     vpalignr $11, %xmm15, %xmm15, %xmm6
@@ -5277,9 +5277,9 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm12, %xmm3, %xmm6
     vmovdqa %xmm11, %xmm3
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin7_144
+    jz .Lhiae_aesni_znver3_fin7_144
     lea 112(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm11
     vpinsrq $1, %rdx, %xmm11, %xmm11
     vpxor %xmm8, %xmm7, %xmm7
@@ -5297,9 +5297,9 @@ hiae_func hiae_k_aesni_zen3_seal
     lea 112(%r9), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin8_145
-.Lhiae_aesni_zen3_t153:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin8_145
+.Lhiae_aesni_znver3_t153:
     vmovdqu 0(%r8), %xmm7
     vpxor %xmm1, %xmm0, %xmm0
     vpalignr $11, %xmm9, %xmm9, %xmm8
@@ -5381,15 +5381,15 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqu 176(%rsp), %xmm11
     vmovdqu %xmm0, 112(%r9)
     test $64, %cl
-    jnz .Lhiae_aesni_zen3_t161
+    jnz .Lhiae_aesni_znver3_t161
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t162
+    jnz .Lhiae_aesni_znver3_t162
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t163
+    jnz .Lhiae_aesni_znver3_t163
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin8_145
+    jz .Lhiae_aesni_znver3_fin8_145
     lea 128(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm9, %xmm8, %xmm0
@@ -5404,9 +5404,9 @@ hiae_func hiae_k_aesni_zen3_seal
     lea 128(%r9), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin9_146
-.Lhiae_aesni_zen3_t163:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin9_146
+.Lhiae_aesni_znver3_t163:
     vmovdqu 128(%r8), %xmm0
     vpxor %xmm9, %xmm8, %xmm15
     vpalignr $11, %xmm1, %xmm1, %xmm8
@@ -5418,9 +5418,9 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm15, %xmm5, %xmm8
     vmovdqa %xmm0, %xmm5
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin9_146
+    jz .Lhiae_aesni_znver3_fin9_146
     lea 144(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm10, %xmm9, %xmm0
@@ -5435,9 +5435,9 @@ hiae_func hiae_k_aesni_zen3_seal
     lea 144(%r9), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin10_147
-.Lhiae_aesni_zen3_t162:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin10_147
+.Lhiae_aesni_znver3_t162:
     vmovdqu 128(%r8), %xmm0
     vpxor %xmm9, %xmm8, %xmm15
     vpalignr $11, %xmm1, %xmm1, %xmm8
@@ -5461,11 +5461,11 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm5, %xmm8
     vmovdqa %xmm0, %xmm5
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t164
+    jnz .Lhiae_aesni_znver3_t164
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin10_147
+    jz .Lhiae_aesni_znver3_fin10_147
     lea 160(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm11, %xmm10, %xmm0
@@ -5480,9 +5480,9 @@ hiae_func hiae_k_aesni_zen3_seal
     lea 160(%r9), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin11_148
-.Lhiae_aesni_zen3_t164:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin11_148
+.Lhiae_aesni_znver3_t164:
     vmovdqu 160(%r8), %xmm0
     vpxor %xmm11, %xmm10, %xmm15
     vpalignr $11, %xmm3, %xmm3, %xmm10
@@ -5494,9 +5494,9 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm15, %xmm7, %xmm10
     vmovdqa %xmm0, %xmm7
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin11_148
+    jz .Lhiae_aesni_znver3_fin11_148
     lea 176(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm12, %xmm11, %xmm11
@@ -5514,9 +5514,9 @@ hiae_func hiae_k_aesni_zen3_seal
     lea 176(%r9), %r10
     vmovq %xmm3, %rax
     vpextrq $1, %xmm3, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin12_149
-.Lhiae_aesni_zen3_t161:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin12_149
+.Lhiae_aesni_znver3_t161:
     vmovdqu 128(%r8), %xmm0
     vpxor %xmm9, %xmm8, %xmm8
     vpalignr $11, %xmm1, %xmm1, %xmm15
@@ -5558,13 +5558,13 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqu 0(%rsp), %xmm0
     vmovdqu %xmm3, 176(%r9)
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t165
+    jnz .Lhiae_aesni_znver3_t165
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t166
+    jnz .Lhiae_aesni_znver3_t166
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin12_149
+    jz .Lhiae_aesni_znver3_fin12_149
     lea 192(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm3
     vpinsrq $1, %rdx, %xmm3, %xmm3
     vpxor %xmm13, %xmm12, %xmm4
@@ -5579,9 +5579,9 @@ hiae_func hiae_k_aesni_zen3_seal
     lea 192(%r9), %r10
     vmovq %xmm3, %rax
     vpextrq $1, %xmm3, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin13_150
-.Lhiae_aesni_zen3_t166:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin13_150
+.Lhiae_aesni_znver3_t166:
     vmovdqu 192(%r8), %xmm3
     vpxor %xmm13, %xmm12, %xmm4
     vpalignr $11, %xmm5, %xmm5, %xmm12
@@ -5593,9 +5593,9 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm4, %xmm9, %xmm12
     vmovdqa %xmm3, %xmm9
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin13_150
+    jz .Lhiae_aesni_znver3_fin13_150
     lea 208(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm3
     vpinsrq $1, %rdx, %xmm3, %xmm3
     vpxor %xmm14, %xmm13, %xmm4
@@ -5610,9 +5610,9 @@ hiae_func hiae_k_aesni_zen3_seal
     lea 208(%r9), %r10
     vmovq %xmm3, %rax
     vpextrq $1, %xmm3, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin14_151
-.Lhiae_aesni_zen3_t165:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin14_151
+.Lhiae_aesni_znver3_t165:
     vmovdqu 192(%r8), %xmm3
     vpxor %xmm13, %xmm12, %xmm4
     vpalignr $11, %xmm5, %xmm5, %xmm12
@@ -5636,11 +5636,11 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm12, %xmm10
     vmovdqa %xmm4, %xmm12
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t167
+    jnz .Lhiae_aesni_znver3_t167
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin14_151
+    jz .Lhiae_aesni_znver3_fin14_151
     lea 224(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm3
     vpinsrq $1, %rdx, %xmm3, %xmm3
     vpxor %xmm15, %xmm14, %xmm4
@@ -5655,9 +5655,9 @@ hiae_func hiae_k_aesni_zen3_seal
     lea 224(%r9), %r10
     vmovq %xmm3, %rax
     vpextrq $1, %xmm3, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin15_152
-.Lhiae_aesni_zen3_t167:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin15_152
+.Lhiae_aesni_znver3_t167:
     vmovdqu 224(%r8), %xmm3
     vpxor %xmm15, %xmm14, %xmm4
     vpalignr $11, %xmm7, %xmm7, %xmm14
@@ -5669,9 +5669,9 @@ hiae_func hiae_k_aesni_zen3_seal
     vaesenc %xmm4, %xmm11, %xmm14
     vmovdqa %xmm3, %xmm11
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin15_152
+    jz .Lhiae_aesni_znver3_fin15_152
     lea 240(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm3
     vpinsrq $1, %rdx, %xmm3, %xmm3
     vpxor %xmm0, %xmm15, %xmm15
@@ -5689,11 +5689,11 @@ hiae_func hiae_k_aesni_zen3_seal
     lea 240(%r9), %r10
     vmovq %xmm7, %rax
     vpextrq $1, %xmm7, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin0_137
-.Lhiae_aesni_zen3_fin0_137:
-    jmp .Lhiae_aesni_zen3_final100
-.Lhiae_aesni_zen3_fin1_138:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin0_137
+.Lhiae_aesni_znver3_fin0_137:
+    jmp .Lhiae_aesni_znver3_final100
+.Lhiae_aesni_znver3_fin1_138:
     vmovdqu 112(%rsp), %xmm7
     vmovdqu 128(%rsp), %xmm8
     vmovdqu %xmm8, 112(%rsp)
@@ -5712,8 +5712,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm5, %xmm4
     vmovdqa %xmm6, %xmm5
     vmovdqa %xmm7, %xmm6
-    jmp .Lhiae_aesni_zen3_final100
-.Lhiae_aesni_zen3_fin2_139:
+    jmp .Lhiae_aesni_znver3_final100
+.Lhiae_aesni_znver3_fin2_139:
     vmovdqu 112(%rsp), %xmm7
     vmovdqu 128(%rsp), %xmm8
     vmovdqu %xmm9, 112(%rsp)
@@ -5732,8 +5732,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm3, %xmm1
     vmovdqa %xmm5, %xmm3
     vmovdqa %xmm7, %xmm5
-    jmp .Lhiae_aesni_zen3_final100
-.Lhiae_aesni_zen3_fin3_140:
+    jmp .Lhiae_aesni_znver3_final100
+.Lhiae_aesni_znver3_fin3_140:
     vmovdqu 112(%rsp), %xmm7
     vmovdqu 128(%rsp), %xmm8
     vmovdqu %xmm10, 112(%rsp)
@@ -5752,8 +5752,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm2, %xmm15
     vmovdqa %xmm5, %xmm2
     vmovdqa %xmm8, %xmm5
-    jmp .Lhiae_aesni_zen3_final100
-.Lhiae_aesni_zen3_fin4_141:
+    jmp .Lhiae_aesni_znver3_final100
+.Lhiae_aesni_znver3_fin4_141:
     vmovdqu 176(%rsp), %xmm11
     vmovdqu 192(%rsp), %xmm12
     vmovdqu %xmm11, 112(%rsp)
@@ -5774,8 +5774,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm14, %xmm10
     vmovdqa %xmm2, %xmm14
     vmovdqa %xmm7, %xmm2
-    jmp .Lhiae_aesni_zen3_final100
-.Lhiae_aesni_zen3_fin5_142:
+    jmp .Lhiae_aesni_znver3_final100
+.Lhiae_aesni_znver3_fin5_142:
     vmovdqu 176(%rsp), %xmm11
     vmovdqu 192(%rsp), %xmm12
     vmovdqu %xmm12, 112(%rsp)
@@ -5794,8 +5794,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm14, %xmm9
     vmovdqa %xmm3, %xmm14
     vmovdqa %xmm8, %xmm3
-    jmp .Lhiae_aesni_zen3_final100
-.Lhiae_aesni_zen3_fin6_143:
+    jmp .Lhiae_aesni_znver3_final100
+.Lhiae_aesni_znver3_fin6_143:
     vmovdqu 176(%rsp), %xmm11
     vmovdqu 192(%rsp), %xmm12
     vmovdqu %xmm13, 112(%rsp)
@@ -5814,8 +5814,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm11, %xmm5
     vmovdqa %xmm1, %xmm11
     vmovdqa %xmm7, %xmm1
-    jmp .Lhiae_aesni_zen3_final100
-.Lhiae_aesni_zen3_fin7_144:
+    jmp .Lhiae_aesni_znver3_final100
+.Lhiae_aesni_znver3_fin7_144:
     vmovdqu 176(%rsp), %xmm11
     vmovdqu 192(%rsp), %xmm12
     vmovdqu %xmm14, 112(%rsp)
@@ -5834,8 +5834,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm9, %xmm2
     vmovdqa %xmm0, %xmm9
     vmovdqa %xmm7, %xmm0
-    jmp .Lhiae_aesni_zen3_final100
-.Lhiae_aesni_zen3_fin8_145:
+    jmp .Lhiae_aesni_znver3_final100
+.Lhiae_aesni_znver3_fin8_145:
     vmovdqu 240(%rsp), %xmm0
     vmovdqu 0(%rsp), %xmm15
     vmovdqu %xmm0, 112(%rsp)
@@ -5860,8 +5860,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm14, %xmm7
     vmovdqa %xmm6, %xmm14
     vmovdqa %xmm7, %xmm6
-    jmp .Lhiae_aesni_zen3_final100
-.Lhiae_aesni_zen3_fin9_146:
+    jmp .Lhiae_aesni_znver3_final100
+.Lhiae_aesni_znver3_fin9_146:
     vmovdqu 240(%rsp), %xmm0
     vmovdqu 0(%rsp), %xmm15
     vmovdqu %xmm15, 112(%rsp)
@@ -5881,8 +5881,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm6, %xmm13
     vmovdqa %xmm0, %xmm6
     vmovdqa %xmm7, %xmm0
-    jmp .Lhiae_aesni_zen3_final100
-.Lhiae_aesni_zen3_fin10_147:
+    jmp .Lhiae_aesni_znver3_final100
+.Lhiae_aesni_znver3_fin10_147:
     vmovdqu 240(%rsp), %xmm0
     vmovdqu 0(%rsp), %xmm15
     vmovdqu %xmm1, 112(%rsp)
@@ -5901,8 +5901,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm3, %xmm9
     vmovdqa %xmm13, %xmm3
     vmovdqa %xmm7, %xmm13
-    jmp .Lhiae_aesni_zen3_final100
-.Lhiae_aesni_zen3_fin11_148:
+    jmp .Lhiae_aesni_znver3_final100
+.Lhiae_aesni_znver3_fin11_148:
     vmovdqu 240(%rsp), %xmm0
     vmovdqu 0(%rsp), %xmm15
     vmovdqu %xmm2, 112(%rsp)
@@ -5922,8 +5922,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm10, %xmm15
     vmovdqa %xmm5, %xmm10
     vmovdqa %xmm7, %xmm5
-    jmp .Lhiae_aesni_zen3_final100
-.Lhiae_aesni_zen3_fin12_149:
+    jmp .Lhiae_aesni_znver3_final100
+.Lhiae_aesni_znver3_fin12_149:
     vmovdqu 48(%rsp), %xmm3
     vmovdqu 64(%rsp), %xmm4
     vmovdqu %xmm3, 112(%rsp)
@@ -5944,8 +5944,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm6, %xmm10
     vmovdqa %xmm2, %xmm6
     vmovdqa %xmm7, %xmm2
-    jmp .Lhiae_aesni_zen3_final100
-.Lhiae_aesni_zen3_fin13_150:
+    jmp .Lhiae_aesni_znver3_final100
+.Lhiae_aesni_znver3_fin13_150:
     vmovdqu 48(%rsp), %xmm3
     vmovdqu 64(%rsp), %xmm4
     vmovdqu %xmm4, 112(%rsp)
@@ -5964,8 +5964,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm13, %xmm0
     vmovdqa %xmm10, %xmm13
     vmovdqa %xmm7, %xmm10
-    jmp .Lhiae_aesni_zen3_final100
-.Lhiae_aesni_zen3_fin14_151:
+    jmp .Lhiae_aesni_znver3_final100
+.Lhiae_aesni_znver3_fin14_151:
     vmovdqu 48(%rsp), %xmm3
     vmovdqu 64(%rsp), %xmm4
     vmovdqu %xmm5, 112(%rsp)
@@ -5984,8 +5984,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm11, %xmm13
     vmovdqa %xmm9, %xmm11
     vmovdqa %xmm7, %xmm9
-    jmp .Lhiae_aesni_zen3_final100
-.Lhiae_aesni_zen3_fin15_152:
+    jmp .Lhiae_aesni_znver3_final100
+.Lhiae_aesni_znver3_fin15_152:
     vmovdqu 48(%rsp), %xmm3
     vmovdqu 64(%rsp), %xmm4
     vmovdqu %xmm6, 112(%rsp)
@@ -6004,8 +6004,8 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqa %xmm10, %xmm11
     vmovdqa %xmm9, %xmm10
     vmovdqa %xmm8, %xmm9
-    jmp .Lhiae_aesni_zen3_final100
-.Lhiae_aesni_zen3_final100:
+    jmp .Lhiae_aesni_znver3_final100
+.Lhiae_aesni_znver3_final100:
     shl $3, %rdi
     shl $3, %rsi
     vmovq %rdi, %xmm7
@@ -6138,29 +6138,29 @@ hiae_func hiae_k_aesni_zen3_seal
     vmovdqu %xmm0, (%rax)
     add $264, %rsp
     ret
-hiae_endfunc hiae_k_aesni_zen3_seal
+hiae_endfunc hiae_k_aesni_znver3_seal
 
-hiae_func hiae_k_aesni_zen3_open
+hiae_func hiae_k_aesni_znver3_open
     sub $264, %rsp
-    vmovdqu .Lhiae_aesni_zen3_c0(%rip), %xmm0
+    vmovdqu .Lhiae_aesni_znver3_c0(%rip), %xmm0
     vmovdqu 0(%rdi), %xmm1
     vmovdqu 0(%rsi), %xmm3
     vmovdqu 16(%rdi), %xmm4
     vmovdqu 16(%rdi), %xmm14
-    vmovdqu .Lhiae_aesni_zen3_c0(%rip), %xmm2
-    vmovdqu .Lhiae_aesni_zen3_c1(%rip), %xmm7
-    vmovdqu .Lhiae_aesni_zen3_c1(%rip), %xmm12
+    vmovdqu .Lhiae_aesni_znver3_c0(%rip), %xmm2
+    vmovdqu .Lhiae_aesni_znver3_c1(%rip), %xmm7
+    vmovdqu .Lhiae_aesni_znver3_c1(%rip), %xmm12
     vpxor %xmm1, %xmm0, %xmm11
     vaesenc 0(%rdi), %xmm11, %xmm0
     vpxor 0(%rdi), %xmm3, %xmm3
     vaesenc %xmm0, %xmm14, %xmm0
     vaesenc 16(%rdi), %xmm11, %xmm14
-    vpxor .Lhiae_aesni_zen3_c3(%rip), %xmm14, %xmm1
+    vpxor .Lhiae_aesni_znver3_c3(%rip), %xmm14, %xmm1
     vmovdqu 16(%rdi), %xmm6
     vpxor %xmm3, %xmm2, %xmm14
-    vmovdqu .Lhiae_aesni_zen3_c4(%rip), %xmm15
+    vmovdqu .Lhiae_aesni_znver3_c4(%rip), %xmm15
     vaesenc 0(%rdi), %xmm14, %xmm13
-    vpxor .Lhiae_aesni_zen3_c4(%rip), %xmm13, %xmm2
+    vpxor .Lhiae_aesni_znver3_c4(%rip), %xmm13, %xmm2
     vpxor %xmm4, %xmm3, %xmm3
     vpxor 0(%rdi), %xmm7, %xmm7
     vaesenc 16(%rdi), %xmm3, %xmm3
@@ -6187,11 +6187,11 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm14, %xmm10, %xmm13
     vaesenc 16(%rdi), %xmm11, %xmm14
     vaesenc %xmm14, %xmm8, %xmm11
-    vmovdqu .Lhiae_aesni_zen3_c5(%rip), %xmm12
+    vmovdqu .Lhiae_aesni_znver3_c5(%rip), %xmm12
     vpxor 0(%rdi), %xmm12, %xmm12
     vaesenc %xmm12, %xmm9, %xmm12
     vpxor 0(%rdi), %xmm15, %xmm14
-    vmovdqu .Lhiae_aesni_zen3_c2(%rip), %xmm15
+    vmovdqu .Lhiae_aesni_znver3_c2(%rip), %xmm15
     vaesenc %xmm14, %xmm11, %xmm14
     vpxor %xmm0, %xmm15, %xmm15
     vaesenc 16(%rdi), %xmm15, %xmm15
@@ -6275,12 +6275,12 @@ hiae_func hiae_k_aesni_zen3_open
     mov %rcx, %rdi
     mov 272(%rsp), %rsi
     test %rcx, %rcx
-    jz .Lhiae_aesni_zen3_msg169
+    jz .Lhiae_aesni_znver3_msg169
     mov %rcx, %rax
     shr $8, %rax
-    jz .Lhiae_aesni_zen3_tail170
+    jz .Lhiae_aesni_znver3_tail170
     .p2align 5
-.Lhiae_aesni_zen3_loop171:
+.Lhiae_aesni_znver3_loop171:
     vmovdqu 0(%rdx), %xmm12
     vmovdqu 48(%rsp), %xmm11
     vpxor %xmm9, %xmm8, %xmm13
@@ -6425,23 +6425,23 @@ hiae_func hiae_k_aesni_zen3_open
     vpxor %xmm15, %xmm4, %xmm4
     add $256, %rdx
     dec %rax
-    jnz .Lhiae_aesni_zen3_loop171
-.Lhiae_aesni_zen3_tail170:
+    jnz .Lhiae_aesni_znver3_loop171
+.Lhiae_aesni_znver3_tail170:
     mov %ecx, %r11d
     and $15, %r11d
     and $255, %ecx
     test $128, %cl
-    jnz .Lhiae_aesni_zen3_t188
+    jnz .Lhiae_aesni_znver3_t188
     test $64, %cl
-    jnz .Lhiae_aesni_zen3_t189
+    jnz .Lhiae_aesni_znver3_t189
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t190
+    jnz .Lhiae_aesni_znver3_t190
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t191
+    jnz .Lhiae_aesni_znver3_t191
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin0_172
+    jz .Lhiae_aesni_znver3_fin0_172
     lea 0(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm9, %xmm8, %xmm12
@@ -6451,8 +6451,8 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm5, %xmm0
     vpxor %xmm15, %xmm5, %xmm5
     vpxor %xmm15, %xmm11, %xmm11
-    jmp .Lhiae_aesni_zen3_fin1_173
-.Lhiae_aesni_zen3_t191:
+    jmp .Lhiae_aesni_znver3_fin1_173
+.Lhiae_aesni_znver3_t191:
     vmovdqu 0(%rdx), %xmm12
     vpxor %xmm9, %xmm8, %xmm13
     vmovdqu 48(%rsp), %xmm11
@@ -6462,9 +6462,9 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm13, %xmm5, %xmm0
     vpxor %xmm12, %xmm5, %xmm5
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin1_173
+    jz .Lhiae_aesni_znver3_fin1_173
     lea 16(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm10, %xmm9, %xmm12
@@ -6474,8 +6474,8 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm6, %xmm1
     vpxor %xmm15, %xmm6, %xmm6
     vpxor %xmm15, %xmm8, %xmm8
-    jmp .Lhiae_aesni_zen3_fin2_174
-.Lhiae_aesni_zen3_t190:
+    jmp .Lhiae_aesni_znver3_fin2_174
+.Lhiae_aesni_znver3_t190:
     vmovdqu 0(%rdx), %xmm12
     vpxor %xmm9, %xmm8, %xmm13
     vmovdqu 48(%rsp), %xmm11
@@ -6493,11 +6493,11 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm6, %xmm1
     vpxor %xmm13, %xmm6, %xmm6
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t192
+    jnz .Lhiae_aesni_znver3_t192
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin2_174
+    jz .Lhiae_aesni_znver3_fin2_174
     lea 32(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm11, %xmm10, %xmm12
@@ -6507,8 +6507,8 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm7, %xmm2
     vpxor %xmm15, %xmm7, %xmm7
     vpxor %xmm15, %xmm9, %xmm9
-    jmp .Lhiae_aesni_zen3_fin3_175
-.Lhiae_aesni_zen3_t192:
+    jmp .Lhiae_aesni_znver3_fin3_175
+.Lhiae_aesni_znver3_t192:
     vmovdqu 32(%rdx), %xmm12
     vpxor %xmm11, %xmm10, %xmm13
     vmovdqu 80(%rsp), %xmm9
@@ -6518,9 +6518,9 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm13, %xmm7, %xmm2
     vpxor %xmm12, %xmm7, %xmm7
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin3_175
+    jz .Lhiae_aesni_znver3_fin3_175
     lea 48(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm8, %xmm11, %xmm12
@@ -6530,8 +6530,8 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm0, %xmm3
     vpxor %xmm15, %xmm0, %xmm0
     vpxor %xmm15, %xmm10, %xmm10
-    jmp .Lhiae_aesni_zen3_fin4_176
-.Lhiae_aesni_zen3_t189:
+    jmp .Lhiae_aesni_znver3_fin4_176
+.Lhiae_aesni_znver3_t189:
     vmovdqu 0(%rdx), %xmm12
     vmovdqu 48(%rsp), %xmm11
     vpxor %xmm9, %xmm8, %xmm13
@@ -6567,13 +6567,13 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm0, %xmm3
     vpxor %xmm15, %xmm0, %xmm0
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t193
+    jnz .Lhiae_aesni_znver3_t193
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t194
+    jnz .Lhiae_aesni_znver3_t194
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin4_176
+    jz .Lhiae_aesni_znver3_fin4_176
     lea 64(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm9, %xmm8, %xmm12
@@ -6583,8 +6583,8 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm1, %xmm4
     vpxor %xmm15, %xmm1, %xmm1
     vpxor %xmm15, %xmm11, %xmm11
-    jmp .Lhiae_aesni_zen3_fin5_177
-.Lhiae_aesni_zen3_t194:
+    jmp .Lhiae_aesni_znver3_fin5_177
+.Lhiae_aesni_znver3_t194:
     vmovdqu 64(%rdx), %xmm12
     vpxor %xmm9, %xmm8, %xmm13
     vmovdqu 112(%rsp), %xmm11
@@ -6594,9 +6594,9 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm13, %xmm1, %xmm4
     vpxor %xmm12, %xmm1, %xmm1
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin5_177
+    jz .Lhiae_aesni_znver3_fin5_177
     lea 80(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm10, %xmm9, %xmm12
@@ -6606,8 +6606,8 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm2, %xmm5
     vpxor %xmm15, %xmm2, %xmm2
     vpxor %xmm15, %xmm8, %xmm8
-    jmp .Lhiae_aesni_zen3_fin6_178
-.Lhiae_aesni_zen3_t193:
+    jmp .Lhiae_aesni_znver3_fin6_178
+.Lhiae_aesni_znver3_t193:
     vmovdqu 64(%rdx), %xmm12
     vpxor %xmm9, %xmm8, %xmm13
     vmovdqu 112(%rsp), %xmm11
@@ -6625,11 +6625,11 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm2, %xmm5
     vpxor %xmm13, %xmm2, %xmm2
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t195
+    jnz .Lhiae_aesni_znver3_t195
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin6_178
+    jz .Lhiae_aesni_znver3_fin6_178
     lea 96(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm11, %xmm10, %xmm12
@@ -6639,8 +6639,8 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm3, %xmm6
     vpxor %xmm15, %xmm3, %xmm3
     vpxor %xmm15, %xmm9, %xmm9
-    jmp .Lhiae_aesni_zen3_fin7_179
-.Lhiae_aesni_zen3_t195:
+    jmp .Lhiae_aesni_znver3_fin7_179
+.Lhiae_aesni_znver3_t195:
     vmovdqu 96(%rdx), %xmm12
     vpxor %xmm11, %xmm10, %xmm13
     vmovdqu 144(%rsp), %xmm9
@@ -6650,9 +6650,9 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm13, %xmm3, %xmm6
     vpxor %xmm12, %xmm3, %xmm3
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin7_179
+    jz .Lhiae_aesni_znver3_fin7_179
     lea 112(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm8, %xmm11, %xmm12
@@ -6662,8 +6662,8 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm4, %xmm7
     vpxor %xmm15, %xmm4, %xmm4
     vpxor %xmm15, %xmm10, %xmm10
-    jmp .Lhiae_aesni_zen3_fin8_180
-.Lhiae_aesni_zen3_t188:
+    jmp .Lhiae_aesni_znver3_fin8_180
+.Lhiae_aesni_znver3_t188:
     vmovdqu 0(%rdx), %xmm12
     vmovdqu 48(%rsp), %xmm11
     vpxor %xmm9, %xmm8, %xmm13
@@ -6735,15 +6735,15 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm4, %xmm7
     vpxor %xmm15, %xmm4, %xmm4
     test $64, %cl
-    jnz .Lhiae_aesni_zen3_t196
+    jnz .Lhiae_aesni_znver3_t196
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t197
+    jnz .Lhiae_aesni_znver3_t197
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t198
+    jnz .Lhiae_aesni_znver3_t198
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin8_180
+    jz .Lhiae_aesni_znver3_fin8_180
     lea 128(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm9, %xmm8, %xmm12
@@ -6753,8 +6753,8 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm5, %xmm0
     vpxor %xmm15, %xmm5, %xmm5
     vpxor %xmm15, %xmm11, %xmm11
-    jmp .Lhiae_aesni_zen3_fin9_181
-.Lhiae_aesni_zen3_t198:
+    jmp .Lhiae_aesni_znver3_fin9_181
+.Lhiae_aesni_znver3_t198:
     vmovdqu 128(%rdx), %xmm12
     vpxor %xmm9, %xmm8, %xmm13
     vmovdqu 176(%rsp), %xmm11
@@ -6764,9 +6764,9 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm13, %xmm5, %xmm0
     vpxor %xmm12, %xmm5, %xmm5
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin9_181
+    jz .Lhiae_aesni_znver3_fin9_181
     lea 144(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm10, %xmm9, %xmm12
@@ -6776,8 +6776,8 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm6, %xmm1
     vpxor %xmm15, %xmm6, %xmm6
     vpxor %xmm15, %xmm8, %xmm8
-    jmp .Lhiae_aesni_zen3_fin10_182
-.Lhiae_aesni_zen3_t197:
+    jmp .Lhiae_aesni_znver3_fin10_182
+.Lhiae_aesni_znver3_t197:
     vmovdqu 128(%rdx), %xmm12
     vpxor %xmm9, %xmm8, %xmm13
     vmovdqu 176(%rsp), %xmm11
@@ -6795,11 +6795,11 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm6, %xmm1
     vpxor %xmm13, %xmm6, %xmm6
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t199
+    jnz .Lhiae_aesni_znver3_t199
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin10_182
+    jz .Lhiae_aesni_znver3_fin10_182
     lea 160(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm11, %xmm10, %xmm12
@@ -6809,8 +6809,8 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm7, %xmm2
     vpxor %xmm15, %xmm7, %xmm7
     vpxor %xmm15, %xmm9, %xmm9
-    jmp .Lhiae_aesni_zen3_fin11_183
-.Lhiae_aesni_zen3_t199:
+    jmp .Lhiae_aesni_znver3_fin11_183
+.Lhiae_aesni_znver3_t199:
     vmovdqu 160(%rdx), %xmm12
     vpxor %xmm11, %xmm10, %xmm13
     vmovdqu 208(%rsp), %xmm9
@@ -6820,9 +6820,9 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm13, %xmm7, %xmm2
     vpxor %xmm12, %xmm7, %xmm7
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin11_183
+    jz .Lhiae_aesni_znver3_fin11_183
     lea 176(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm8, %xmm11, %xmm12
@@ -6832,8 +6832,8 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm0, %xmm3
     vpxor %xmm15, %xmm0, %xmm0
     vpxor %xmm15, %xmm10, %xmm10
-    jmp .Lhiae_aesni_zen3_fin12_184
-.Lhiae_aesni_zen3_t196:
+    jmp .Lhiae_aesni_znver3_fin12_184
+.Lhiae_aesni_znver3_t196:
     vmovdqu 128(%rdx), %xmm12
     vmovdqu 176(%rsp), %xmm11
     vpxor %xmm9, %xmm8, %xmm13
@@ -6869,13 +6869,13 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm0, %xmm3
     vpxor %xmm15, %xmm0, %xmm0
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t200
+    jnz .Lhiae_aesni_znver3_t200
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t201
+    jnz .Lhiae_aesni_znver3_t201
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin12_184
+    jz .Lhiae_aesni_znver3_fin12_184
     lea 192(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm9, %xmm8, %xmm12
@@ -6885,8 +6885,8 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm1, %xmm4
     vpxor %xmm15, %xmm1, %xmm1
     vpxor %xmm15, %xmm11, %xmm11
-    jmp .Lhiae_aesni_zen3_fin13_185
-.Lhiae_aesni_zen3_t201:
+    jmp .Lhiae_aesni_znver3_fin13_185
+.Lhiae_aesni_znver3_t201:
     vmovdqu 192(%rdx), %xmm12
     vpxor %xmm9, %xmm8, %xmm13
     vmovdqu 240(%rsp), %xmm11
@@ -6896,9 +6896,9 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm13, %xmm1, %xmm4
     vpxor %xmm12, %xmm1, %xmm1
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin13_185
+    jz .Lhiae_aesni_znver3_fin13_185
     lea 208(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm10, %xmm9, %xmm12
@@ -6908,8 +6908,8 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm2, %xmm5
     vpxor %xmm15, %xmm2, %xmm2
     vpxor %xmm15, %xmm8, %xmm8
-    jmp .Lhiae_aesni_zen3_fin14_186
-.Lhiae_aesni_zen3_t200:
+    jmp .Lhiae_aesni_znver3_fin14_186
+.Lhiae_aesni_znver3_t200:
     vmovdqu 192(%rdx), %xmm12
     vpxor %xmm9, %xmm8, %xmm13
     vmovdqu 240(%rsp), %xmm11
@@ -6927,11 +6927,11 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm2, %xmm5
     vpxor %xmm13, %xmm2, %xmm2
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t202
+    jnz .Lhiae_aesni_znver3_t202
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin14_186
+    jz .Lhiae_aesni_znver3_fin14_186
     lea 224(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm11, %xmm10, %xmm12
@@ -6941,8 +6941,8 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm3, %xmm6
     vpxor %xmm15, %xmm3, %xmm3
     vpxor %xmm15, %xmm9, %xmm9
-    jmp .Lhiae_aesni_zen3_fin15_187
-.Lhiae_aesni_zen3_t202:
+    jmp .Lhiae_aesni_znver3_fin15_187
+.Lhiae_aesni_znver3_t202:
     vmovdqu 224(%rdx), %xmm12
     vpxor %xmm11, %xmm10, %xmm13
     vmovdqu 16(%rsp), %xmm9
@@ -6952,9 +6952,9 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm13, %xmm3, %xmm6
     vpxor %xmm12, %xmm3, %xmm3
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin15_187
+    jz .Lhiae_aesni_znver3_fin15_187
     lea 240(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm8, %xmm11, %xmm12
@@ -6964,10 +6964,10 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm4, %xmm7
     vpxor %xmm15, %xmm4, %xmm4
     vpxor %xmm15, %xmm10, %xmm10
-    jmp .Lhiae_aesni_zen3_fin0_172
-.Lhiae_aesni_zen3_fin0_172:
-    jmp .Lhiae_aesni_zen3_msg169
-.Lhiae_aesni_zen3_fin1_173:
+    jmp .Lhiae_aesni_znver3_fin0_172
+.Lhiae_aesni_znver3_fin0_172:
+    jmp .Lhiae_aesni_znver3_msg169
+.Lhiae_aesni_znver3_fin1_173:
     vmovdqu 64(%rsp), %xmm1
     vmovdqu 80(%rsp), %xmm8
     vmovdqu 96(%rsp), %xmm12
@@ -6990,8 +6990,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm6, %xmm5
     vmovdqa %xmm7, %xmm6
     vmovdqa %xmm0, %xmm7
-    jmp .Lhiae_aesni_zen3_msg169
-.Lhiae_aesni_zen3_fin2_174:
+    jmp .Lhiae_aesni_znver3_msg169
+.Lhiae_aesni_znver3_fin2_174:
     vmovdqu 80(%rsp), %xmm2
     vmovdqu 96(%rsp), %xmm9
     vmovdqu 112(%rsp), %xmm12
@@ -7016,8 +7016,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm7, %xmm5
     vmovdqa %xmm1, %xmm7
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_zen3_msg169
-.Lhiae_aesni_zen3_fin3_175:
+    jmp .Lhiae_aesni_znver3_msg169
+.Lhiae_aesni_znver3_fin3_175:
     vmovdqu 96(%rsp), %xmm3
     vmovdqu 112(%rsp), %xmm10
     vmovdqu 128(%rsp), %xmm12
@@ -7040,8 +7040,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm2, %xmm7
     vmovdqa %xmm5, %xmm2
     vmovdqa %xmm0, %xmm5
-    jmp .Lhiae_aesni_zen3_msg169
-.Lhiae_aesni_zen3_fin4_176:
+    jmp .Lhiae_aesni_znver3_msg169
+.Lhiae_aesni_znver3_fin4_176:
     vmovdqu 112(%rsp), %xmm4
     vmovdqu 128(%rsp), %xmm11
     vmovdqu 144(%rsp), %xmm12
@@ -7064,8 +7064,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm7, %xmm0
     vmovdqa %xmm3, %xmm7
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_zen3_msg169
-.Lhiae_aesni_zen3_fin5_177:
+    jmp .Lhiae_aesni_znver3_msg169
+.Lhiae_aesni_znver3_fin5_177:
     vmovdqu 128(%rsp), %xmm5
     vmovdqu 144(%rsp), %xmm8
     vmovdqu 160(%rsp), %xmm12
@@ -7088,8 +7088,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm6, %xmm1
     vmovdqa %xmm3, %xmm6
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_zen3_msg169
-.Lhiae_aesni_zen3_fin6_178:
+    jmp .Lhiae_aesni_znver3_msg169
+.Lhiae_aesni_znver3_fin6_178:
     vmovdqu 144(%rsp), %xmm6
     vmovdqu 160(%rsp), %xmm9
     vmovdqu 176(%rsp), %xmm12
@@ -7114,8 +7114,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm3, %xmm5
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_zen3_msg169
-.Lhiae_aesni_zen3_fin7_179:
+    jmp .Lhiae_aesni_znver3_msg169
+.Lhiae_aesni_znver3_fin7_179:
     vmovdqu 160(%rsp), %xmm7
     vmovdqu 176(%rsp), %xmm10
     vmovdqu 192(%rsp), %xmm12
@@ -7138,8 +7138,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_zen3_msg169
-.Lhiae_aesni_zen3_fin8_180:
+    jmp .Lhiae_aesni_znver3_msg169
+.Lhiae_aesni_znver3_fin8_180:
     vmovdqu 176(%rsp), %xmm0
     vmovdqu 192(%rsp), %xmm11
     vmovdqu 208(%rsp), %xmm12
@@ -7152,8 +7152,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqu %xmm13, 96(%rsp)
     vmovdqu %xmm14, 112(%rsp)
     vmovdqu %xmm15, 128(%rsp)
-    jmp .Lhiae_aesni_zen3_msg169
-.Lhiae_aesni_zen3_fin9_181:
+    jmp .Lhiae_aesni_znver3_msg169
+.Lhiae_aesni_znver3_fin9_181:
     vmovdqu 192(%rsp), %xmm1
     vmovdqu 208(%rsp), %xmm8
     vmovdqu 224(%rsp), %xmm12
@@ -7176,8 +7176,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm6, %xmm5
     vmovdqa %xmm7, %xmm6
     vmovdqa %xmm0, %xmm7
-    jmp .Lhiae_aesni_zen3_msg169
-.Lhiae_aesni_zen3_fin10_182:
+    jmp .Lhiae_aesni_znver3_msg169
+.Lhiae_aesni_znver3_fin10_182:
     vmovdqu 208(%rsp), %xmm2
     vmovdqu 224(%rsp), %xmm9
     vmovdqu 240(%rsp), %xmm12
@@ -7202,8 +7202,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm7, %xmm5
     vmovdqa %xmm1, %xmm7
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_zen3_msg169
-.Lhiae_aesni_zen3_fin11_183:
+    jmp .Lhiae_aesni_znver3_msg169
+.Lhiae_aesni_znver3_fin11_183:
     vmovdqu 224(%rsp), %xmm3
     vmovdqu 240(%rsp), %xmm10
     vmovdqu 0(%rsp), %xmm12
@@ -7226,8 +7226,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm2, %xmm7
     vmovdqa %xmm5, %xmm2
     vmovdqa %xmm0, %xmm5
-    jmp .Lhiae_aesni_zen3_msg169
-.Lhiae_aesni_zen3_fin12_184:
+    jmp .Lhiae_aesni_znver3_msg169
+.Lhiae_aesni_znver3_fin12_184:
     vmovdqu 240(%rsp), %xmm4
     vmovdqu 0(%rsp), %xmm11
     vmovdqu 16(%rsp), %xmm12
@@ -7250,8 +7250,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm7, %xmm0
     vmovdqa %xmm3, %xmm7
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_zen3_msg169
-.Lhiae_aesni_zen3_fin13_185:
+    jmp .Lhiae_aesni_znver3_msg169
+.Lhiae_aesni_znver3_fin13_185:
     vmovdqu 0(%rsp), %xmm5
     vmovdqu 16(%rsp), %xmm8
     vmovdqu 32(%rsp), %xmm12
@@ -7274,8 +7274,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm6, %xmm1
     vmovdqa %xmm3, %xmm6
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_zen3_msg169
-.Lhiae_aesni_zen3_fin14_186:
+    jmp .Lhiae_aesni_znver3_msg169
+.Lhiae_aesni_znver3_fin14_186:
     vmovdqu 16(%rsp), %xmm6
     vmovdqu 32(%rsp), %xmm9
     vmovdqu 48(%rsp), %xmm12
@@ -7300,8 +7300,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm3, %xmm5
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_zen3_msg169
-.Lhiae_aesni_zen3_fin15_187:
+    jmp .Lhiae_aesni_znver3_msg169
+.Lhiae_aesni_znver3_fin15_187:
     vmovdqu 32(%rsp), %xmm7
     vmovdqu 48(%rsp), %xmm10
     vmovdqu 64(%rsp), %xmm12
@@ -7324,16 +7324,16 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_zen3_msg169
-.Lhiae_aesni_zen3_msg169:
+    jmp .Lhiae_aesni_znver3_msg169
+.Lhiae_aesni_znver3_msg169:
     mov %rsi, %rcx
     test %rcx, %rcx
-    jz .Lhiae_aesni_zen3_final168
+    jz .Lhiae_aesni_znver3_final168
     mov %rcx, %rax
     shr $8, %rax
-    jz .Lhiae_aesni_zen3_tail203
+    jz .Lhiae_aesni_znver3_tail203
     .p2align 5
-.Lhiae_aesni_zen3_loop204:
+.Lhiae_aesni_znver3_loop204:
     vmovdqu 48(%rsp), %xmm11
     vpalignr $11, %xmm1, %xmm1, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -7516,26 +7516,26 @@ hiae_func hiae_k_aesni_zen3_open
     add $256, %r8
     add $256, %r9
     dec %rax
-    jnz .Lhiae_aesni_zen3_loop204
-.Lhiae_aesni_zen3_tail203:
+    jnz .Lhiae_aesni_znver3_loop204
+.Lhiae_aesni_znver3_tail203:
     mov %ecx, %r11d
     and $15, %r11d
     and $255, %ecx
     test $128, %cl
-    jnz .Lhiae_aesni_zen3_t221
+    jnz .Lhiae_aesni_znver3_t221
     test $64, %cl
-    jnz .Lhiae_aesni_zen3_t222
+    jnz .Lhiae_aesni_znver3_t222
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t223
+    jnz .Lhiae_aesni_znver3_t223
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t224
+    jnz .Lhiae_aesni_znver3_t224
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin0_205
+    jz .Lhiae_aesni_znver3_fin0_205
     lea 0(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm1, %xmm1, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -7551,9 +7551,9 @@ hiae_func hiae_k_aesni_zen3_open
     lea 0(%r9), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin1_206
-.Lhiae_aesni_zen3_t224:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin1_206
+.Lhiae_aesni_znver3_t224:
     vmovdqu 48(%rsp), %xmm11
     vpalignr $11, %xmm1, %xmm1, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -7565,12 +7565,12 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm5, %xmm0
     vpxor %xmm13, %xmm5, %xmm5
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin1_206
+    jz .Lhiae_aesni_znver3_fin1_206
     lea 16(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm2, %xmm2, %xmm12
     vpxor %xmm10, %xmm9, %xmm13
@@ -7586,9 +7586,9 @@ hiae_func hiae_k_aesni_zen3_open
     lea 16(%r9), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin2_207
-.Lhiae_aesni_zen3_t223:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin2_207
+.Lhiae_aesni_znver3_t223:
     vmovdqu 48(%rsp), %xmm11
     vpalignr $11, %xmm1, %xmm1, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -7611,14 +7611,14 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqu %xmm12, 16(%r9)
     vmovdqa %xmm2, %xmm5
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t225
+    jnz .Lhiae_aesni_znver3_t225
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin2_207
+    jz .Lhiae_aesni_znver3_fin2_207
     lea 32(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm3, %xmm3, %xmm12
     vpxor %xmm11, %xmm10, %xmm13
@@ -7634,9 +7634,9 @@ hiae_func hiae_k_aesni_zen3_open
     lea 32(%r9), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin3_208
-.Lhiae_aesni_zen3_t225:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin3_208
+.Lhiae_aesni_znver3_t225:
     vmovdqu 80(%rsp), %xmm9
     vpalignr $11, %xmm3, %xmm3, %xmm12
     vpxor %xmm11, %xmm10, %xmm13
@@ -7648,12 +7648,12 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm7, %xmm2
     vpxor %xmm13, %xmm7, %xmm7
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin3_208
+    jz .Lhiae_aesni_znver3_fin3_208
     lea 48(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm4, %xmm4, %xmm12
     vpxor %xmm8, %xmm11, %xmm13
@@ -7669,9 +7669,9 @@ hiae_func hiae_k_aesni_zen3_open
     lea 48(%r9), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin4_209
-.Lhiae_aesni_zen3_t222:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin4_209
+.Lhiae_aesni_znver3_t222:
     vmovdqu 48(%rsp), %xmm11
     vpalignr $11, %xmm1, %xmm1, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -7717,16 +7717,16 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm13, %xmm1
     vmovdqa %xmm12, %xmm2
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t226
+    jnz .Lhiae_aesni_znver3_t226
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t227
+    jnz .Lhiae_aesni_znver3_t227
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin4_209
+    jz .Lhiae_aesni_znver3_fin4_209
     lea 64(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm5, %xmm5, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -7742,9 +7742,9 @@ hiae_func hiae_k_aesni_zen3_open
     lea 64(%r9), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin5_210
-.Lhiae_aesni_zen3_t227:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin5_210
+.Lhiae_aesni_znver3_t227:
     vmovdqu 112(%rsp), %xmm11
     vpalignr $11, %xmm5, %xmm5, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -7756,12 +7756,12 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm1, %xmm4
     vpxor %xmm13, %xmm1, %xmm1
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin5_210
+    jz .Lhiae_aesni_znver3_fin5_210
     lea 80(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm6, %xmm6, %xmm12
     vpxor %xmm10, %xmm9, %xmm13
@@ -7777,9 +7777,9 @@ hiae_func hiae_k_aesni_zen3_open
     lea 80(%r9), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin6_211
-.Lhiae_aesni_zen3_t226:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin6_211
+.Lhiae_aesni_znver3_t226:
     vmovdqu 112(%rsp), %xmm11
     vpalignr $11, %xmm5, %xmm5, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -7802,14 +7802,14 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqu %xmm12, 80(%r9)
     vmovdqa %xmm6, %xmm1
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t228
+    jnz .Lhiae_aesni_znver3_t228
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin6_211
+    jz .Lhiae_aesni_znver3_fin6_211
     lea 96(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm7, %xmm7, %xmm12
     vpxor %xmm11, %xmm10, %xmm13
@@ -7825,9 +7825,9 @@ hiae_func hiae_k_aesni_zen3_open
     lea 96(%r9), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin7_212
-.Lhiae_aesni_zen3_t228:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin7_212
+.Lhiae_aesni_znver3_t228:
     vmovdqu 144(%rsp), %xmm9
     vpalignr $11, %xmm7, %xmm7, %xmm12
     vpxor %xmm11, %xmm10, %xmm13
@@ -7839,12 +7839,12 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm3, %xmm6
     vpxor %xmm13, %xmm3, %xmm3
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin7_212
+    jz .Lhiae_aesni_znver3_fin7_212
     lea 112(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm0, %xmm0, %xmm12
     vpxor %xmm8, %xmm11, %xmm13
@@ -7860,9 +7860,9 @@ hiae_func hiae_k_aesni_zen3_open
     lea 112(%r9), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin8_213
-.Lhiae_aesni_zen3_t221:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin8_213
+.Lhiae_aesni_znver3_t221:
     vmovdqu 48(%rsp), %xmm11
     vpalignr $11, %xmm1, %xmm1, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -7954,18 +7954,18 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm1, %xmm8
     vmovdqa %xmm14, %xmm1
     test $64, %cl
-    jnz .Lhiae_aesni_zen3_t229
+    jnz .Lhiae_aesni_znver3_t229
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t230
+    jnz .Lhiae_aesni_znver3_t230
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t231
+    jnz .Lhiae_aesni_znver3_t231
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin8_213
+    jz .Lhiae_aesni_znver3_fin8_213
     lea 128(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm1, %xmm1, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -7981,9 +7981,9 @@ hiae_func hiae_k_aesni_zen3_open
     lea 128(%r9), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin9_214
-.Lhiae_aesni_zen3_t231:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin9_214
+.Lhiae_aesni_znver3_t231:
     vmovdqu 176(%rsp), %xmm11
     vpalignr $11, %xmm1, %xmm1, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -7995,12 +7995,12 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm5, %xmm0
     vpxor %xmm13, %xmm5, %xmm5
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin9_214
+    jz .Lhiae_aesni_znver3_fin9_214
     lea 144(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm2, %xmm2, %xmm12
     vpxor %xmm10, %xmm9, %xmm13
@@ -8016,9 +8016,9 @@ hiae_func hiae_k_aesni_zen3_open
     lea 144(%r9), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin10_215
-.Lhiae_aesni_zen3_t230:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin10_215
+.Lhiae_aesni_znver3_t230:
     vmovdqu 176(%rsp), %xmm11
     vpalignr $11, %xmm1, %xmm1, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -8041,14 +8041,14 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqu %xmm12, 144(%r9)
     vmovdqa %xmm2, %xmm5
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t232
+    jnz .Lhiae_aesni_znver3_t232
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin10_215
+    jz .Lhiae_aesni_znver3_fin10_215
     lea 160(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm3, %xmm3, %xmm12
     vpxor %xmm11, %xmm10, %xmm13
@@ -8064,9 +8064,9 @@ hiae_func hiae_k_aesni_zen3_open
     lea 160(%r9), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin11_216
-.Lhiae_aesni_zen3_t232:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin11_216
+.Lhiae_aesni_znver3_t232:
     vmovdqu 208(%rsp), %xmm9
     vpalignr $11, %xmm3, %xmm3, %xmm12
     vpxor %xmm11, %xmm10, %xmm13
@@ -8078,12 +8078,12 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm7, %xmm2
     vpxor %xmm13, %xmm7, %xmm7
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin11_216
+    jz .Lhiae_aesni_znver3_fin11_216
     lea 176(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm4, %xmm4, %xmm12
     vpxor %xmm8, %xmm11, %xmm13
@@ -8099,9 +8099,9 @@ hiae_func hiae_k_aesni_zen3_open
     lea 176(%r9), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin12_217
-.Lhiae_aesni_zen3_t229:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin12_217
+.Lhiae_aesni_znver3_t229:
     vmovdqu 176(%rsp), %xmm11
     vpalignr $11, %xmm1, %xmm1, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -8147,16 +8147,16 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm13, %xmm1
     vmovdqa %xmm12, %xmm2
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t233
+    jnz .Lhiae_aesni_znver3_t233
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t234
+    jnz .Lhiae_aesni_znver3_t234
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin12_217
+    jz .Lhiae_aesni_znver3_fin12_217
     lea 192(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm5, %xmm5, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -8172,9 +8172,9 @@ hiae_func hiae_k_aesni_zen3_open
     lea 192(%r9), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin13_218
-.Lhiae_aesni_zen3_t234:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin13_218
+.Lhiae_aesni_znver3_t234:
     vmovdqu 240(%rsp), %xmm11
     vpalignr $11, %xmm5, %xmm5, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -8186,12 +8186,12 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm1, %xmm4
     vpxor %xmm13, %xmm1, %xmm1
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin13_218
+    jz .Lhiae_aesni_znver3_fin13_218
     lea 208(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm6, %xmm6, %xmm12
     vpxor %xmm10, %xmm9, %xmm13
@@ -8207,9 +8207,9 @@ hiae_func hiae_k_aesni_zen3_open
     lea 208(%r9), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin14_219
-.Lhiae_aesni_zen3_t233:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin14_219
+.Lhiae_aesni_znver3_t233:
     vmovdqu 240(%rsp), %xmm11
     vpalignr $11, %xmm5, %xmm5, %xmm12
     vpxor %xmm9, %xmm8, %xmm13
@@ -8232,14 +8232,14 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqu %xmm12, 208(%r9)
     vmovdqa %xmm6, %xmm1
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t235
+    jnz .Lhiae_aesni_znver3_t235
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin14_219
+    jz .Lhiae_aesni_znver3_fin14_219
     lea 224(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm7, %xmm7, %xmm12
     vpxor %xmm11, %xmm10, %xmm13
@@ -8255,9 +8255,9 @@ hiae_func hiae_k_aesni_zen3_open
     lea 224(%r9), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin15_220
-.Lhiae_aesni_zen3_t235:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin15_220
+.Lhiae_aesni_znver3_t235:
     vmovdqu 16(%rsp), %xmm9
     vpalignr $11, %xmm7, %xmm7, %xmm12
     vpxor %xmm11, %xmm10, %xmm13
@@ -8269,12 +8269,12 @@ hiae_func hiae_k_aesni_zen3_open
     vaesenc %xmm12, %xmm3, %xmm6
     vpxor %xmm13, %xmm3, %xmm3
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin15_220
+    jz .Lhiae_aesni_znver3_fin15_220
     lea 240(%r8), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
-    lea .Lhiae_aesni_zen3_keep+16(%rip), %rax
+    lea .Lhiae_aesni_znver3_keep+16(%rip), %rax
     sub %r11, %rax
     vpalignr $11, %xmm0, %xmm0, %xmm12
     vpxor %xmm8, %xmm11, %xmm13
@@ -8290,11 +8290,11 @@ hiae_func hiae_k_aesni_zen3_open
     lea 240(%r9), %r10
     vmovq %xmm15, %rax
     vpextrq $1, %xmm15, %rdx
-    call .Lhiae_aesni_zen3_stp
-    jmp .Lhiae_aesni_zen3_fin0_205
-.Lhiae_aesni_zen3_fin0_205:
-    jmp .Lhiae_aesni_zen3_final168
-.Lhiae_aesni_zen3_fin1_206:
+    call .Lhiae_aesni_znver3_stp
+    jmp .Lhiae_aesni_znver3_fin0_205
+.Lhiae_aesni_znver3_fin0_205:
+    jmp .Lhiae_aesni_znver3_final168
+.Lhiae_aesni_znver3_fin1_206:
     vmovdqu 64(%rsp), %xmm1
     vmovdqu 80(%rsp), %xmm8
     vmovdqu 96(%rsp), %xmm12
@@ -8317,8 +8317,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm6, %xmm5
     vmovdqa %xmm7, %xmm6
     vmovdqa %xmm0, %xmm7
-    jmp .Lhiae_aesni_zen3_final168
-.Lhiae_aesni_zen3_fin2_207:
+    jmp .Lhiae_aesni_znver3_final168
+.Lhiae_aesni_znver3_fin2_207:
     vmovdqu 80(%rsp), %xmm2
     vmovdqu 96(%rsp), %xmm9
     vmovdqu 112(%rsp), %xmm12
@@ -8343,8 +8343,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm7, %xmm5
     vmovdqa %xmm1, %xmm7
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_zen3_final168
-.Lhiae_aesni_zen3_fin3_208:
+    jmp .Lhiae_aesni_znver3_final168
+.Lhiae_aesni_znver3_fin3_208:
     vmovdqu 96(%rsp), %xmm3
     vmovdqu 112(%rsp), %xmm10
     vmovdqu 128(%rsp), %xmm12
@@ -8367,8 +8367,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm2, %xmm7
     vmovdqa %xmm5, %xmm2
     vmovdqa %xmm0, %xmm5
-    jmp .Lhiae_aesni_zen3_final168
-.Lhiae_aesni_zen3_fin4_209:
+    jmp .Lhiae_aesni_znver3_final168
+.Lhiae_aesni_znver3_fin4_209:
     vmovdqu 112(%rsp), %xmm4
     vmovdqu 128(%rsp), %xmm11
     vmovdqu 144(%rsp), %xmm12
@@ -8391,8 +8391,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm7, %xmm0
     vmovdqa %xmm3, %xmm7
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_zen3_final168
-.Lhiae_aesni_zen3_fin5_210:
+    jmp .Lhiae_aesni_znver3_final168
+.Lhiae_aesni_znver3_fin5_210:
     vmovdqu 128(%rsp), %xmm5
     vmovdqu 144(%rsp), %xmm8
     vmovdqu 160(%rsp), %xmm12
@@ -8415,8 +8415,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm6, %xmm1
     vmovdqa %xmm3, %xmm6
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_zen3_final168
-.Lhiae_aesni_zen3_fin6_211:
+    jmp .Lhiae_aesni_znver3_final168
+.Lhiae_aesni_znver3_fin6_211:
     vmovdqu 144(%rsp), %xmm6
     vmovdqu 160(%rsp), %xmm9
     vmovdqu 176(%rsp), %xmm12
@@ -8441,8 +8441,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm3, %xmm5
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_zen3_final168
-.Lhiae_aesni_zen3_fin7_212:
+    jmp .Lhiae_aesni_znver3_final168
+.Lhiae_aesni_znver3_fin7_212:
     vmovdqu 160(%rsp), %xmm7
     vmovdqu 176(%rsp), %xmm10
     vmovdqu 192(%rsp), %xmm12
@@ -8465,8 +8465,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_zen3_final168
-.Lhiae_aesni_zen3_fin8_213:
+    jmp .Lhiae_aesni_znver3_final168
+.Lhiae_aesni_znver3_fin8_213:
     vmovdqu 176(%rsp), %xmm0
     vmovdqu 192(%rsp), %xmm11
     vmovdqu 208(%rsp), %xmm12
@@ -8479,8 +8479,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqu %xmm13, 96(%rsp)
     vmovdqu %xmm14, 112(%rsp)
     vmovdqu %xmm15, 128(%rsp)
-    jmp .Lhiae_aesni_zen3_final168
-.Lhiae_aesni_zen3_fin9_214:
+    jmp .Lhiae_aesni_znver3_final168
+.Lhiae_aesni_znver3_fin9_214:
     vmovdqu 192(%rsp), %xmm1
     vmovdqu 208(%rsp), %xmm8
     vmovdqu 224(%rsp), %xmm12
@@ -8503,8 +8503,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm6, %xmm5
     vmovdqa %xmm7, %xmm6
     vmovdqa %xmm0, %xmm7
-    jmp .Lhiae_aesni_zen3_final168
-.Lhiae_aesni_zen3_fin10_215:
+    jmp .Lhiae_aesni_znver3_final168
+.Lhiae_aesni_znver3_fin10_215:
     vmovdqu 208(%rsp), %xmm2
     vmovdqu 224(%rsp), %xmm9
     vmovdqu 240(%rsp), %xmm12
@@ -8529,8 +8529,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm7, %xmm5
     vmovdqa %xmm1, %xmm7
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_zen3_final168
-.Lhiae_aesni_zen3_fin11_216:
+    jmp .Lhiae_aesni_znver3_final168
+.Lhiae_aesni_znver3_fin11_216:
     vmovdqu 224(%rsp), %xmm3
     vmovdqu 240(%rsp), %xmm10
     vmovdqu 0(%rsp), %xmm12
@@ -8553,8 +8553,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm2, %xmm7
     vmovdqa %xmm5, %xmm2
     vmovdqa %xmm0, %xmm5
-    jmp .Lhiae_aesni_zen3_final168
-.Lhiae_aesni_zen3_fin12_217:
+    jmp .Lhiae_aesni_znver3_final168
+.Lhiae_aesni_znver3_fin12_217:
     vmovdqu 240(%rsp), %xmm4
     vmovdqu 0(%rsp), %xmm11
     vmovdqu 16(%rsp), %xmm12
@@ -8577,8 +8577,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm7, %xmm0
     vmovdqa %xmm3, %xmm7
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_zen3_final168
-.Lhiae_aesni_zen3_fin13_218:
+    jmp .Lhiae_aesni_znver3_final168
+.Lhiae_aesni_znver3_fin13_218:
     vmovdqu 0(%rsp), %xmm5
     vmovdqu 16(%rsp), %xmm8
     vmovdqu 32(%rsp), %xmm12
@@ -8601,8 +8601,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm6, %xmm1
     vmovdqa %xmm3, %xmm6
     vmovdqa %xmm0, %xmm3
-    jmp .Lhiae_aesni_zen3_final168
-.Lhiae_aesni_zen3_fin14_219:
+    jmp .Lhiae_aesni_znver3_final168
+.Lhiae_aesni_znver3_fin14_219:
     vmovdqu 16(%rsp), %xmm6
     vmovdqu 32(%rsp), %xmm9
     vmovdqu 48(%rsp), %xmm12
@@ -8627,8 +8627,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm3, %xmm5
     vmovdqa %xmm1, %xmm3
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_zen3_final168
-.Lhiae_aesni_zen3_fin15_220:
+    jmp .Lhiae_aesni_znver3_final168
+.Lhiae_aesni_znver3_fin15_220:
     vmovdqu 32(%rsp), %xmm7
     vmovdqu 48(%rsp), %xmm10
     vmovdqu 64(%rsp), %xmm12
@@ -8651,8 +8651,8 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqa %xmm2, %xmm3
     vmovdqa %xmm1, %xmm2
     vmovdqa %xmm0, %xmm1
-    jmp .Lhiae_aesni_zen3_final168
-.Lhiae_aesni_zen3_final168:
+    jmp .Lhiae_aesni_znver3_final168
+.Lhiae_aesni_znver3_final168:
     shl $3, %rdi
     shl $3, %rsi
     vmovq %rdi, %xmm15
@@ -8808,29 +8808,29 @@ hiae_func hiae_k_aesni_zen3_open
     vmovdqu %xmm0, (%rax)
     add $264, %rsp
     ret
-hiae_endfunc hiae_k_aesni_zen3_open
+hiae_endfunc hiae_k_aesni_znver3_open
 
-hiae_func hiae_k_aesni_zen3_mac
+hiae_func hiae_k_aesni_znver3_mac
     sub $264, %rsp
-    vmovdqu .Lhiae_aesni_zen3_c0(%rip), %xmm0
+    vmovdqu .Lhiae_aesni_znver3_c0(%rip), %xmm0
     vmovdqu 0(%rdi), %xmm1
     vmovdqu 0(%rsi), %xmm3
     vmovdqu 16(%rdi), %xmm4
     vmovdqu 16(%rdi), %xmm14
-    vmovdqu .Lhiae_aesni_zen3_c0(%rip), %xmm2
-    vmovdqu .Lhiae_aesni_zen3_c1(%rip), %xmm7
-    vmovdqu .Lhiae_aesni_zen3_c1(%rip), %xmm12
+    vmovdqu .Lhiae_aesni_znver3_c0(%rip), %xmm2
+    vmovdqu .Lhiae_aesni_znver3_c1(%rip), %xmm7
+    vmovdqu .Lhiae_aesni_znver3_c1(%rip), %xmm12
     vpxor %xmm1, %xmm0, %xmm11
     vaesenc 0(%rdi), %xmm11, %xmm0
     vpxor 0(%rdi), %xmm3, %xmm3
     vaesenc %xmm0, %xmm14, %xmm0
     vaesenc 16(%rdi), %xmm11, %xmm14
-    vpxor .Lhiae_aesni_zen3_c3(%rip), %xmm14, %xmm1
+    vpxor .Lhiae_aesni_znver3_c3(%rip), %xmm14, %xmm1
     vmovdqu 16(%rdi), %xmm6
     vpxor %xmm3, %xmm2, %xmm14
-    vmovdqu .Lhiae_aesni_zen3_c4(%rip), %xmm15
+    vmovdqu .Lhiae_aesni_znver3_c4(%rip), %xmm15
     vaesenc 0(%rdi), %xmm14, %xmm13
-    vpxor .Lhiae_aesni_zen3_c4(%rip), %xmm13, %xmm2
+    vpxor .Lhiae_aesni_znver3_c4(%rip), %xmm13, %xmm2
     vpxor %xmm4, %xmm3, %xmm3
     vpxor 0(%rdi), %xmm7, %xmm7
     vaesenc 16(%rdi), %xmm3, %xmm3
@@ -8857,11 +8857,11 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm14, %xmm10, %xmm13
     vaesenc 16(%rdi), %xmm11, %xmm14
     vaesenc %xmm14, %xmm8, %xmm11
-    vmovdqu .Lhiae_aesni_zen3_c5(%rip), %xmm12
+    vmovdqu .Lhiae_aesni_znver3_c5(%rip), %xmm12
     vpxor 0(%rdi), %xmm12, %xmm12
     vaesenc %xmm12, %xmm9, %xmm12
     vpxor 0(%rdi), %xmm15, %xmm14
-    vmovdqu .Lhiae_aesni_zen3_c2(%rip), %xmm15
+    vmovdqu .Lhiae_aesni_znver3_c2(%rip), %xmm15
     vaesenc %xmm14, %xmm11, %xmm14
     vpxor %xmm0, %xmm15, %xmm15
     vaesenc 16(%rdi), %xmm15, %xmm15
@@ -8928,12 +8928,12 @@ hiae_func hiae_k_aesni_zen3_mac
     vmovdqu %xmm8, 128(%rsp)
     mov %rcx, %rdi
     test %rcx, %rcx
-    jz .Lhiae_aesni_zen3_final236
+    jz .Lhiae_aesni_znver3_final236
     mov %rcx, %rax
     shr $8, %rax
-    jz .Lhiae_aesni_zen3_tail238
+    jz .Lhiae_aesni_znver3_tail238
     .p2align 5
-.Lhiae_aesni_zen3_loop239:
+.Lhiae_aesni_znver3_loop239:
     vmovdqu 0(%rdx), %xmm7
     vpxor %xmm1, %xmm0, %xmm0
     vaesenc %xmm7, %xmm0, %xmm0
@@ -9048,23 +9048,23 @@ hiae_func hiae_k_aesni_zen3_mac
     vmovdqu 48(%rsp), %xmm3
     add $256, %rdx
     dec %rax
-    jnz .Lhiae_aesni_zen3_loop239
-.Lhiae_aesni_zen3_tail238:
+    jnz .Lhiae_aesni_znver3_loop239
+.Lhiae_aesni_znver3_tail238:
     mov %ecx, %r11d
     and $15, %r11d
     and $255, %ecx
     test $128, %cl
-    jnz .Lhiae_aesni_zen3_t256
+    jnz .Lhiae_aesni_znver3_t256
     test $64, %cl
-    jnz .Lhiae_aesni_zen3_t257
+    jnz .Lhiae_aesni_znver3_t257
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t258
+    jnz .Lhiae_aesni_znver3_t258
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t259
+    jnz .Lhiae_aesni_znver3_t259
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin0_240
+    jz .Lhiae_aesni_znver3_fin0_240
     lea 0(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm7
     vpinsrq $1, %rdx, %xmm7, %xmm7
     vpxor %xmm1, %xmm0, %xmm8
@@ -9072,8 +9072,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm7, %xmm8, %xmm8
     vaesenc %xmm8, %xmm13, %xmm0
     vpxor %xmm7, %xmm13, %xmm13
-    jmp .Lhiae_aesni_zen3_fin1_241
-.Lhiae_aesni_zen3_t259:
+    jmp .Lhiae_aesni_znver3_fin1_241
+.Lhiae_aesni_znver3_t259:
     vmovdqu 0(%rdx), %xmm7
     vpxor %xmm1, %xmm0, %xmm8
     vaesenc %xmm7, %xmm8, %xmm8
@@ -9081,9 +9081,9 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm8, %xmm13, %xmm0
     vpxor %xmm7, %xmm13, %xmm13
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin1_241
+    jz .Lhiae_aesni_znver3_fin1_241
     lea 16(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm7
     vpinsrq $1, %rdx, %xmm7, %xmm7
     vpxor %xmm2, %xmm1, %xmm8
@@ -9091,8 +9091,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm7, %xmm8, %xmm8
     vaesenc %xmm8, %xmm14, %xmm1
     vpxor %xmm7, %xmm14, %xmm14
-    jmp .Lhiae_aesni_zen3_fin2_242
-.Lhiae_aesni_zen3_t258:
+    jmp .Lhiae_aesni_znver3_fin2_242
+.Lhiae_aesni_znver3_t258:
     vmovdqu 0(%rdx), %xmm7
     vpxor %xmm1, %xmm0, %xmm8
     vaesenc %xmm7, %xmm8, %xmm8
@@ -9106,11 +9106,11 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm8, %xmm14, %xmm1
     vpxor %xmm7, %xmm14, %xmm14
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t260
+    jnz .Lhiae_aesni_znver3_t260
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin2_242
+    jz .Lhiae_aesni_znver3_fin2_242
     lea 32(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm7
     vpinsrq $1, %rdx, %xmm7, %xmm7
     vpxor %xmm3, %xmm2, %xmm8
@@ -9118,8 +9118,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm7, %xmm8, %xmm8
     vaesenc %xmm8, %xmm15, %xmm2
     vpxor %xmm7, %xmm15, %xmm15
-    jmp .Lhiae_aesni_zen3_fin3_243
-.Lhiae_aesni_zen3_t260:
+    jmp .Lhiae_aesni_znver3_fin3_243
+.Lhiae_aesni_znver3_t260:
     vmovdqu 32(%rdx), %xmm7
     vpxor %xmm3, %xmm2, %xmm8
     vaesenc %xmm7, %xmm8, %xmm8
@@ -9127,9 +9127,9 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm8, %xmm15, %xmm2
     vpxor %xmm7, %xmm15, %xmm15
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin3_243
+    jz .Lhiae_aesni_znver3_fin3_243
     lea 48(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm7
     vpinsrq $1, %rdx, %xmm7, %xmm7
     vpxor %xmm4, %xmm3, %xmm3
@@ -9141,8 +9141,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm11, %xmm0, %xmm3
     vpxor %xmm7, %xmm0, %xmm0
     vmovdqu 112(%rsp), %xmm7
-    jmp .Lhiae_aesni_zen3_fin4_244
-.Lhiae_aesni_zen3_t257:
+    jmp .Lhiae_aesni_znver3_fin4_244
+.Lhiae_aesni_znver3_t257:
     vmovdqu 0(%rdx), %xmm7
     vpxor %xmm1, %xmm0, %xmm0
     vaesenc %xmm7, %xmm0, %xmm0
@@ -9172,13 +9172,13 @@ hiae_func hiae_k_aesni_zen3_mac
     vpxor %xmm7, %xmm0, %xmm0
     vmovdqu 112(%rsp), %xmm7
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t261
+    jnz .Lhiae_aesni_znver3_t261
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t262
+    jnz .Lhiae_aesni_znver3_t262
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin4_244
+    jz .Lhiae_aesni_znver3_fin4_244
     lea 64(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm11
     vpinsrq $1, %rdx, %xmm11, %xmm11
     vpxor %xmm5, %xmm4, %xmm12
@@ -9186,8 +9186,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm11, %xmm12, %xmm12
     vaesenc %xmm12, %xmm1, %xmm4
     vpxor %xmm11, %xmm1, %xmm1
-    jmp .Lhiae_aesni_zen3_fin5_245
-.Lhiae_aesni_zen3_t262:
+    jmp .Lhiae_aesni_znver3_fin5_245
+.Lhiae_aesni_znver3_t262:
     vmovdqu 64(%rdx), %xmm11
     vpxor %xmm5, %xmm4, %xmm12
     vaesenc %xmm11, %xmm12, %xmm12
@@ -9195,9 +9195,9 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm12, %xmm1, %xmm4
     vpxor %xmm11, %xmm1, %xmm1
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin5_245
+    jz .Lhiae_aesni_znver3_fin5_245
     lea 80(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm11
     vpinsrq $1, %rdx, %xmm11, %xmm11
     vpxor %xmm6, %xmm5, %xmm12
@@ -9205,8 +9205,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm11, %xmm12, %xmm12
     vaesenc %xmm12, %xmm2, %xmm5
     vpxor %xmm11, %xmm2, %xmm2
-    jmp .Lhiae_aesni_zen3_fin6_246
-.Lhiae_aesni_zen3_t261:
+    jmp .Lhiae_aesni_znver3_fin6_246
+.Lhiae_aesni_znver3_t261:
     vmovdqu 64(%rdx), %xmm11
     vpxor %xmm5, %xmm4, %xmm12
     vaesenc %xmm11, %xmm12, %xmm12
@@ -9220,11 +9220,11 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm12, %xmm2, %xmm5
     vpxor %xmm11, %xmm2, %xmm2
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t263
+    jnz .Lhiae_aesni_znver3_t263
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin6_246
+    jz .Lhiae_aesni_znver3_fin6_246
     lea 96(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm11
     vpinsrq $1, %rdx, %xmm11, %xmm11
     vpxor %xmm7, %xmm6, %xmm12
@@ -9232,8 +9232,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm11, %xmm12, %xmm12
     vaesenc %xmm12, %xmm3, %xmm6
     vpxor %xmm11, %xmm3, %xmm3
-    jmp .Lhiae_aesni_zen3_fin7_247
-.Lhiae_aesni_zen3_t263:
+    jmp .Lhiae_aesni_znver3_fin7_247
+.Lhiae_aesni_znver3_t263:
     vmovdqu 96(%rdx), %xmm11
     vpxor %xmm7, %xmm6, %xmm12
     vaesenc %xmm11, %xmm12, %xmm12
@@ -9241,9 +9241,9 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm12, %xmm3, %xmm6
     vpxor %xmm11, %xmm3, %xmm3
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin7_247
+    jz .Lhiae_aesni_znver3_fin7_247
     lea 112(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm11
     vpinsrq $1, %rdx, %xmm11, %xmm11
     vpxor %xmm8, %xmm7, %xmm7
@@ -9255,8 +9255,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm15, %xmm4, %xmm7
     vpxor %xmm11, %xmm4, %xmm4
     vmovdqu 176(%rsp), %xmm11
-    jmp .Lhiae_aesni_zen3_fin8_248
-.Lhiae_aesni_zen3_t256:
+    jmp .Lhiae_aesni_znver3_fin8_248
+.Lhiae_aesni_znver3_t256:
     vmovdqu 0(%rdx), %xmm7
     vpxor %xmm1, %xmm0, %xmm0
     vaesenc %xmm7, %xmm0, %xmm0
@@ -9314,15 +9314,15 @@ hiae_func hiae_k_aesni_zen3_mac
     vpxor %xmm11, %xmm4, %xmm4
     vmovdqu 176(%rsp), %xmm11
     test $64, %cl
-    jnz .Lhiae_aesni_zen3_t264
+    jnz .Lhiae_aesni_znver3_t264
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t265
+    jnz .Lhiae_aesni_znver3_t265
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t266
+    jnz .Lhiae_aesni_znver3_t266
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin8_248
+    jz .Lhiae_aesni_znver3_fin8_248
     lea 128(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm9, %xmm8, %xmm0
@@ -9330,8 +9330,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm15, %xmm0, %xmm0
     vaesenc %xmm0, %xmm5, %xmm8
     vpxor %xmm15, %xmm5, %xmm5
-    jmp .Lhiae_aesni_zen3_fin9_249
-.Lhiae_aesni_zen3_t266:
+    jmp .Lhiae_aesni_znver3_fin9_249
+.Lhiae_aesni_znver3_t266:
     vmovdqu 128(%rdx), %xmm0
     vpxor %xmm9, %xmm8, %xmm15
     vaesenc %xmm0, %xmm15, %xmm15
@@ -9339,9 +9339,9 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm15, %xmm5, %xmm8
     vpxor %xmm0, %xmm5, %xmm5
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin9_249
+    jz .Lhiae_aesni_znver3_fin9_249
     lea 144(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm10, %xmm9, %xmm0
@@ -9349,8 +9349,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm15, %xmm0, %xmm0
     vaesenc %xmm0, %xmm6, %xmm9
     vpxor %xmm15, %xmm6, %xmm6
-    jmp .Lhiae_aesni_zen3_fin10_250
-.Lhiae_aesni_zen3_t265:
+    jmp .Lhiae_aesni_znver3_fin10_250
+.Lhiae_aesni_znver3_t265:
     vmovdqu 128(%rdx), %xmm0
     vpxor %xmm9, %xmm8, %xmm15
     vaesenc %xmm0, %xmm15, %xmm15
@@ -9364,11 +9364,11 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm15, %xmm6, %xmm9
     vpxor %xmm0, %xmm6, %xmm6
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t267
+    jnz .Lhiae_aesni_znver3_t267
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin10_250
+    jz .Lhiae_aesni_znver3_fin10_250
     lea 160(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm11, %xmm10, %xmm0
@@ -9376,8 +9376,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm15, %xmm0, %xmm0
     vaesenc %xmm0, %xmm7, %xmm10
     vpxor %xmm15, %xmm7, %xmm7
-    jmp .Lhiae_aesni_zen3_fin11_251
-.Lhiae_aesni_zen3_t267:
+    jmp .Lhiae_aesni_znver3_fin11_251
+.Lhiae_aesni_znver3_t267:
     vmovdqu 160(%rdx), %xmm0
     vpxor %xmm11, %xmm10, %xmm15
     vaesenc %xmm0, %xmm15, %xmm15
@@ -9385,9 +9385,9 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm15, %xmm7, %xmm10
     vpxor %xmm0, %xmm7, %xmm7
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin11_251
+    jz .Lhiae_aesni_znver3_fin11_251
     lea 176(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm15
     vpinsrq $1, %rdx, %xmm15, %xmm15
     vpxor %xmm12, %xmm11, %xmm11
@@ -9399,8 +9399,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm3, %xmm8, %xmm11
     vpxor %xmm15, %xmm8, %xmm8
     vmovdqu 240(%rsp), %xmm15
-    jmp .Lhiae_aesni_zen3_fin12_252
-.Lhiae_aesni_zen3_t264:
+    jmp .Lhiae_aesni_znver3_fin12_252
+.Lhiae_aesni_znver3_t264:
     vmovdqu 128(%rdx), %xmm0
     vpxor %xmm9, %xmm8, %xmm8
     vaesenc %xmm0, %xmm8, %xmm8
@@ -9430,13 +9430,13 @@ hiae_func hiae_k_aesni_zen3_mac
     vpxor %xmm0, %xmm8, %xmm8
     vmovdqu 0(%rsp), %xmm0
     test $32, %cl
-    jnz .Lhiae_aesni_zen3_t268
+    jnz .Lhiae_aesni_znver3_t268
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t269
+    jnz .Lhiae_aesni_znver3_t269
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin12_252
+    jz .Lhiae_aesni_znver3_fin12_252
     lea 192(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm3
     vpinsrq $1, %rdx, %xmm3, %xmm3
     vpxor %xmm13, %xmm12, %xmm4
@@ -9444,8 +9444,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm3, %xmm4, %xmm4
     vaesenc %xmm4, %xmm9, %xmm12
     vpxor %xmm3, %xmm9, %xmm9
-    jmp .Lhiae_aesni_zen3_fin13_253
-.Lhiae_aesni_zen3_t269:
+    jmp .Lhiae_aesni_znver3_fin13_253
+.Lhiae_aesni_znver3_t269:
     vmovdqu 192(%rdx), %xmm3
     vpxor %xmm13, %xmm12, %xmm4
     vaesenc %xmm3, %xmm4, %xmm4
@@ -9453,9 +9453,9 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm4, %xmm9, %xmm12
     vpxor %xmm3, %xmm9, %xmm9
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin13_253
+    jz .Lhiae_aesni_znver3_fin13_253
     lea 208(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm3
     vpinsrq $1, %rdx, %xmm3, %xmm3
     vpxor %xmm14, %xmm13, %xmm4
@@ -9463,8 +9463,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm3, %xmm4, %xmm4
     vaesenc %xmm4, %xmm10, %xmm13
     vpxor %xmm3, %xmm10, %xmm10
-    jmp .Lhiae_aesni_zen3_fin14_254
-.Lhiae_aesni_zen3_t268:
+    jmp .Lhiae_aesni_znver3_fin14_254
+.Lhiae_aesni_znver3_t268:
     vmovdqu 192(%rdx), %xmm3
     vpxor %xmm13, %xmm12, %xmm4
     vaesenc %xmm3, %xmm4, %xmm4
@@ -9478,11 +9478,11 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm4, %xmm10, %xmm13
     vpxor %xmm3, %xmm10, %xmm10
     test $16, %cl
-    jnz .Lhiae_aesni_zen3_t270
+    jnz .Lhiae_aesni_znver3_t270
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin14_254
+    jz .Lhiae_aesni_znver3_fin14_254
     lea 224(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm3
     vpinsrq $1, %rdx, %xmm3, %xmm3
     vpxor %xmm15, %xmm14, %xmm4
@@ -9490,8 +9490,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm3, %xmm4, %xmm4
     vaesenc %xmm4, %xmm11, %xmm14
     vpxor %xmm3, %xmm11, %xmm11
-    jmp .Lhiae_aesni_zen3_fin15_255
-.Lhiae_aesni_zen3_t270:
+    jmp .Lhiae_aesni_znver3_fin15_255
+.Lhiae_aesni_znver3_t270:
     vmovdqu 224(%rdx), %xmm3
     vpxor %xmm15, %xmm14, %xmm4
     vaesenc %xmm3, %xmm4, %xmm4
@@ -9499,9 +9499,9 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm4, %xmm11, %xmm14
     vpxor %xmm3, %xmm11, %xmm11
     test %r11d, %r11d
-    jz .Lhiae_aesni_zen3_fin15_255
+    jz .Lhiae_aesni_znver3_fin15_255
     lea 240(%rdx), %r10
-    call .Lhiae_aesni_zen3_ldp
+    call .Lhiae_aesni_znver3_ldp
     vmovq %rax, %xmm3
     vpinsrq $1, %rdx, %xmm3, %xmm3
     vpxor %xmm0, %xmm15, %xmm15
@@ -9513,10 +9513,10 @@ hiae_func hiae_k_aesni_zen3_mac
     vaesenc %xmm7, %xmm12, %xmm15
     vpxor %xmm3, %xmm12, %xmm12
     vmovdqu 48(%rsp), %xmm3
-    jmp .Lhiae_aesni_zen3_fin0_240
-.Lhiae_aesni_zen3_fin0_240:
-    jmp .Lhiae_aesni_zen3_final236
-.Lhiae_aesni_zen3_fin1_241:
+    jmp .Lhiae_aesni_znver3_fin0_240
+.Lhiae_aesni_znver3_fin0_240:
+    jmp .Lhiae_aesni_znver3_final236
+.Lhiae_aesni_znver3_fin1_241:
     vmovdqu 112(%rsp), %xmm7
     vmovdqu 128(%rsp), %xmm8
     vmovdqu %xmm8, 112(%rsp)
@@ -9535,8 +9535,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vmovdqa %xmm5, %xmm4
     vmovdqa %xmm6, %xmm5
     vmovdqa %xmm7, %xmm6
-    jmp .Lhiae_aesni_zen3_final236
-.Lhiae_aesni_zen3_fin2_242:
+    jmp .Lhiae_aesni_znver3_final236
+.Lhiae_aesni_znver3_fin2_242:
     vmovdqu 112(%rsp), %xmm7
     vmovdqu 128(%rsp), %xmm8
     vmovdqu %xmm9, 112(%rsp)
@@ -9555,8 +9555,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vmovdqa %xmm3, %xmm1
     vmovdqa %xmm5, %xmm3
     vmovdqa %xmm7, %xmm5
-    jmp .Lhiae_aesni_zen3_final236
-.Lhiae_aesni_zen3_fin3_243:
+    jmp .Lhiae_aesni_znver3_final236
+.Lhiae_aesni_znver3_fin3_243:
     vmovdqu 112(%rsp), %xmm7
     vmovdqu 128(%rsp), %xmm8
     vmovdqu %xmm10, 112(%rsp)
@@ -9575,8 +9575,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vmovdqa %xmm2, %xmm15
     vmovdqa %xmm5, %xmm2
     vmovdqa %xmm8, %xmm5
-    jmp .Lhiae_aesni_zen3_final236
-.Lhiae_aesni_zen3_fin4_244:
+    jmp .Lhiae_aesni_znver3_final236
+.Lhiae_aesni_znver3_fin4_244:
     vmovdqu 176(%rsp), %xmm11
     vmovdqu 192(%rsp), %xmm12
     vmovdqu %xmm11, 112(%rsp)
@@ -9597,8 +9597,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vmovdqa %xmm14, %xmm10
     vmovdqa %xmm2, %xmm14
     vmovdqa %xmm7, %xmm2
-    jmp .Lhiae_aesni_zen3_final236
-.Lhiae_aesni_zen3_fin5_245:
+    jmp .Lhiae_aesni_znver3_final236
+.Lhiae_aesni_znver3_fin5_245:
     vmovdqu 176(%rsp), %xmm11
     vmovdqu 192(%rsp), %xmm12
     vmovdqu %xmm12, 112(%rsp)
@@ -9617,8 +9617,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vmovdqa %xmm14, %xmm9
     vmovdqa %xmm3, %xmm14
     vmovdqa %xmm8, %xmm3
-    jmp .Lhiae_aesni_zen3_final236
-.Lhiae_aesni_zen3_fin6_246:
+    jmp .Lhiae_aesni_znver3_final236
+.Lhiae_aesni_znver3_fin6_246:
     vmovdqu 176(%rsp), %xmm11
     vmovdqu 192(%rsp), %xmm12
     vmovdqu %xmm13, 112(%rsp)
@@ -9637,8 +9637,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vmovdqa %xmm11, %xmm5
     vmovdqa %xmm1, %xmm11
     vmovdqa %xmm7, %xmm1
-    jmp .Lhiae_aesni_zen3_final236
-.Lhiae_aesni_zen3_fin7_247:
+    jmp .Lhiae_aesni_znver3_final236
+.Lhiae_aesni_znver3_fin7_247:
     vmovdqu 176(%rsp), %xmm11
     vmovdqu 192(%rsp), %xmm12
     vmovdqu %xmm14, 112(%rsp)
@@ -9657,8 +9657,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vmovdqa %xmm9, %xmm2
     vmovdqa %xmm0, %xmm9
     vmovdqa %xmm7, %xmm0
-    jmp .Lhiae_aesni_zen3_final236
-.Lhiae_aesni_zen3_fin8_248:
+    jmp .Lhiae_aesni_znver3_final236
+.Lhiae_aesni_znver3_fin8_248:
     vmovdqu 240(%rsp), %xmm0
     vmovdqu 0(%rsp), %xmm15
     vmovdqu %xmm0, 112(%rsp)
@@ -9683,8 +9683,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vmovdqa %xmm14, %xmm7
     vmovdqa %xmm6, %xmm14
     vmovdqa %xmm7, %xmm6
-    jmp .Lhiae_aesni_zen3_final236
-.Lhiae_aesni_zen3_fin9_249:
+    jmp .Lhiae_aesni_znver3_final236
+.Lhiae_aesni_znver3_fin9_249:
     vmovdqu 240(%rsp), %xmm0
     vmovdqu 0(%rsp), %xmm15
     vmovdqu %xmm15, 112(%rsp)
@@ -9704,8 +9704,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vmovdqa %xmm6, %xmm13
     vmovdqa %xmm0, %xmm6
     vmovdqa %xmm7, %xmm0
-    jmp .Lhiae_aesni_zen3_final236
-.Lhiae_aesni_zen3_fin10_250:
+    jmp .Lhiae_aesni_znver3_final236
+.Lhiae_aesni_znver3_fin10_250:
     vmovdqu 240(%rsp), %xmm0
     vmovdqu 0(%rsp), %xmm15
     vmovdqu %xmm1, 112(%rsp)
@@ -9724,8 +9724,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vmovdqa %xmm3, %xmm9
     vmovdqa %xmm13, %xmm3
     vmovdqa %xmm7, %xmm13
-    jmp .Lhiae_aesni_zen3_final236
-.Lhiae_aesni_zen3_fin11_251:
+    jmp .Lhiae_aesni_znver3_final236
+.Lhiae_aesni_znver3_fin11_251:
     vmovdqu 240(%rsp), %xmm0
     vmovdqu 0(%rsp), %xmm15
     vmovdqu %xmm2, 112(%rsp)
@@ -9745,8 +9745,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vmovdqa %xmm10, %xmm15
     vmovdqa %xmm5, %xmm10
     vmovdqa %xmm7, %xmm5
-    jmp .Lhiae_aesni_zen3_final236
-.Lhiae_aesni_zen3_fin12_252:
+    jmp .Lhiae_aesni_znver3_final236
+.Lhiae_aesni_znver3_fin12_252:
     vmovdqu 48(%rsp), %xmm3
     vmovdqu 64(%rsp), %xmm4
     vmovdqu %xmm3, 112(%rsp)
@@ -9767,8 +9767,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vmovdqa %xmm6, %xmm10
     vmovdqa %xmm2, %xmm6
     vmovdqa %xmm7, %xmm2
-    jmp .Lhiae_aesni_zen3_final236
-.Lhiae_aesni_zen3_fin13_253:
+    jmp .Lhiae_aesni_znver3_final236
+.Lhiae_aesni_znver3_fin13_253:
     vmovdqu 48(%rsp), %xmm3
     vmovdqu 64(%rsp), %xmm4
     vmovdqu %xmm4, 112(%rsp)
@@ -9787,8 +9787,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vmovdqa %xmm13, %xmm0
     vmovdqa %xmm10, %xmm13
     vmovdqa %xmm7, %xmm10
-    jmp .Lhiae_aesni_zen3_final236
-.Lhiae_aesni_zen3_fin14_254:
+    jmp .Lhiae_aesni_znver3_final236
+.Lhiae_aesni_znver3_fin14_254:
     vmovdqu 48(%rsp), %xmm3
     vmovdqu 64(%rsp), %xmm4
     vmovdqu %xmm5, 112(%rsp)
@@ -9807,8 +9807,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vmovdqa %xmm11, %xmm13
     vmovdqa %xmm9, %xmm11
     vmovdqa %xmm7, %xmm9
-    jmp .Lhiae_aesni_zen3_final236
-.Lhiae_aesni_zen3_fin15_255:
+    jmp .Lhiae_aesni_znver3_final236
+.Lhiae_aesni_znver3_fin15_255:
     vmovdqu 48(%rsp), %xmm3
     vmovdqu 64(%rsp), %xmm4
     vmovdqu %xmm6, 112(%rsp)
@@ -9827,8 +9827,8 @@ hiae_func hiae_k_aesni_zen3_mac
     vmovdqa %xmm10, %xmm11
     vmovdqa %xmm9, %xmm10
     vmovdqa %xmm8, %xmm9
-    jmp .Lhiae_aesni_zen3_final236
-.Lhiae_aesni_zen3_final236:
+    jmp .Lhiae_aesni_znver3_final236
+.Lhiae_aesni_znver3_final236:
     shl $3, %rdi
     vmovq %rdi, %xmm7
     vmovdqu %xmm7, -16(%rsp)
@@ -9958,13 +9958,13 @@ hiae_func hiae_k_aesni_zen3_mac
     vmovdqu %xmm0, (%r8)
     add $264, %rsp
     ret
-hiae_endfunc hiae_k_aesni_zen3_mac
+hiae_endfunc hiae_k_aesni_znver3_mac
 
 /* Exact-length partial block I/O (1..15 bytes, length in r11d, pointer in r10).
  * ldp: rdx:rax <- bytes, zero padded; stp: bytes of rdx:rax -> memory.
  * Overlapping in-bounds accesses; clobber rax, rcx, rdx. */
     .p2align 4
-.Lhiae_aesni_zen3_ldp:
+.Lhiae_aesni_znver3_ldp:
     cmp $8, %r11d
     jb 1f
     mov (%r10), %rax
@@ -9997,7 +9997,7 @@ hiae_endfunc hiae_k_aesni_zen3_mac
 3:  movzbl (%r10), %eax
     ret
     .p2align 4
-.Lhiae_aesni_zen3_stp:
+.Lhiae_aesni_znver3_stp:
     cmp $8, %r11d
     jb 1f
     mov %rax, (%r10)
@@ -10024,26 +10024,26 @@ hiae_endfunc hiae_k_aesni_zen3_mac
 
     HIAE_RODATA
     .p2align 4
-.Lhiae_aesni_zen3_keep:
+.Lhiae_aesni_znver3_keep:
     .byte 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff
     .byte 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00
     .p2align 4
-.Lhiae_aesni_zen3_c0:
+.Lhiae_aesni_znver3_c0:
     .byte 0x32, 0x43, 0xf6, 0xa8, 0x88, 0x5a, 0x30, 0x8d, 0x31, 0x31, 0x98, 0xa2, 0xe0, 0x37, 0x07, 0x34
     .p2align 4
-.Lhiae_aesni_zen3_c1:
+.Lhiae_aesni_znver3_c1:
     .byte 0x4a, 0x40, 0x93, 0x82, 0x22, 0x99, 0xf3, 0x1d, 0x00, 0x82, 0xef, 0xa9, 0x8e, 0xc4, 0xe6, 0xc8
     .p2align 4
-.Lhiae_aesni_zen3_c2:
+.Lhiae_aesni_znver3_c2:
     .byte 0x78, 0x03, 0x65, 0x2a, 0xaa, 0xc3, 0xc3, 0x90, 0x31, 0xb3, 0x77, 0x0b, 0x6e, 0xf3, 0xe1, 0xfc
     .p2align 4
-.Lhiae_aesni_zen3_c3:
+.Lhiae_aesni_znver3_c3:
     .byte 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63, 0x63
     .p2align 4
-.Lhiae_aesni_zen3_c4:
+.Lhiae_aesni_znver3_c4:
     .byte 0x54, 0x54, 0xa8, 0x7f, 0xe9, 0x80, 0x1e, 0xab, 0xaf, 0x6a, 0xf0, 0xd2, 0xad, 0x30, 0xc5, 0xb9
     .p2align 4
-.Lhiae_aesni_zen3_c5:
+.Lhiae_aesni_znver3_c5:
     .byte 0xa9, 0x83, 0xbe, 0x9b, 0x95, 0x2f, 0xb2, 0x15, 0x9a, 0x80, 0x2b, 0x36, 0xf7, 0xcf, 0x64, 0x92
 #endif
 HIAE_ASM_FILE_END

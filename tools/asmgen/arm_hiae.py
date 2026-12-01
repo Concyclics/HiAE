@@ -390,8 +390,8 @@ class Core:
     def __init__(self, name, ident, eor3, inorder, group=1, pair_ldst=False, wf_eor3=True,
                  dec_variant='plain', fold_absorb=False, dloads=None,
                  families='HIAE_KFAM_ARM_SHA3', features='HIAE_FEAT_NEON_SHA3', doc=''):
-        self.name = name          # e.g. "arm-m4"
-        self.ident = ident        # e.g. "arm_m4"
+        self.name = name          # e.g. "arm-apple-m4"
+        self.ident = ident        # e.g. "arm_apple_m4"
         self.eor3 = eor3
         self.inorder = inorder    # static scheduling for in-order dual issue (A55 model)
         self.dloads = inorder if dloads is None else dloads  # 64-bit loads + INS

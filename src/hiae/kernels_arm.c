@@ -5,12 +5,12 @@
  * a set lists the backends it may serve in its families mask, and sets that
  * use EOR3 require HIAE_FEAT_NEON_SHA3.
  *
- *   arm-m4   Apple M4 (and other Apple cores): EOR3, four SIMD pipes; the
+ *   arm-apple-m4   Apple M4 (and other Apple cores): EOR3, four SIMD pipes; the
  *            decryption recurrence enters the AES pair through its destination.
- *   arm-v3   Neoverse V3/V3AE: EOR3, two SIMD pipes, fewest vector operations.
- *   arm-a55  Cortex-A55: base ARMv8 AES only (no EOR3), statically scheduled for
+ *   arm-neoverse-v3   Neoverse V3/V3AE: EOR3, two SIMD pipes, fewest vector operations.
+ *   arm-cortex-a55  Cortex-A55: base ARMv8 AES only (no EOR3), statically scheduled for
  *            the in-order dual-issue pipeline; also serves "ARM SHA3".
- *   arm-sha3-generic / arm-generic
+ *   arm-generic+sha3 / arm-generic
  *            any other core, with / without EOR3: 128-bit loads and stores, the
  *            fewest vector operations and an in-order-friendly static schedule
  *            (the order does not matter to out-of-order cores), fused AESE/AESMC
@@ -18,55 +18,55 @@
  *
  * pick() never returns NULL: an unknown core, or a known core whose dedicated
  * set needs a missing feature, gets the generic set of the served backend.
- * Other Apple cores (M1-M3, HIAE_UARCH_APPLE) use arm-m4: like the M4 they
+ * Other Apple cores (M1-M3, HIAE_UARCH_APPLE) use arm-apple-m4: like the M4 they
  * have four 128-bit SIMD pipes, fused AESE/AESMC and EOR3, which is what
- * arm-m4's decryption recurrence relies on; its loops are otherwise the
+ * arm-apple-m4's decryption recurrence relies on; its loops are otherwise the
  * generic ones without the static schedule.
  */
 #include "HiAE_kernels.h"
 
 #ifdef HIAE_ARM_KERNELS
-HIAE_KERNEL_DECLARE(arm_m4);
-HIAE_KERNEL_DECLARE_FUSED(arm_m4);
-HIAE_KERNEL_DECLARE(arm_v3);
-HIAE_KERNEL_DECLARE_FUSED(arm_v3);
-HIAE_KERNEL_DECLARE(arm_a55);
-HIAE_KERNEL_DECLARE_FUSED(arm_a55);
-HIAE_KERNEL_DECLARE(arm_sha3_generic);
-HIAE_KERNEL_DECLARE_FUSED(arm_sha3_generic);
+HIAE_KERNEL_DECLARE(arm_apple_m4);
+HIAE_KERNEL_DECLARE_FUSED(arm_apple_m4);
+HIAE_KERNEL_DECLARE(arm_neoverse_v3);
+HIAE_KERNEL_DECLARE_FUSED(arm_neoverse_v3);
+HIAE_KERNEL_DECLARE(arm_cortex_a55);
+HIAE_KERNEL_DECLARE_FUSED(arm_cortex_a55);
+HIAE_KERNEL_DECLARE(arm_generic_sha3);
+HIAE_KERNEL_DECLARE_FUSED(arm_generic_sha3);
 HIAE_KERNEL_DECLARE(arm_generic);
 HIAE_KERNEL_DECLARE_FUSED(arm_generic);
 
-static const hiae_kernel_t hiae_kernel_arm_m4 = {
-    .name     = "arm-m4",
+static const hiae_kernel_t hiae_kernel_arm_apple_m4 = {
+    .name     = "arm-apple-m4",
     .families = HIAE_KFAM_ARM_SHA3,
     .features = HIAE_FEAT_NEON_SHA3,
-    HIAE_KERNEL_FNS(arm_m4),
-    HIAE_KERNEL_FUSED_FNS(arm_m4),
+    HIAE_KERNEL_FNS(arm_apple_m4),
+    HIAE_KERNEL_FUSED_FNS(arm_apple_m4),
 };
 
-static const hiae_kernel_t hiae_kernel_arm_v3 = {
-    .name     = "arm-v3",
+static const hiae_kernel_t hiae_kernel_arm_neoverse_v3 = {
+    .name     = "arm-neoverse-v3",
     .families = HIAE_KFAM_ARM_SHA3,
     .features = HIAE_FEAT_NEON_SHA3,
-    HIAE_KERNEL_FNS(arm_v3),
-    HIAE_KERNEL_FUSED_FNS(arm_v3),
+    HIAE_KERNEL_FNS(arm_neoverse_v3),
+    HIAE_KERNEL_FUSED_FNS(arm_neoverse_v3),
 };
 
-static const hiae_kernel_t hiae_kernel_arm_a55 = {
-    .name     = "arm-a55",
+static const hiae_kernel_t hiae_kernel_arm_cortex_a55 = {
+    .name     = "arm-cortex-a55",
     .families = HIAE_KFAM_ARM | HIAE_KFAM_ARM_SHA3,
     .features = 0,
-    HIAE_KERNEL_FNS(arm_a55),
-    HIAE_KERNEL_FUSED_FNS(arm_a55),
+    HIAE_KERNEL_FNS(arm_cortex_a55),
+    HIAE_KERNEL_FUSED_FNS(arm_cortex_a55),
 };
 
-static const hiae_kernel_t hiae_kernel_arm_sha3_generic = {
-    .name     = "arm-sha3-generic",
+static const hiae_kernel_t hiae_kernel_arm_generic_sha3 = {
+    .name     = "arm-generic+sha3",
     .families = HIAE_KFAM_ARM_SHA3,
     .features = HIAE_FEAT_NEON_SHA3,
-    HIAE_KERNEL_FNS(arm_sha3_generic),
-    HIAE_KERNEL_FUSED_FNS(arm_sha3_generic),
+    HIAE_KERNEL_FNS(arm_generic_sha3),
+    HIAE_KERNEL_FUSED_FNS(arm_generic_sha3),
 };
 
 static const hiae_kernel_t hiae_kernel_arm_generic = {
@@ -80,10 +80,10 @@ static const hiae_kernel_t hiae_kernel_arm_generic = {
 
 const hiae_kernel_t *const hiae_kernels_arm[] = {
 #ifdef HIAE_ARM_KERNELS
-    &hiae_kernel_arm_m4,
-    &hiae_kernel_arm_v3,
-    &hiae_kernel_arm_a55,
-    &hiae_kernel_arm_sha3_generic,
+    &hiae_kernel_arm_apple_m4,
+    &hiae_kernel_arm_neoverse_v3,
+    &hiae_kernel_arm_cortex_a55,
+    &hiae_kernel_arm_generic_sha3,
     &hiae_kernel_arm_generic,
 #endif
     NULL
@@ -94,15 +94,15 @@ hiae_pick_arm(enum hiae_uarch uarch, unsigned features, unsigned family)
 {
 #ifdef HIAE_ARM_KERNELS
     const int sha3 = family == HIAE_KFAM_ARM_SHA3 && (features & HIAE_FEAT_NEON_SHA3) != 0;
-    const hiae_kernel_t *generic = sha3 ? &hiae_kernel_arm_sha3_generic : &hiae_kernel_arm_generic;
+    const hiae_kernel_t *generic = sha3 ? &hiae_kernel_arm_generic_sha3 : &hiae_kernel_arm_generic;
     switch (uarch) {
     case HIAE_UARCH_APPLE_M4:
     case HIAE_UARCH_APPLE:
-        return sha3 ? &hiae_kernel_arm_m4 : generic;
+        return sha3 ? &hiae_kernel_arm_apple_m4 : generic;
     case HIAE_UARCH_NEOVERSE_V3:
-        return sha3 ? &hiae_kernel_arm_v3 : generic;
+        return sha3 ? &hiae_kernel_arm_neoverse_v3 : generic;
     case HIAE_UARCH_CORTEX_A55:
-        return &hiae_kernel_arm_a55;
+        return &hiae_kernel_arm_cortex_a55;
     default:
         return generic;
     }
