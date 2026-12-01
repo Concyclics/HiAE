@@ -18,3 +18,6 @@ __pycache__/
 
 # Local CPU optimization handoff
 /optimization/
+
+# Paper (Overleaf git clone, synced separately)
+/HiAE-paper/

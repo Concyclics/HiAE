@@ -2,7 +2,8 @@
 # Benchmark HiAE and every baseline on this machine in four modes:
 #   encryption only, decryption only, AEAD encryption (seal), AEAD decryption (open)
 # Baselines: AEGIS-128L, AEGIS-256 (libaegis), Rocca (ToSC 2021), Rocca-S (reference code),
-# AES-256-GCM / AES-256-CTR (OpenSSL), and SNOW-V-GCM / SNOW-V (Intel IPSec MB, when installed).
+# AES-256-GCM / AES-256-CTR (OpenSSL), and SNOW-V-GCM / SNOW-V (Intel IPSec MB on x86-64 when
+# installed, otherwise the built-in SIMD reference baselines/snowv, e.g. on ARM64).
 # Lengths: 64, 256, 1024, 4096, 8192, 16384, 65536 bytes.
 #
 # Steps: build bench/ (with SNOW-V if available), self tests (known answers, 1501-message round
@@ -15,9 +16,12 @@
 #   --extended       also measure AD only (empty message)
 #   --cpu N          pin to logical CPU N (Linux; default: least busy physical core)
 #   --no-pin         do not pin
-#   --snowv auto|on|off   SNOW-V via Intel IPSec MB (default auto: used if it compiles and links)
+#   --snowv MODE     SNOW-V / SNOW-V-GCM implementation: auto (default; = on): Intel IPSec MB if it
+#                    compiles and links on x86-64, else the built-in reference; ipsec: require IPSec MB;
+#                    ref: built-in reference (ARM64 NEON AES + PMULL / x86-64 AES-NI + PCLMULQDQ); off
 #   --impl NAME      force a HiAE backend (e.g. AES-NI on a VAES machine)
-#   --kernel NAME    force a HiAE kernel set (e.g. vaes-zen4) or "intrin"
+#   --kernel NAME    force a HiAE kernel set (e.g. vaes-znver4) or "intrin"
+#   --only LIST      time only these algorithms (e.g. SNOW-V-GCM) to supplement an earlier run
 #   --march M        build flavor (MARCH=M, default native)
 #   --cc CC          compiler (default cc)
 #   --tag TAG        output name prefix (default: <host>_<date>[_quick])
@@ -30,7 +34,7 @@ set -euo pipefail
 export LC_ALL=C
 
 here=$(cd "$(dirname "$0")" && pwd)
-rounds=5 time_ms=50 quick=0 extended=0 cpu=auto snowv=auto impl="" kernel="" march="" cc="" tag=""
+rounds=5 time_ms=50 quick=0 extended=0 cpu=auto snowv=auto impl="" kernel="" march="" cc="" tag="" only=""
 out_dir="$here/results"
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -43,6 +47,7 @@ while [ $# -gt 0 ]; do
     --snowv) snowv=$2; shift ;;
     --impl) impl=$2; shift ;;
     --kernel) kernel=$2; shift ;;
+    --only) only=$2; shift ;;
     --march) march=$2; shift ;;
     --cc) cc=$2; shift ;;
     --tag) tag=$2; shift ;;
@@ -63,17 +68,25 @@ make_args=()
 cc_cmd=${cc:-cc}
 
 # ---- SNOW-V (Intel IPSec MB) ---------------------------------------------------------------
-if [ "$snowv" = auto ]; then
-  probe=$(mktemp "${TMPDIR:-/tmp}/hiae_snowv_probe.XXXXXX")
-  if printf '%s\n' '#include <intel-ipsec-mb.h>' 'int main(void){IMB_MGR *m = alloc_mb_mgr(0); return m == 0;}' |
-       $cc_cmd ${SNOWV_CFLAGS:-} -x c - -o "$probe" ${SNOWV_LIBS:--lIPSec_MB} >/dev/null 2>&1; then
-    snowv=on
-  else
-    snowv=off
-  fi
-  rm -f "$probe"
-fi
-[ "$snowv" = on ] && make_args+=("SNOWV=1")
+case "$snowv" in
+  auto|on)
+    snowv=ref
+    case "$(uname -m)" in
+      x86_64|amd64)
+        probe=$(mktemp "${TMPDIR:-/tmp}/hiae_snowv_probe.XXXXXX")
+        if printf '%s\n' '#include <intel-ipsec-mb.h>' 'int main(void){IMB_MGR *m = alloc_mb_mgr(0); return m == 0;}' |
+             $cc_cmd ${SNOWV_CFLAGS:-} -x c - -o "$probe" ${SNOWV_LIBS:--lIPSec_MB} >/dev/null 2>&1; then
+          snowv=ipsec
+        else
+          echo "== Intel IPSec MB not found: SNOW-V uses the built-in reference (baselines/snowv)"
+        fi
+        rm -f "$probe" ;;
+    esac ;;
+  ipsec|ref|off) ;;
+  *) echo "--snowv must be auto, on, ipsec, ref or off" >&2; exit 2 ;;
+esac
+[ "$snowv" = ipsec ] && make_args+=("SNOWV=1")
+[ "$snowv" = ref ] && make_args+=("SNOWV=ref")
 
 # ---- build and self tests --------------------------------------------------------------------
 echo "== build (${make_args[*]+${make_args[*]}})"
@@ -84,6 +97,7 @@ run_args=(--rounds "$rounds" --time-ms "$time_ms")
 [ "$extended" = 1 ] && run_args+=(--extended)
 [ -n "$impl" ] && run_args+=(--impl "$impl")
 [ -n "$kernel" ] && run_args+=(--kernel "$kernel")
+[ -n "$only" ] && run_args+=(--only "$only")
 force_args=()
 [ -n "$impl" ] && force_args+=(--impl "$impl")
 [ -n "$kernel" ] && force_args+=(--kernel "$kernel")
@@ -156,9 +170,9 @@ detail="$out_dir/${tag}_detail.csv"
 summary="$out_dir/${tag}_summary.md"
 if command -v python3 >/dev/null 2>&1; then
   python3 "$here/tools/summarize.py" -o "$summary" "$detail"
-  if [ "$quick" = 0 ]; then
+  if [ "$quick" = 0 ] && [ -z "$only" ]; then
     collect_args=()
-    [ "$snowv" = on ] && collect_args+=(--snowv)
+    [ "$snowv" != off ] && collect_args+=(--snowv)
     if python3 "$here/tools/collect_paper.py" ${collect_args[@]+"${collect_args[@]}"} -o "$out_dir/${tag}_paper.csv" \
          "$(hostname -s 2>/dev/null || hostname)=$detail" 2>"$out_dir/${tag}_paper.err"; then
       rm -f "$out_dir/${tag}_paper.err"

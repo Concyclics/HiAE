@@ -27,7 +27,7 @@ ifeq ($(OS),Windows_NT)
 endif
 
 FLAVOR := $(subst +,_,$(MARCH))
-BIN := bin/hiae_bench_$(FLAVOR)$(if $(filter 1,$(SNOWV)),_snowv)$(EXE)
+BIN := bin/hiae_bench_$(FLAVOR)$(if $(filter 1,$(SNOWV)),_snowv)$(if $(filter ref,$(SNOWV)),_snowvref)$(EXE)
 CFLAGS ?= -std=c11 -O3 -Wall -Wextra
 DEFS := -DHIAE_BENCH_CFLAGS='"$(ARCHFLAGS)"' -DHIAE_BENCH_FLAVOR='"$(MARCH)"'
 # HiAE: the library sources (all backends, selected at runtime; HIAE_IMPL=<name> forces one)
@@ -57,9 +57,12 @@ ifeq ($(OPENSSL),auto)
   SSL_CFLAGS := $(shell sh tools/openssl.sh "$(CC)" cflags)
   SSL_LIBS := $(shell sh tools/openssl.sh "$(CC)" libs)
 endif
-# Optional single-record comparison with SNOW-V and SNOW-V-GCM (Intel IPSec MB v1.5).
+# Optional single-record comparison with SNOW-V and SNOW-V-GCM:
+#   SNOWV=1    Intel IPSec MB v1.5 (x86-64; SNOWV_CFLAGS / SNOWV_LIBS for a private install)
+#   SNOWV=ref  baselines/snowv/snowv_ref.c, SIMD code written from the ToSC 2019 specification
+#              (ARM64 NEON AES + PMULL, or x86-64 AES-NI + PCLMULQDQ), no library needed
 ifeq ($(strip $(SSL_LIBS)),)
-BIN := bin/hiae_bench_$(FLAVOR)_noopenssl$(EXE)
+BIN := bin/hiae_bench_$(FLAVOR)_noopenssl$(if $(filter ref,$(SNOWV)),_snowvref)$(EXE)
 endif
 ifeq ($(SNOWV),1)
 ifeq ($(strip $(SSL_LIBS)),)
@@ -69,6 +72,12 @@ DEFS += -DBENCH_HAVE_SNOWV
 INCLUDES += $(SNOWV_CFLAGS)
 OTHERS += baselines/snowv.c
 SNOWV_LIBS ?= -lIPSec_MB
+else ifeq ($(SNOWV),ref)
+DEFS += -DBENCH_HAVE_SNOWV
+OTHERS += baselines/snowv/snowv_ref.c
+SNOWV_LIBS :=
+else ifneq ($(strip $(SNOWV)),)
+$(error SNOWV must be 1 (Intel IPSec MB) or ref (built-in SIMD reference))
 endif
 DEPS := $(HIAE) ../include/HiAE.h $(wildcard ../src/common/*.h ../src/hiae/*.h ../src/asm/*.h) bench.c kat_vectors.h ../test/vectors/rotl40.h baselines/others.h $(OTHERS) $(wildcard baselines/libaegis/src/*/*.h baselines/rocca/*.h baselines/rocca-s/*.h)
 

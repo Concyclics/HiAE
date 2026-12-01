@@ -1,6 +1,6 @@
 # HiAE performance benchmark
 
-The harness compiles the HiAE library sources (`../src`, public API in `../include/HiAE.h`), including the per-microarchitecture assembly kernels in `../src/asm`. The library selects its backend and kernel set at runtime; `--impl NAME` (or `make ... HIAE_IMPL=NAME`) forces one of the backends in [docs/backends.md](../docs/backends.md) (the fallback backends exist only in builds whose `MARCH` lacks AES-NI + AVX, e.g. `MARCH=x86-64`), `--kernel NAME|intrin` (or `HIAE_KERNEL=...`) forces a kernel set of that backend, and the CSV `CodePath` column records what ran (for example `VAES+AVX512/vaes-zen5`). It exercises each enabled algorithm with known-answer tests, invalid-tag checks and 1,501 AEAD round trips before timing.
+The harness compiles the HiAE library sources (`../src`, public API in `../include/HiAE.h`), including the per-microarchitecture assembly kernels in `../src/asm`. The library selects its backend and kernel set at runtime; `--impl NAME` (or `make ... HIAE_IMPL=NAME`) forces one of the backends in [docs/backends.md](../docs/backends.md) (the fallback backends exist only in builds whose `MARCH` lacks AES-NI + AVX, e.g. `MARCH=x86-64`), `--kernel NAME|intrin` (or `HIAE_KERNEL=...`) forces a kernel set of that backend, and the CSV `CodePath` column records what ran (for example `VAES+AVX512/vaes-znver5`). It exercises each enabled algorithm with known-answer tests, invalid-tag checks and 1,501 AEAD round trips before timing.
 
 | Implementation | Encryption only | Decryption only | AEAD seal and open | Tag bytes |
 |---|---|---|---|---:|
@@ -10,9 +10,11 @@ The harness compiles the HiAE library sources (`../src`, public API in `../inclu
 | Rocca (ToSC 2021, `baselines/rocca`) | Initialization and encryption | Initialization and decryption | Rocca | 16 |
 | Rocca-S reference | Initialization and encryption | Initialization and decryption | Rocca-S | 32 |
 | OpenSSL EVP | AES-256-CTR | AES-256-CTR | AES-256-GCM | 16 |
-| Intel IPSec MB 1.5 (optional on x86-64) | SNOW-V | SNOW-V | SNOW-V-GCM | 16 |
+| Intel IPSec MB 1.5 (x86-64), or the built-in SIMD reference (`baselines/snowv`) | SNOW-V | SNOW-V | SNOW-V-GCM | 16 |
 
 The stream ciphers decrypt with the same keystream XOR as they encrypt; HiAE, Rocca and Rocca-S absorb the recovered plaintext, so their decryption has its own cost.
+
+SNOW-V and SNOW-V-GCM come from Intel IPSec MB 1.5 when it is installed on x86-64 (`SNOWV=1`). Elsewhere, in particular on ARM64, `baselines/snowv/snowv_ref.c` (`SNOWV=ref`) implements them from the ToSC 2019 specification with SIMD: the two LFSRs advance eight cells per step, the FSM uses AES rounds (AES-NI or AESE/AESMC), and GHASH uses PCLMULQDQ or PMULL with four-block aggregation. It reproduces the paper's SNOW-V vector, the IPSec MB SNOW-V-GCM vectors and the IPSec MB round-trip hash of the self test. `run_all.sh` picks IPSec MB when it links and the built-in code otherwise; the CSV `CodePath` column names the one that ran.
 
 Rocca is the original design (256-bit key, 128-bit nonce and tag, eight state words, 20 initialization and finalization rounds). `baselines/rocca` implements it from the paper's Appendix C reference code with the same code shape as the Rocca-S reference (AES-NI on x86-64, NEON AES on ARM64) and reproduces the paper's Appendix D test vectors; see [baselines/rocca/README.md](baselines/rocca/README.md).
 
@@ -38,7 +40,7 @@ make -C bench quick
 make benchmark
 ```
 
-For all five baselines, install the Intel IPSec MB 1.5 headers and library (Ubuntu package `libipsec-mb-dev`). Use a distinct output tag for each build or repeat. On a CPU with VAES and AVX-512, a `MARCH=x86-64-v3` build still dispatches to VAES+AVX512 unless `HIAE_IMPL=AES-NI` is given.
+For the IPSec MB SNOW-V on x86-64, install the Intel IPSec MB 1.5 headers and library (Ubuntu package `libipsec-mb-dev`); `SNOWV=ref` builds the built-in SNOW-V instead. Use a distinct output tag for each build or repeat. On a CPU with VAES and AVX-512, a `MARCH=x86-64-v3` build still dispatches to VAES+AVX512 unless `HIAE_IMPL=AES-NI` is given.
 
 ```sh
 make benchmark SNOWV=1 BENCH_ARGS='--rounds 7 --tag native-snowv'

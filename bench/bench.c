@@ -166,18 +166,22 @@ static double now_s(void) {
 #endif
 }
 
-/* Core clock in GHz from 4 dependent adds per loop iteration (0 if not available here). */
+/* Core clock in GHz from 4 dependent register-register adds per loop iteration (0 if not available
+ * here). Register operands: Golden Cove and later Intel cores fold chains of immediate adds at
+ * rename. Newlines between the instructions: ';' starts a comment in Apple's assembler, which
+ * once left a single add in the loop and reported four times the clock. */
 static double core_ghz(void) {
 #if defined(__GNUC__) && (defined(__x86_64__) || defined(__aarch64__))
   double best = 0;
   for (int r = 0; r < 3; r++) {
-    uint64_t x = 0, n = 25000000;
+    uint64_t x = 0, one = 1, n = 25000000;
+    __asm__ volatile("" : "+r"(one));
     double t0 = now_s();
     for (uint64_t i = 0; i < n; i++) {
 #if defined(__x86_64__)
-      __asm__ volatile("add $1, %0; add $1, %0; add $1, %0; add $1, %0" : "+r"(x));
+      __asm__ volatile("add %1, %0\n\tadd %1, %0\n\tadd %1, %0\n\tadd %1, %0" : "+r"(x) : "r"(one));
 #else
-      __asm__ volatile("add %0, %0, #1; add %0, %0, #1; add %0, %0, #1; add %0, %0, #1" : "+r"(x));
+      __asm__ volatile("add %0, %0, %1\n\tadd %0, %0, %1\n\tadd %0, %0, %1\n\tadd %0, %0, %1" : "+r"(x) : "r"(one));
 #endif
     }
     double g = 4.0 * (double)n / (now_s() - t0) * 1e-9;
@@ -374,10 +378,10 @@ static int roundtrip(const variant *v, uint64_t *hash) {
 }
 
 /* SNOW-V vector 1 (first two blocks), and NIST SP 800-38A F.5.5 (first two blocks). */
-#if defined(BENCH_HAVE_OPENSSL)
 static int stream_vectors_ok(void) {
   uint8_t out[32];
   int ok = 1;
+  (void)out;
 #ifdef BENCH_HAVE_SNOWV
   static const uint8_t zero[32] = {0};
   static const uint8_t snow[] = {
@@ -390,6 +394,7 @@ static int stream_vectors_ok(void) {
   printf("Encryption-only vector: SNOW-V %s\n", snow_ok ? "PASS" : "FAIL");
   ok = snow_ok;
 #endif
+#if defined(BENCH_HAVE_OPENSSL)
   static const uint8_t key[] = {
       0x60, 0x3d, 0xeb, 0x10, 0x15, 0xca, 0x71, 0xbe,
       0x2b, 0x73, 0xae, 0xf0, 0x85, 0x7d, 0x77, 0x81,
@@ -411,15 +416,13 @@ static int stream_vectors_ok(void) {
   int ctr_ok = bench_aesgcm_encrypt(key, ctr, plain, out, sizeof(out)) == 0 &&
                memcmp(out, cipher, sizeof(out)) == 0;
   printf("Encryption-only vector: AES-256-CTR %s\n", ctr_ok ? "PASS" : "FAIL");
-  return ok && ctr_ok;
-}
+  ok = ok && ctr_ok;
 #endif
+  return ok;
+}
 
 static int self_test(void) {
-  int all = 1;
-#ifdef BENCH_HAVE_OPENSSL
-  all = stream_vectors_ok();
-#endif
+  int all = stream_vectors_ok();
   printf("Self test (known-answer vectors, 1501-message roundtrip):\n");
   for (int i = 0; i < NVAR; i++) {
     variant *v = &VARIANTS[i];
@@ -567,7 +570,9 @@ static void usage(const char *argv0) {
          "  --impl NAME  force a HiAE backend: VAES+AVX512, AES-NI, AES-NI-SSE, SSSE3-VPERM,\n"
          "               ARM SHA3, ARM NEON, NEON-VPERM, Software (fallbacks need a portable build)\n"
          "               (default: the fastest one this CPU supports)\n"
-         "  --kernel K   force a HiAE assembly kernel set of that backend (e.g. vaes-zen5), or\n"
+         "  --only LIST  time only these algorithms (comma-separated names as in the CSV, e.g.\n"
+         "               SNOW-V-GCM); all of them are still self-tested\n"
+         "  --kernel K   force a HiAE assembly kernel set of that backend (e.g. vaes-znver5), or\n"
          "               \"intrin\" for its intrinsics (default: chosen for this CPU)\n",
          argv0);
 }
@@ -577,6 +582,7 @@ int main(int argc, char **argv) {
   double time_ms = 50;
   char cpu[256] = "", tag[300] = "";
   const char *out_dir = "results";
+  const char *only = NULL;
   for (int i = 1; i < argc; i++) {
     if (!strcmp(argv[i], "--test")) test_only = 1;
     else if (!strcmp(argv[i], "--quick")) quick = 1;
@@ -592,6 +598,7 @@ int main(int argc, char **argv) {
         return 2;
       }
     }
+    else if (!strcmp(argv[i], "--only") && i + 1 < argc) only = argv[++i];
     else if (!strcmp(argv[i], "--kernel") && i + 1 < argc) {
       if (hiae_force_kernel(argv[++i]) != 0) {
         fprintf(stderr, "HiAE kernel set '%s' is unknown, not runnable here or not of backend %s\n", argv[i],
@@ -617,10 +624,8 @@ int main(int argc, char **argv) {
     return 2;
   }
 #if !defined(BENCH_HAVE_OPENSSL)
-  if (!quick && !test_only) {
-    fprintf(stderr, "Paper runs require OpenSSL libcrypto (AES-256-GCM)\n");
-    return 2;
-  }
+  if (!quick && !test_only)
+    fprintf(stderr, "WARNING: built without OpenSSL libcrypto: AES-256-GCM / AES-256-CTR are not measured\n");
 #endif
   const int first_mode = MODE_ENC;
   const int end_mode = extended ? NMODES : MODE_AEAD_DEC + 1;
@@ -641,6 +646,24 @@ int main(int argc, char **argv) {
   for (int i = 0; i < NVAR; i++) printf("  %-11s %s\n", VARIANTS[i].name, VARIANTS[i].code_path());
   int all_ok = self_test();
   if (!all_ok || test_only) return all_ok ? 0 : 1;
+  if (only) {
+    /* time the listed algorithms only (a supplement to an earlier full run) */
+    int any = 0;
+    for (int i = 0; i < NVAR; i++) {
+      const char *n = VARIANTS[i].name, *p = strstr(only, n);
+      size_t l = strlen(n);
+      int listed = 0;
+      for (; p; p = strstr(p + 1, n))
+        if ((p == only || p[-1] == ',') && (p[l] == 0 || p[l] == ',')) listed = 1;
+      if (!listed) VARIANTS[i].ok = 0;
+      any |= listed;
+    }
+    if (!any) {
+      fprintf(stderr, "--only %s matches no algorithm\n", only);
+      return 2;
+    }
+    printf("Timing only: %s\n", only);
+  }
 
   double ghz = core_ghz();
   if (ghz > 0) printf("Core clock (estimate, dependent adds): %.2f GHz\n", ghz);
