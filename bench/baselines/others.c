@@ -6,6 +6,7 @@
 #include "aegis.h"
 #include "libaegis/src/common/cpu.h"
 #include "rocca-s.h"
+#include "rocca.h"
 #if defined(BENCH_HAVE_OPENSSL)
 #include <openssl/crypto.h>
 #include <openssl/evp.h>
@@ -52,6 +53,65 @@ static const char *aegis_path(void) {
 AEGIS_ADAPTER(bench_aegis128l_, aegis128l)
 AEGIS_ADAPTER(bench_aegis256_, aegis256)
 
+/* ---------------- Rocca (ToSC 2021, baselines/rocca) ---------------- */
+
+const char *roccav1_code_path(void);
+
+int bench_rocca_AEAD_encrypt(const uint8_t *key, const uint8_t *iv, const uint8_t *plain,
+                             uint8_t *cipher, size_t msg_len, const uint8_t *ad, size_t ad_len,
+                             uint8_t *tag) {
+  roccav1_context ctx;
+  roccav1_init(&ctx, key, iv);
+  roccav1_add_ad(&ctx, ad, ad_len);
+  roccav1_encrypt(&ctx, cipher, plain, msg_len);
+  roccav1_tag(&ctx, tag);
+  return 0;
+}
+
+int bench_rocca_AEAD_decrypt(const uint8_t *key, const uint8_t *iv, uint8_t *plain,
+                             const uint8_t *cipher, size_t msg_len, const uint8_t *ad,
+                             size_t ad_len, const uint8_t *expected_tag) {
+  roccav1_context ctx;
+  uint8_t tag[ROCCAV1_TAG_SIZE], diff = 0;
+  roccav1_init(&ctx, key, iv);
+  roccav1_add_ad(&ctx, ad, ad_len);
+  roccav1_decrypt(&ctx, plain, cipher, msg_len);
+  roccav1_tag(&ctx, tag);
+  for (int i = 0; i < ROCCAV1_TAG_SIZE; i++) diff |= (uint8_t)(tag[i] ^ expected_tag[i]);
+  if (diff) {
+    memset(plain, 0, msg_len);
+    return -1;
+  }
+  return 0;
+}
+
+int bench_rocca_encrypt(const uint8_t *key, const uint8_t *iv, const uint8_t *plain,
+                        uint8_t *cipher, size_t msg_len) {
+  roccav1_context ctx;
+  roccav1_init(&ctx, key, iv);
+  roccav1_encrypt(&ctx, cipher, plain, msg_len);
+  return 0;
+}
+
+int bench_rocca_decrypt(const uint8_t *key, const uint8_t *iv, const uint8_t *cipher,
+                        uint8_t *plain, size_t msg_len) {
+  roccav1_context ctx;
+  roccav1_init(&ctx, key, iv);
+  roccav1_decrypt(&ctx, plain, cipher, msg_len);
+  return 0;
+}
+
+int bench_rocca_verification(const uint8_t *key, const uint8_t *iv, const uint8_t *ad,
+                             size_t ad_len, uint8_t *tag) {
+  roccav1_context ctx;
+  roccav1_init(&ctx, key, iv);
+  roccav1_add_ad(&ctx, ad, ad_len);
+  roccav1_tag(&ctx, tag);
+  return 0;
+}
+
+const char *bench_rocca_code_path(void) { return roccav1_code_path(); }
+
 /* ---------------- Rocca-S (reference code of the designers) ---------------- */
 
 int bench_roccas_AEAD_encrypt(const uint8_t *key, const uint8_t *iv, const uint8_t *plain,
@@ -87,6 +147,14 @@ int bench_roccas_encrypt(const uint8_t *key, const uint8_t *iv, const uint8_t *p
   rocca_context ctx;
   rocca_init(&ctx, key, iv);
   rocca_encrypt(&ctx, cipher, plain, msg_len);
+  return 0;
+}
+
+int bench_roccas_decrypt(const uint8_t *key, const uint8_t *iv, const uint8_t *cipher,
+                         uint8_t *plain, size_t msg_len) {
+  rocca_context ctx;
+  rocca_init(&ctx, key, iv);
+  rocca_decrypt(&ctx, plain, cipher, msg_len);
   return 0;
 }
 

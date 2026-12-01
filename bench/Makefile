@@ -31,14 +31,27 @@ BIN := bin/hiae_bench_$(FLAVOR)$(if $(filter 1,$(SNOWV)),_snowv)$(EXE)
 CFLAGS ?= -std=c11 -O3 -Wall -Wextra
 DEFS := -DHIAE_BENCH_CFLAGS='"$(ARCHFLAGS)"' -DHIAE_BENCH_FLAVOR='"$(MARCH)"'
 # HiAE: the library sources (all backends, selected at runtime; HIAE_IMPL=<name> forces one)
+# and the assembly kernel sets of this architecture (src/asm, chosen per microarchitecture;
+# HIAE_KERNEL=<name>|intrin forces one)
 HIAE := $(wildcard ../src/hiae/*.c)
+ifneq (,$(filter $(UNAME_M),x86_64 amd64))
+  HIAE += $(sort $(wildcard ../src/asm/x86_64/*.S))
+else
+  HIAE += $(sort $(wildcard ../src/asm/aarch64/*.S))
+endif
+HIAE_KERNEL ?=
+ifneq ($(strip $(HIAE_KERNEL)),)
+  BENCH_ARGS += --kernel "$(HIAE_KERNEL)"
+endif
 HIAE_IMPL ?=
 ifneq ($(strip $(HIAE_IMPL)),)
   BENCH_ARGS += --impl "$(HIAE_IMPL)"
 endif
-# the other ciphers: libaegis (AEGIS-128L, AEGIS-256), Rocca-S reference code, OpenSSL (AES-256-GCM)
-OTHERS := baselines/others.c baselines/rocca-s/rocca-s_ref.c $(wildcard baselines/libaegis/src/*/*.c)
-INCLUDES := -I../include -Ibaselines/libaegis/src/include -Ibaselines/rocca-s
+# the other ciphers: libaegis (AEGIS-128L, AEGIS-256), Rocca (ToSC 2021), Rocca-S reference code,
+# OpenSSL (AES-256-GCM)
+OTHERS := baselines/others.c baselines/rocca/rocca_ref.c baselines/rocca-s/rocca-s_ref.c \
+          $(wildcard baselines/libaegis/src/*/*.c)
+INCLUDES := -I../include -Ibaselines/libaegis/src/include -Ibaselines/rocca -Ibaselines/rocca-s
 OPENSSL ?= auto
 ifeq ($(OPENSSL),auto)
   SSL_CFLAGS := $(shell sh tools/openssl.sh "$(CC)" cflags)
@@ -57,7 +70,7 @@ INCLUDES += $(SNOWV_CFLAGS)
 OTHERS += baselines/snowv.c
 SNOWV_LIBS ?= -lIPSec_MB
 endif
-DEPS := $(HIAE) ../include/HiAE.h $(wildcard ../src/common/*.h ../src/hiae/*.h ../src/hiae/asm/*.h) bench.c kat_vectors.h ../test/vectors/rotl40.h baselines/others.h $(OTHERS) $(wildcard baselines/libaegis/src/*/*.h baselines/rocca-s/*.h)
+DEPS := $(HIAE) ../include/HiAE.h $(wildcard ../src/common/*.h ../src/hiae/*.h ../src/asm/*.h) bench.c kat_vectors.h ../test/vectors/rotl40.h baselines/others.h $(OTHERS) $(wildcard baselines/libaegis/src/*/*.h baselines/rocca/*.h baselines/rocca-s/*.h)
 
 all: $(BIN)
 
@@ -80,7 +93,11 @@ quick: $(BIN)
 kat:
 	$(PYTHON) tools/gen_kat.py
 
+# Path of the benchmark binary for these settings (used by run_all.sh).
+print-bin:
+	@echo $(BIN)
+
 clean:
 	rm -rf bin
 
-.PHONY: all test bench quick kat clean
+.PHONY: all test bench quick kat clean print-bin

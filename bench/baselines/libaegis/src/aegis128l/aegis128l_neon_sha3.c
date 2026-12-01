@@ -7,6 +7,12 @@
 #    include "aegis128l.h"
 #    include "aegis128l_neon_sha3.h"
 
+/* HiAE bench local change: skip the GCC target pragma when the flags already enable AES and SHA3
+ * (e.g. -mcpu=native); GCC 13's arch= pragma would lower the architecture and break inlining of the
+ * fortified memcpy/memset ("target specific option mismatch"). */
+#    if defined(__ARM_FEATURE_SHA3) && (defined(__ARM_FEATURE_AES) || defined(__ARM_FEATURE_CRYPTO))
+#        define AEGIS_SHA3_IN_BASELINE 1
+#    endif
 #    ifndef __ARM_FEATURE_CRYPTO
 #        define __ARM_FEATURE_CRYPTO 1
 #    endif
@@ -22,7 +28,7 @@
 #    ifdef __clang__
 #        pragma clang attribute push(__attribute__((target("neon,crypto,aes,sha3"))), \
                                      apply_to = function)
-#    elif defined(__GNUC__)
+#    elif defined(__GNUC__) && !defined(AEGIS_SHA3_IN_BASELINE)
 #        if __GNUC__ < 14
 #            pragma GCC target("arch=armv8.2-a+simd+crypto+sha3")
 #        else

@@ -4,6 +4,7 @@ usage (package root): python tools/gen_kat.py
 Sources of the vectors (see the header of each file):
   hiae_rotl40      ../test/hiae_ref.py OUT (2026-11-30 ROTL40 reference)
   aegis128l/256     RFC 10032, Appendix A.2 / A.3 (128-bit tags);
+  rocca             Rocca, IACR ToSC 2021, Appendix D (vectors #1-#3, and the commented-out #4);
   roccas            test/test_rocca-s_ref.cc of the Rocca-S reference code;
   aes256gcm         McGrew-Viega GCM test case 16 and vectors from Python cryptography.
 """
@@ -13,6 +14,7 @@ import os
 SETS = [("hiae_rotl40", "../test/vectors/hiae_rotl40_test_vectors.txt", 32, 16, 16),
         ("aegis128l", "vectors/aegis128l_test_vectors.txt", 16, 16, 16),
         ("aegis256", "vectors/aegis256_test_vectors.txt", 32, 32, 16),
+        ("rocca", "vectors/rocca_test_vectors.txt", 32, 16, 16),
         ("roccas", "vectors/roccas_test_vectors.txt", 32, 16, 32),
         ("snowv_gcm", "vectors/snowv_gcm_test_vectors.txt", 32, 16, 16),
         ("aes256gcm", "vectors/aes256gcm_test_vectors.txt", 32, 12, 16)]

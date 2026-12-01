@@ -1,5 +1,12 @@
-/* HiAE paper benchmark. The HiAE row uses the 2026-11-30 ROTL40 output.
- * Use matching authenticated seal/open workloads for paper comparisons.
+/* HiAE paper benchmark.
+ *
+ * Algorithms: HiAE (2026-11-30 ROTL40, the library with its per-microarchitecture assembly kernels
+ * in src/asm), AEGIS-128L and AEGIS-256 (libaegis), Rocca (ToSC 2021) and Rocca-S (designers'
+ * reference code), AES-256-GCM / AES-256-CTR (OpenSSL) and, with SNOWV=1, SNOW-V-GCM / SNOW-V.
+ * Modes: encryption only, decryption only, AEAD seal and AEAD open (plus AD only with --extended).
+ * Lengths: 64 B to 64 KiB (LENGTHS_FULL). Every algorithm passes known-answer vectors and 1,501
+ * round trips before it is timed; rounds interleave the algorithms. Use matching authenticated
+ * seal/open workloads for paper comparisons.
  */
 #if !defined(_WIN32) && !defined(__APPLE__)
 #define _POSIX_C_SOURCE 200809L
@@ -63,11 +70,25 @@ static int bench_hiae_encrypt(const uint8_t *key, const uint8_t *iv, const uint8
   HiAE_enc(&st, ct, msg, len);
   return 0;
 }
+/* Decryption only: initialization + decryption, no AD, no tag check. */
+static int bench_hiae_decrypt(const uint8_t *key, const uint8_t *iv, const uint8_t *ct, uint8_t *msg, size_t len) {
+  HiAE_state_t st;
+  HiAE_init(&st, key, iv);
+  HiAE_dec(&st, msg, ct, len);
+  return 0;
+}
 static int bench_hiae_verification(const uint8_t *key, const uint8_t *iv, const uint8_t *ad, size_t ad_len,
                                    uint8_t *tag) {
   return HiAE_mac(key, iv, ad, ad_len, tag);
 }
-static const char *bench_hiae_code_path(void) { return HiAE_get_implementation_name(); }
+/* Internal library hooks (src/hiae/HiAE_kernels.h): the assembly kernel set of the backend. */
+int hiae_force_kernel(const char *name);
+const char *hiae_kernel_name(void);
+static const char *bench_hiae_code_path(void) {
+  static char path[96];
+  snprintf(path, sizeof(path), "%s/%s", HiAE_get_implementation_name(), hiae_kernel_name());
+  return path;
+}
 
 /* ------------------------------------------------------------------------------------------------ */
 /* variants                                                                                         */
@@ -79,6 +100,7 @@ typedef struct {
   int (*aead_decrypt)(const uint8_t *, const uint8_t *, uint8_t *, const uint8_t *, size_t,
                       const uint8_t *, size_t, const uint8_t *);
   int (*encrypt)(const uint8_t *, const uint8_t *, const uint8_t *, uint8_t *, size_t);
+  int (*decrypt)(const uint8_t *, const uint8_t *, const uint8_t *, uint8_t *, size_t); /* in, out */
   int (*mac)(const uint8_t *, const uint8_t *, const uint8_t *, size_t, uint8_t *);
   const char *(*code_path)(void);
   const kat_vector *kat;
@@ -90,31 +112,34 @@ typedef struct {
   int ok;
 } variant;
 
-#define OTHER(name, p, kat, count, file, hash, iv_len, tag_len, enc_is_aead)                       \
-  {name, p##AEAD_encrypt, p##AEAD_decrypt, p##encrypt, p##verification, p##code_path, kat, count,  \
-   file, hash, iv_len, tag_len, enc_is_aead, 0}
+/* dec: the unauthenticated decryption; a stream cipher decrypts with its encryption function */
+#define OTHER(name, p, dec, kat, count, file, hash, iv_len, tag_len, enc_is_aead)                  \
+  {name, p##AEAD_encrypt, p##AEAD_decrypt, p##encrypt, dec, p##verification, p##code_path, kat,    \
+   count, file, hash, iv_len, tag_len, enc_is_aead, 0}
 
 #ifdef BENCH_HAVE_SNOWV
-#define BENCH_PROTOCOL "HiAE-rotl40-opt1-snowv"
+#define BENCH_PROTOCOL "HiAE-rotl40-kernels-snowv"
 #else
-#define BENCH_PROTOCOL "HiAE-rotl40-opt1-three-modes"
+#define BENCH_PROTOCOL "HiAE-rotl40-kernels-four-modes"
 #endif
 
 static variant VARIANTS[] = {
-    OTHER("HiAE", bench_hiae_, KAT_HIAE_ROTL40, KAT_HIAE_ROTL40_COUNT, "../test/vectors/hiae_rotl40_test_vectors.txt",
+    OTHER("HiAE", bench_hiae_, bench_hiae_decrypt, KAT_HIAE_ROTL40, KAT_HIAE_ROTL40_COUNT, "../test/vectors/hiae_rotl40_test_vectors.txt",
           0x44ebdc8c6302d8d3ull, 16, 16, 1),
 #ifdef BENCH_HAVE_SNOWV
-    OTHER("SNOW-V-GCM", bench_snowv_, KAT_SNOWV_GCM, KAT_SNOWV_GCM_COUNT,
+    OTHER("SNOW-V-GCM", bench_snowv_, bench_snowv_encrypt, KAT_SNOWV_GCM, KAT_SNOWV_GCM_COUNT,
           "vectors/snowv_gcm_test_vectors.txt", 0x40561d6317fb685bull, 16, 16, 0),
 #endif
-    OTHER("AEGIS-128L", bench_aegis128l_, KAT_AEGIS128L, KAT_AEGIS128L_COUNT,
+    OTHER("AEGIS-128L", bench_aegis128l_, bench_aegis128l_encrypt, KAT_AEGIS128L, KAT_AEGIS128L_COUNT,
           "vectors/aegis128l_test_vectors.txt", 0xde0f05fbef0dae9eull, 16, 16, 0),
-    OTHER("AEGIS-256", bench_aegis256_, KAT_AEGIS256, KAT_AEGIS256_COUNT,
+    OTHER("AEGIS-256", bench_aegis256_, bench_aegis256_encrypt, KAT_AEGIS256, KAT_AEGIS256_COUNT,
           "vectors/aegis256_test_vectors.txt", 0x483547bbbb15daf5ull, 32, 16, 0),
-    OTHER("Rocca-S", bench_roccas_, KAT_ROCCAS, KAT_ROCCAS_COUNT, "vectors/roccas_test_vectors.txt",
+    OTHER("Rocca", bench_rocca_, bench_rocca_decrypt, KAT_ROCCA, KAT_ROCCA_COUNT, "vectors/rocca_test_vectors.txt",
+          0x07ebb7e30793e6a8ull, 16, 16, 1),
+    OTHER("Rocca-S", bench_roccas_, bench_roccas_decrypt, KAT_ROCCAS, KAT_ROCCAS_COUNT, "vectors/roccas_test_vectors.txt",
           0x40a70328cd949d03ull, 16, 32, 1),
 #if defined(BENCH_HAVE_OPENSSL)
-    OTHER("AES-256-GCM", bench_aesgcm_, KAT_AES256GCM, KAT_AES256GCM_COUNT,
+    OTHER("AES-256-GCM", bench_aesgcm_, bench_aesgcm_encrypt, KAT_AES256GCM, KAT_AES256GCM_COUNT,
           "vectors/aes256gcm_test_vectors.txt", 0x395695370dec6005ull, 12, 16, 0),
 #endif
 };
@@ -271,12 +296,14 @@ static int kat(const variant *v) {
       if (al == 0) {
         v->encrypt(t->key, t->iv, msg, out, ml);
         if (memcmp(out, ct, ml) != 0) ok = 0;
+        v->decrypt(t->key, t->iv, ct, out2, ml);
+        if (memcmp(out2, msg, ml) != 0) ok = 0;
       }
     } else {
       /* CTR consumes a full 16-byte counter even for 12-byte GCM test IVs. */
       uint8_t stream_iv[32] = {0};
       memcpy(stream_iv, t->iv, v->iv_len);
-      if (v->encrypt(t->key, stream_iv, msg, out, ml) != 0 || v->encrypt(t->key, stream_iv, out, out2, ml) != 0 ||
+      if (v->encrypt(t->key, stream_iv, msg, out, ml) != 0 || v->decrypt(t->key, stream_iv, out, out2, ml) != 0 ||
           memcmp(out2, msg, ml) != 0 || (ml >= 16 && memcmp(out, msg, ml) == 0))
         ok = 0;
     }
@@ -410,33 +437,38 @@ static int self_test(void) {
 /* ------------------------------------------------------------------------------------------------ */
 /* timing                                                                                           */
 
-enum { MODE_ENC, MODE_AEAD, MODE_AEAD_DEC, MODE_AD, NMODES };
+enum { MODE_ENC, MODE_DEC, MODE_AEAD, MODE_AEAD_DEC, MODE_AD, NMODES };
+#define STREAM_MODE(m) ((m) == MODE_ENC || (m) == MODE_DEC) /* no AD, no tag */
 static const char *cipher_name(const variant *v, int mode) {
-  if (mode == MODE_ENC) {
+  if (STREAM_MODE(mode)) {
     if (!strcmp(v->name, "AES-256-GCM")) return "AES-256-CTR";
     if (!strcmp(v->name, "SNOW-V-GCM")) return "SNOW-V";
   }
   return v->name;
 }
 
-static const char *MODE_NAMES[NMODES] = {"Encryption Only", "AEAD", "AEAD Decrypt", "AD Only"};
+static const char *MODE_NAMES[NMODES] = {"Encryption Only", "Decryption Only", "AEAD", "AEAD Decrypt", "AD Only"};
 static const char *MODE_NOTES[NMODES] = {
-    "HiAE: HiAE_init + HiAE_enc, initialization + encryption, no AD, no tag; Rocca-S the same; AEGIS stream_xor; "
-    "AES-256-CTR",
+    "HiAE: HiAE_init + HiAE_enc, initialization + encryption, no AD, no tag; Rocca and Rocca-S the same; "
+    "AEGIS stream_xor; AES-256-CTR",
+    "HiAE: HiAE_init + HiAE_dec, initialization + decryption, no AD, no tag check; Rocca and Rocca-S "
+    "the same; AEGIS stream_xor, AES-256-CTR and SNOW-V decrypt with their encryption",
     "AEAD encryption with 48 bytes of AD",
     "AEAD decryption with 48 bytes of AD, valid tag",
     "AEAD over Length bytes of AD and an empty message"};
 
 #define AD_LEN 48
 #define MAX_LEN 65536
-static const size_t LENGTHS_FULL[] = {16, 64, 256, 512, 1024, 2048, 4096, 8192, 16384, 65536};
+static const size_t LENGTHS_FULL[] = {64, 256, 1024, 4096, 8192, 16384, 65536};
 static const size_t LENGTHS_QUICK[] = {64, 1024, 16384, 65536};
+#define MAX_LENGTHS (sizeof(LENGTHS_FULL) / sizeof(LENGTHS_FULL[0]))
 
-static uint8_t KEY[32], IV[32], AD[AD_LEN], *buf_pt, *buf_ct, *buf_out, *buf_dct, *buf_ad;
+static uint8_t KEY[32], IV[32], AD[AD_LEN], *buf_pt, *buf_ct, *buf_out, *buf_dct, *buf_sct, *buf_ad;
 static uint8_t buf_dtag[32];
 static volatile uint8_t sink;
 
-/* Seconds for iters calls; buf_dct / buf_dtag must hold this variant's encryption of buf_pt for MODE_AEAD_DEC. */
+/* Seconds for iters calls; buf_dct / buf_dtag must hold this variant's AEAD encryption of buf_pt for
+ * MODE_AEAD_DEC, buf_sct its unauthenticated encryption for MODE_DEC (see prepare()). */
 static double run(const variant *v, int mode, size_t len, uint64_t iters) {
   uint8_t tag[32] = {0};
   int r = 0;
@@ -444,6 +476,9 @@ static double run(const variant *v, int mode, size_t len, uint64_t iters) {
   switch (mode) {
   case MODE_ENC:
     for (uint64_t i = 0; i < iters; i++) r |= v->encrypt(KEY, IV, buf_pt, buf_ct, len);
+    break;
+  case MODE_DEC:
+    for (uint64_t i = 0; i < iters; i++) r |= v->decrypt(KEY, IV, buf_sct, buf_out, len);
     break;
   case MODE_AEAD:
     for (uint64_t i = 0; i < iters; i++) r |= v->aead_encrypt(KEY, IV, buf_pt, buf_ct, len, AD, AD_LEN, tag);
@@ -465,6 +500,14 @@ static double run(const variant *v, int mode, size_t len, uint64_t iters) {
 }
 
 static void prepare(const variant *v, int mode, size_t len) {
+  if (mode == MODE_DEC) {
+    if (v->encrypt(KEY, IV, buf_pt, buf_sct, len) != 0 || v->decrypt(KEY, IV, buf_sct, buf_out, len) != 0 ||
+        memcmp(buf_out, buf_pt, len) != 0) {
+      fprintf(stderr, "%s: unauthenticated decryption does not invert encryption\n", v->name);
+      exit(1);
+    }
+    return;
+  }
   if (mode == MODE_AEAD_DEC &&
       v->aead_encrypt(KEY, IV, buf_pt, buf_dct, len, AD, AD_LEN, buf_dtag) != 0) {
     fprintf(stderr, "%s: could not prepare authenticated input\n", v->name);
@@ -512,7 +555,7 @@ static FILE *open_out(const char *dir, const char *tag, const char *suffix, char
 
 static void usage(const char *argv0) {
   printf("usage: %s [--test] [--quick] [--extended] [--rounds N] [--time-ms T] [--cpu NAME] [--out-dir DIR] [--tag TAG]\n"
-         "       [--impl NAME]\n"
+         "       [--impl NAME] [--kernel NAME|intrin]\n"
          "  --test       self tests only\n"
          "  --extended   also measure AD-only (diagnostic)\n"
          "  --quick      4 lengths, 3 rounds of 20 ms (a fast check, not for reporting)\n"
@@ -523,7 +566,9 @@ static void usage(const char *argv0) {
          "  --tag TAG    file name prefix (default: CPU name and build flavor)\n"
          "  --impl NAME  force a HiAE backend: VAES+AVX512, AES-NI, AES-NI-SSE, SSSE3-VPERM,\n"
          "               ARM SHA3, ARM NEON, NEON-VPERM, Software (fallbacks need a portable build)\n"
-         "               (default: the fastest one this CPU supports)\n",
+         "               (default: the fastest one this CPU supports)\n"
+         "  --kernel K   force a HiAE assembly kernel set of that backend (e.g. vaes-zen5), or\n"
+         "               \"intrin\" for its intrinsics (default: chosen for this CPU)\n",
          argv0);
 }
 
@@ -544,6 +589,13 @@ int main(int argc, char **argv) {
     else if (!strcmp(argv[i], "--impl") && i + 1 < argc) {
       if (HiAE_force_implementation(argv[++i]) != 0) {
         fprintf(stderr, "HiAE implementation '%s' is unknown or not supported by this CPU\n", argv[i]);
+        return 2;
+      }
+    }
+    else if (!strcmp(argv[i], "--kernel") && i + 1 < argc) {
+      if (hiae_force_kernel(argv[++i]) != 0) {
+        fprintf(stderr, "HiAE kernel set '%s' is unknown, not runnable here or not of backend %s\n", argv[i],
+                HiAE_get_implementation_name());
         return 2;
       }
     }
@@ -574,7 +626,7 @@ int main(int argc, char **argv) {
   const int end_mode = extended ? NMODES : MODE_AEAD_DEC + 1;
   if (!cpu[0]) cpu_name(cpu, sizeof(cpu));
 
-  printf("HiAE paper benchmark 2026-11-30 (HiAE ROTL40 opt1)\n");
+  printf("HiAE paper benchmark 2026-12-01 (HiAE ROTL40, per-microarchitecture kernels)\n");
   printf("CPU:      %s\n", cpu);
   printf("Compiler: %s\n", BENCH_COMPILER);
   printf("Flags:    %s (build flavor %s)\n", HIAE_BENCH_CFLAGS, HIAE_BENCH_FLAVOR);
@@ -600,8 +652,9 @@ int main(int argc, char **argv) {
   buf_ct = malloc(MAX_LEN);
   buf_out = malloc(MAX_LEN);
   buf_dct = malloc(MAX_LEN);
+  buf_sct = malloc(MAX_LEN);
   buf_ad = malloc(MAX_LEN);
-  if (!buf_pt || !buf_ct || !buf_out || !buf_dct || !buf_ad) return 2;
+  if (!buf_pt || !buf_ct || !buf_out || !buf_dct || !buf_sct || !buf_ad) return 2;
   memset(KEY, 1, sizeof(KEY));
   memset(IV, 1, sizeof(IV));
   memset(AD, 1, sizeof(AD));
@@ -613,9 +666,9 @@ int main(int argc, char **argv) {
   /* results[variant][mode][length][round] in Gbps */
   enum { MAXR = 64 };
   if (rounds > MAXR) rounds = MAXR;
-  static double gbps[NVAR][NMODES][10][MAXR];
-  static double secs[NVAR][NMODES][10][MAXR];
-  static uint64_t iters[NVAR][NMODES][10];
+  static double gbps[NVAR][NMODES][MAX_LENGTHS][MAXR];
+  static double secs[NVAR][NMODES][MAX_LENGTHS][MAXR];
+  static uint64_t iters[NVAR][NMODES][MAX_LENGTHS];
   double target = time_ms * 1e-3;
 
   printf("Calibrating iteration counts (%.0f ms per case)...\n", time_ms);
@@ -638,7 +691,7 @@ int main(int argc, char **argv) {
     printf("  round %d/%d done\n", r + 1, rounds);
   }
 
-  static double med[NVAR][NMODES][10], best[NVAR][NMODES][10];
+  static double med[NVAR][NMODES][MAX_LENGTHS], best[NVAR][NMODES][MAX_LENGTHS];
   int noisy = 0, cases = 0;
   for (int v = 0; v < NVAR; v++)
     for (int m = first_mode; m < end_mode; m++)
@@ -699,7 +752,7 @@ int main(int argc, char **argv) {
     for (const char *s = HIAE_BENCH_FLAVOR; *s && k + 1 < sizeof(fl); s++)
       fl[k++] = ((*s >= '0' && *s <= '9') || (*s >= 'a' && *s <= 'z') || (*s >= 'A' && *s <= 'Z') || *s == '-') ? *s : '_';
     fl[k] = 0;
-    snprintf(tag + n, sizeof(tag) - n, "_rotl40_opt1_%s"
+    snprintf(tag + n, sizeof(tag) - n, "_rotl40_kernels_%s"
 #ifdef BENCH_HAVE_SNOWV
              "_snowv"
 #endif
@@ -745,9 +798,9 @@ int main(int argc, char **argv) {
             fputc(',', f);
             csv_field(f, HIAE_BENCH_CFLAGS);
             fprintf(f, ",%s," BENCH_PROTOCOL ",%zu,%zu,%zu,%.1f\n",
-                    quick ? "smoke" : "paper", m == MODE_AD ? lengths[l] : m == MODE_ENC ? 0u : AD_LEN,
-                    (m == MODE_ENC && !strcmp(VARIANTS[v].name, "AES-256-GCM")) ? (size_t)16 : VARIANTS[v].iv_len,
-                    m == MODE_ENC ? (size_t)0 : VARIANTS[v].tag_len, time_ms);
+                    quick ? "smoke" : "paper", m == MODE_AD ? lengths[l] : STREAM_MODE(m) ? 0u : AD_LEN,
+                    (STREAM_MODE(m) && !strcmp(VARIANTS[v].name, "AES-256-GCM")) ? (size_t)16 : VARIANTS[v].iv_len,
+                    STREAM_MODE(m) ? (size_t)0 : VARIANTS[v].tag_len, time_ms);
           }
     if (ferror(f)) { fclose(f); return 2; }
     if (fclose(f) != 0) return 2;
