@@ -1,111 +1,145 @@
-# HiAE Makefile
-# High-Throughput Authenticated Encryption Algorithm
+# HiAE: High-Throughput Authenticated Encryption (ROTL40 revision)
+#
+# The library builds every backend for the target architecture (each file
+# carries its own target pragma) and selects one at runtime, so the default
+# build is portable. NATIVE=1 adds -march=native; HIAE_IMPL=<name> forces a
+# backend at compile time (vaes, aesni, aesni-sse, ssse3, arm-sha3, arm,
+# neon-vperm, software).
 
-# Compiler and flags
-CC = cc
+CC      ?= cc
+AR      ?= ar
+CFLAGS  ?= -O3 -Wall -Wextra
+LDFLAGS ?=
 
-# Detect architecture and set appropriate flags
-ARCH := $(shell uname -m)
-ifeq ($(ARCH),x86_64)
-    # x86-64 flags - enable AES-NI
-    CFLAGS = -O3 -march=native -maes -I code
-else ifeq ($(ARCH),aarch64)
-    # ARM64 flags - enable crypto extensions
-    CFLAGS = -O3 -march=native+crypto -I code
-else ifeq ($(ARCH),arm64)
-    # ARM64 flags (macOS naming) - enable crypto extensions
-    CFLAGS = -O3 -march=native+crypto -I code
-else
-    $(error Unsupported architecture: $(ARCH). HiAE requires x86-64 with AES-NI or ARM64 with crypto extensions)
+ifeq ($(NATIVE),1)
+  CFLAGS += -march=native
+endif
+ifeq ($(HIAE_IMPL),software)
+  CFLAGS += -DHIAE_FORCE_SOFTWARE
+else ifeq ($(HIAE_IMPL),aesni)
+  CFLAGS += -DHIAE_FORCE_AESNI
+else ifeq ($(HIAE_IMPL),vaes)
+  CFLAGS += -DHIAE_FORCE_VAES_AVX512
+else ifeq ($(HIAE_IMPL),arm)
+  CFLAGS += -DHIAE_FORCE_ARM
+else ifeq ($(HIAE_IMPL),arm-sha3)
+  CFLAGS += -DHIAE_FORCE_ARM_SHA3
+else ifeq ($(HIAE_IMPL),aesni-sse)
+  CFLAGS += -DHIAE_FORCE_AESNI_SSE
+else ifeq ($(HIAE_IMPL),ssse3)
+  CFLAGS += -DHIAE_FORCE_SSSE3
+else ifeq ($(HIAE_IMPL),neon-vperm)
+  CFLAGS += -DHIAE_FORCE_NEON_VPERM
 endif
 
-LDFLAGS = 
+ALL_CFLAGS = -std=c11 $(CFLAGS) -I include
 
-# Source files
-SOURCES = code/HiAE.c
-HEADERS = code/HiAE.h
-
-# Output directory for binaries
 BINDIR = bin
+OBJDIR = $(BINDIR)/obj
 
-# Target executables
-TARGETS = $(BINDIR)/perf_test $(BINDIR)/func_test $(BINDIR)/test_vectors $(BINDIR)/HiAE-MAC $(BINDIR)/HiAE-File-AEAD
+LIB_SOURCES = src/hiae/HiAE.c src/hiae/HiAE_stream.c \
+              src/hiae/HiAE_vaes_avx512.c src/hiae/HiAE_aesni.c src/hiae/HiAE_aesni_sse.c \
+              src/hiae/HiAE_ssse3.c src/hiae/HiAE_arm_sha3.c src/hiae/HiAE_arm.c \
+              src/hiae/HiAE_neon_vperm.c src/hiae/HiAE_software.c
+LIB_HEADERS = include/HiAE.h $(wildcard src/common/*.h src/hiae/*.h src/hiae/asm/*.h)
+LIB_OBJECTS = $(LIB_SOURCES:src/hiae/%.c=$(OBJDIR)/%.o)
+LIB         = $(BINDIR)/libhiae.a
 
-# Default target
-all: $(BINDIR) $(TARGETS)
+TEST_HEADERS = test/test_common.h test/vectors/rotl40.h
+TESTS        = $(BINDIR)/test_vectors $(BINDIR)/func_test $(BINDIR)/test_stream
+APPS         = $(BINDIR)/HiAE-MAC $(BINDIR)/HiAE-File-AEAD
+TARGETS      = $(LIB) $(TESTS) $(BINDIR)/perf_test $(APPS)
 
-# Create bin directory
-$(BINDIR):
-	@mkdir -p $(BINDIR)
+all: $(TARGETS)
 
-# Performance test
-$(BINDIR)/perf_test: $(BINDIR) $(SOURCES) $(HEADERS) test/performance_test.c
-	@echo "Building performance test..."
-	$(CC) $(CFLAGS) $(SOURCES) test/performance_test.c -o $@ $(LDFLAGS)
+$(OBJDIR):
+	@mkdir -p $(OBJDIR)
 
-# Functional test
-$(BINDIR)/func_test: $(BINDIR) $(SOURCES) $(HEADERS) test/function_test.c
-	@echo "Building functional test..."
-	$(CC) $(CFLAGS) $(SOURCES) test/function_test.c -o $@ $(LDFLAGS)
+$(OBJDIR)/%.o: src/hiae/%.c $(LIB_HEADERS) | $(OBJDIR)
+	$(CC) $(ALL_CFLAGS) -c $< -o $@
 
-# Test vectors validation
-$(BINDIR)/test_vectors: $(BINDIR) $(SOURCES) $(HEADERS) test/test_vectors_ietf.c
-	@echo "Building test vectors validation..."
-	$(CC) $(CFLAGS) $(SOURCES) test/test_vectors_ietf.c -o $@ $(LDFLAGS)
+$(LIB): $(LIB_OBJECTS)
+	@rm -f $@
+	$(AR) rcs $@ $^
 
-# HiAE-MAC application
-$(BINDIR)/HiAE-MAC: $(BINDIR) $(SOURCES) $(HEADERS) app/HiAE-MAC.c
-	@echo "Building HiAE-MAC application..."
-	$(CC) $(CFLAGS) $(SOURCES) app/HiAE-MAC.c -o $@ $(LDFLAGS)
+$(BINDIR)/test_vectors: test/test_vectors.c $(TEST_HEADERS) $(LIB)
+	$(CC) $(ALL_CFLAGS) $< $(LIB) -o $@ $(LDFLAGS)
 
-# HiAE-File-AEAD application
-$(BINDIR)/HiAE-File-AEAD: $(BINDIR) $(SOURCES) $(HEADERS) app/HiAE-File-AEAD.c
-	@echo "Building HiAE-File-AEAD application..."
-	$(CC) $(CFLAGS) $(SOURCES) app/HiAE-File-AEAD.c -o $@ $(LDFLAGS)
+$(BINDIR)/func_test: test/function_test.c $(TEST_HEADERS) $(LIB)
+	$(CC) $(ALL_CFLAGS) $< $(LIB) -o $@ $(LDFLAGS)
 
-# Test targets
-test: $(BINDIR)/func_test $(BINDIR)/test_vectors
-	@echo "Running functional tests..."
-	./$(BINDIR)/func_test
-	@echo ""
-	@echo "Running test vector validation..."
+$(BINDIR)/test_stream: test/test_stream.c $(TEST_HEADERS) $(LIB)
+	$(CC) $(ALL_CFLAGS) $< $(LIB) -o $@ $(LDFLAGS)
+
+$(BINDIR)/perf_test: test/performance_test.c $(TEST_HEADERS) $(LIB)
+	$(CC) $(ALL_CFLAGS) $< $(LIB) -o $@ $(LDFLAGS)
+
+$(BINDIR)/HiAE-MAC: app/HiAE-MAC.c $(LIB)
+	$(CC) $(ALL_CFLAGS) $< $(LIB) -o $@ $(LDFLAGS)
+
+$(BINDIR)/HiAE-File-AEAD: app/HiAE-File-AEAD.c $(LIB)
+	$(CC) $(ALL_CFLAGS) $< $(LIB) -o $@ $(LDFLAGS)
+
+test: $(TESTS)
 	./$(BINDIR)/test_vectors
+	./$(BINDIR)/test_stream
+	./$(BINDIR)/func_test
 
 test-vectors: $(BINDIR)/test_vectors
-	@echo "Running test vector validation..."
 	./$(BINDIR)/test_vectors
 
-benchmark: $(BINDIR)/perf_test
-	@echo "Running performance benchmark..."
-	./$(BINDIR)/perf_test
+# Regenerate the ROTL40 vectors with the Python reference and compare.
+test-ref:
+	@mkdir -p $(BINDIR)
+	python3 test/hiae_ref.py $(BINDIR)/rotl40_ref.txt
+	cmp $(BINDIR)/rotl40_ref.txt test/vectors/hiae_rotl40_test_vectors.txt
 
-# Clean target
+# Run the NEON backends on x86-64 through an SSE/AES-NI stand-in for arm_neon.h
+# (logic check only: no ARM compiler, no ARM timing).
+NEON_EMU_FLAGS = -std=gnu11 -O2 -Wall -Wextra -maes -mssse3 -DHIAE_NEON_EMULATION \
+                 -I include -I test/neon_emu
+neon-emu:
+	@mkdir -p $(BINDIR)
+	$(CC) $(NEON_EMU_FLAGS) test/neon_emu/neon_emu_test.c src/hiae/HiAE_arm.c \
+	  src/hiae/HiAE_arm_sha3.c src/hiae/HiAE_neon_vperm.c -o $(BINDIR)/neon_emu_test
+	./$(BINDIR)/neon_emu_test
+
+# Check that the asm headers match their generators.
+check-asm:
+	@mkdir -p $(BINDIR)
+	python3 tools/gen_tsr_asm.py $(BINDIR)/hiae_tsr_asm.h
+	python3 tools/gen_aesni_dec_asm.py $(BINDIR)/hiae_aesni_dec_asm.h
+	cmp $(BINDIR)/hiae_tsr_asm.h src/hiae/asm/hiae_tsr_asm.h
+	cmp $(BINDIR)/hiae_aesni_dec_asm.h src/hiae/asm/hiae_aesni_dec_asm.h
+
+benchmark bench:
+	$(MAKE) -C bench bench
+
+bench-test:
+	$(MAKE) -C bench test
+
 clean:
-	@echo "Cleaning build artifacts..."
-	@rm -rf $(BINDIR)
-	@rm -f perf_test func_test HiAE-MAC HiAE-File-AEAD
+	rm -rf $(BINDIR)
 
-# Help target
 help:
 	@echo "HiAE Makefile targets:"
-	@echo "  make all              - Build all targets (default)"
-	@echo "  make test             - Build and run all tests"
-	@echo "  make test-vectors     - Build and run test vector validation"
-	@echo "  make benchmark        - Build and run performance benchmark"
-	@echo "  make perf_test        - Build performance test only"
-	@echo "  make func_test        - Build functional test only"
-	@echo "  make test_vectors     - Build test vectors validation only"
-	@echo "  make HiAE-MAC         - Build HiAE-MAC application"
-	@echo "  make HiAE-File-AEAD   - Build file AEAD application"
-	@echo "  make clean            - Remove all build artifacts"
-	@echo "  make help             - Show this help message"
+	@echo "  make [all]          library (bin/libhiae.a), tests, perf_test, apps"
+	@echo "  make test           known-answer, streaming and functional tests (all backends)"
+	@echo "  make test-ref       regenerate the vectors with the Python reference"
+	@echo "  make neon-emu       NEON backend logic check on x86-64"
+	@echo "  make check-asm      verify generated asm headers"
+	@echo "  make benchmark      comparison with other ciphers (bench/)"
+	@echo "  make bench-test     benchmark self-tests"
+	@echo "  make clean"
+	@echo "Variables: NATIVE=1, CC, CFLAGS,"
+	@echo "  HIAE_IMPL=vaes|aesni|aesni-sse|ssse3|arm-sha3|arm|neon-vperm|software"
 
-# Individual target shortcuts
 perf_test: $(BINDIR)/perf_test
 func_test: $(BINDIR)/func_test
 test_vectors: $(BINDIR)/test_vectors
+test_stream: $(BINDIR)/test_stream
 HiAE-MAC: $(BINDIR)/HiAE-MAC
 HiAE-File-AEAD: $(BINDIR)/HiAE-File-AEAD
 
-# Phony targets
-.PHONY: all test test-vectors benchmark clean help perf_test func_test test_vectors HiAE-MAC HiAE-File-AEAD
+.PHONY: all test test-vectors test-ref neon-emu check-asm bench benchmark bench-test clean help \
+        perf_test func_test test_vectors test_stream HiAE-MAC HiAE-File-AEAD

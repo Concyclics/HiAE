@@ -44,8 +44,8 @@ size_t encrypt_file(const char* input_file, const char* output_file, const uint8
 
     uint8_t* tag = (uint8_t*)malloc(16);
 
-    DATA128b state[16];
-    HiAE_stream_init(state, key, iv);
+    HiAE_stream_state_t state;
+    HiAE_stream_init(&state, key, iv);
     fseek(in, 0, SEEK_END);
     size_t total_size = ftell(in);
     fseek(in, 0, SEEK_SET);
@@ -58,11 +58,11 @@ size_t encrypt_file(const char* input_file, const char* output_file, const uint8
             read -= read_size - total_size;
             //pad to 16x bytes
         }
-        HiAE_stream_encrypt(state, cipher, buffer, read);
+        HiAE_stream_encrypt(&state, cipher, buffer, read);
         fwrite(cipher, 1, read, out);
     }
 
-    HiAE_stream_finalize(state, 0, total_size, tag);
+    HiAE_stream_finalize(&state, tag);
     fwrite(tag, 1, 16, out);
 
     free(buffer);
@@ -74,103 +74,58 @@ size_t encrypt_file(const char* input_file, const char* output_file, const uint8
     return total_size;
 }
 
-size_t decrypt_file(const char* input_file, const char* output_file, const uint8_t* key, const uint8_t* iv, size_t buffer_size) {
-    FILE* in = fopen(input_file, "rb");
-    if (in == NULL) {
-        printf("Error: Could not open input file\n");
-        return 0;
+static int decrypt_file(const char *input_file, const char *output_file,
+                        const uint8_t *key, const uint8_t *iv, size_t buffer_size,
+                        size_t *plain_size) {
+    FILE *in = fopen(input_file, "rb");
+    if (!in) {
+        perror(input_file);
+        return -1;
     }
-    FILE* out = fopen(output_file, "wb");
-    if (out == NULL) {
-        printf("Error: Could not open output file\n");
-        fclose(in);
-        return 0;
+    FILE *staged = tmpfile();
+    FILE *out = NULL;
+    uint8_t *block = malloc(buffer_size);
+    uint8_t tag[HIAE_MACBYTES];
+    HiAE_stream_state_t state;
+    int rc = -1;
+
+    if (!staged || !block || fseek(in, -(long)sizeof(tag), SEEK_END)) goto done;
+    long length = ftell(in);
+    if (length < 0 || fread(tag, 1, sizeof(tag), in) != sizeof(tag) ||
+        fseek(in, 0, SEEK_SET)) goto done;
+    size_t remaining = (size_t)length;
+    HiAE_stream_init(&state, key, iv);
+    while (remaining) {
+        size_t n = remaining < buffer_size ? remaining : buffer_size;
+        if (fread(block, 1, n, in) != n) goto done;
+        HiAE_stream_decrypt(&state, block, block, n);
+        if (fwrite(block, 1, n, staged) != n) goto done;
+        remaining -= n;
     }
-
-    uint8_t* buffer = (uint8_t*)malloc(buffer_size);
-    if (buffer == NULL) {
-        printf("Error: Could not allocate buffer\n");
-        fclose(in);
-        fclose(out);
-        return 0;
+    if (HiAE_stream_verify(&state, tag) != 0) {
+        fprintf(stderr, "Tag mismatch\n");
+        goto done;
     }
-
-    uint8_t* plain = (uint8_t*)malloc(buffer_size);
-    if (plain == NULL) {
-        printf("Error: Could not allocate plain buffer\n");
-        free(buffer);
-        fclose(in);
-        fclose(out);
-        return 0;
+    if (fseek(staged, 0, SEEK_SET)) goto done;
+    out = fopen(output_file, "wb");
+    if (!out) goto done;
+    size_t n;
+    while ((n = fread(block, 1, buffer_size, staged)) > 0) {
+        if (fwrite(block, 1, n, out) != n) goto done;
     }
-
-    uint8_t tag[16];
-    fseek(in, -16, SEEK_END);
-    size_t tag_len = fread(tag, 1, 16, in);
-    if (tag_len != 16) {
-        printf("Error: Could not read tag\n");
-        free(buffer);
-        free(plain);
-        fclose(in);
-        fclose(out);
-        return 0;
-    }
-    
-    fseek(in, 0, SEEK_SET);
-
-    DATA128b state[16];
-    HiAE_stream_init(state, key, iv);
-
-    //read in[0, -16] into buffer, decrypt, write to out, dont read last 16 bytes
-    fseek(in, 0, SEEK_END);
-    size_t total_size = ftell(in);
-    fseek(in, 0, SEEK_SET);
-    fseek(out, 0, SEEK_SET);
-
-    if (total_size < 16) {
-        printf("Error: File Destroyed by tag\n");
-        free(buffer);
-        free(plain);
-        fclose(in);
-        fclose(out);
-        return 0;
-    }
-
-    total_size -= 16;
-
-    size_t read_size = 0;
-    while (read_size + buffer_size < total_size) {
-        size_t read = fread(buffer, 1, buffer_size, in);
-        read_size += read;
-        HiAE_stream_decrypt(state, plain, buffer, read);
-        fwrite(plain, 1, read, out);
-    }
-    if (read_size < total_size) {
-        size_t read = fread(buffer, 1, total_size - read_size, in);
-        HiAE_stream_decrypt(state, plain, buffer, read);
-        fwrite(plain, 1, read, out);
-    }
-
-    uint8_t tag_check[16];
-    HiAE_stream_finalize(state, 0, total_size, tag_check);
-
-    if (memcmp(tag, tag_check, 16) != 0) {
-        printf("error: Tag mismatch!\n");
-    }
-    else {
-        printf("Authorization Passed.\n");
-    }
-
-    free(buffer);
-    free(plain);
+    if (ferror(staged)) goto done;
+    *plain_size = (size_t)length;
+    rc = 0;
+done:
+    if (out && fclose(out)) rc = -1;
+    if (staged) fclose(staged);
     fclose(in);
-    fclose(out);
-
-    return total_size;
+    free(block);
+    return rc;
 }
 
 int main(int argc, char** argv) {
-    if (argc < 5) {
+    if (argc < 6) {
         printf("Usage: %s <encrypt/decrypt> <input_file> <output_file> <key> <iv> [buffer_size (MB)]\n", argv[0]);
         return 1;
     }
@@ -190,10 +145,10 @@ int main(int argc, char** argv) {
     memset(key, 0, 32);
     memset(iv, 0, 16);
     //str to hex
-    for (int i = 0; i < strlen(argv[4]); i += 2) {
+    for (size_t i = 0; i < strlen(argv[4]); i += 2) {
         sscanf(argv[4] + i, "%2hhx", &key[i / 2]);
     }
-    for (int i = 0; i < strlen(argv[5]); i += 2) {
+    for (size_t i = 0; i < strlen(argv[5]); i += 2) {
         sscanf(argv[5] + i, "%2hhx", &iv[i / 2]);
     }
     size_t buffer_size = 4 * 1024 * 1024; // default buffer size is 4MB
@@ -226,7 +181,12 @@ int main(int argc, char** argv) {
         printf("Speed: %f GB/s\n", speed);
     } else if (strcmp(argv[1], "decrypt") == 0) {
         clock_t start = clock();
-        size_t file_size = decrypt_file(argv[2], argv[3], key, iv, buffer_size);
+        size_t file_size;
+        if (decrypt_file(argv[2], argv[3], key, iv, buffer_size, &file_size)) {
+            fprintf(stderr, "Decryption failed\n");
+            return 1;
+        }
+        puts("Authorization Passed.");
         clock_t end = clock();
         printf("Decrypted %s to %s (%lu bytes) in %f seconds\n", argv[2], argv[3], file_size, (double)(end - start) / CLOCKS_PER_SEC);
         double speed = (double)file_size / (1024 * 1024 * 1024) / ((double)(end - start) / CLOCKS_PER_SEC);

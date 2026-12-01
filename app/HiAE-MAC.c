@@ -26,8 +26,8 @@ size_t H_Mac(const char* input_file, const uint8_t* key, const uint8_t* iv, uint
     }
 
 
-    DATA128b state[16];
-    HiAE_stream_init(state, key, iv);
+    HiAE_stream_state_t state;
+    HiAE_stream_init(&state, key, iv);
     fseek(in, 0, SEEK_END);
     size_t total_size = ftell(in);
     fseek(in, 0, SEEK_SET);
@@ -35,10 +35,10 @@ size_t H_Mac(const char* input_file, const uint8_t* key, const uint8_t* iv, uint
     while (read_size < total_size) {
         size_t read = fread(buffer, 1, buffer_size, in);
         read_size += read;
-        HiAE_stream_proc_ad(state, buffer, read);
+        HiAE_stream_absorb(&state, buffer, read);
     }
 
-    HiAE_stream_finalize(state, total_size, 0, tag);
+    HiAE_stream_finalize(&state, tag);
 
     free(buffer);
     fclose(in);
@@ -66,10 +66,10 @@ int main(int argc, char** argv) {
     memset(key, 0, 32);
     memset(iv, 0, 16);
     //str to hex
-    for (int i = 0; i < strlen(argv[2]); i += 2) {
+    for (size_t i = 0; i < strlen(argv[2]); i += 2) {
         sscanf(argv[2] + i, "%2hhx", &key[i / 2]);
     }
-    for (int i = 0; i < strlen(argv[3]); i += 2) {
+    for (size_t i = 0; i < strlen(argv[3]); i += 2) {
         sscanf(argv[3] + i, "%2hhx", &iv[i / 2]);
     }
 

@@ -1,151 +1,161 @@
-#include <stdint.h>
-#include <stdio.h>
-#include <stdlib.h>
-#include <string.h>
-#include "HiAE.h"
+/*
+ * Quick HiAE throughput test. For publication-grade numbers and comparisons
+ * with other ciphers use bench/ (make benchmark).
+ *
+ *   perf_test [--impl NAME | --all]
+ */
+#if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
+#    define _POSIX_C_SOURCE 200809L /* clock_gettime */
+#endif
+#include "test_common.h"
+
 #include <time.h>
+#if defined(_WIN32)
+#    include <windows.h>
+#endif
 
-#define REPEAT 262144
+static const size_t LENGTHS[] = { 16, 64, 256, 512, 1024, 2048, 4096, 8192, 16384, 65536 };
+#define NUM_LENGTHS (sizeof LENGTHS / sizeof LENGTHS[0])
+#define AD_LEN      48
+#define TARGET_S    0.1
 
-const int len_test_case = 9;
-size_t test_case[9] = {16, 64, 256, 512, 1024, 2048, 4096, 8192, 16384};
+static double
+now_s(void)
+{
+#if defined(_WIN32)
+    LARGE_INTEGER f, c;
+    QueryPerformanceFrequency(&f);
+    QueryPerformanceCounter(&c);
+    return (double) c.QuadPart / (double) f.QuadPart;
+#else
+    struct timespec ts;
+    clock_gettime(CLOCK_MONOTONIC, &ts);
+    return (double) ts.tv_sec + 1e-9 * (double) ts.tv_nsec;
+#endif
+}
 
-void print_data(const uint8_t *data, size_t len) {
-    for (size_t i = 0; i < len; ++i) {
-        printf("%02x", data[i]);
+enum { MODE_ENC, MODE_SEAL, MODE_OPEN, MODE_MAC, NUM_MODES };
+static const char *MODE_NAMES[NUM_MODES] = { "encrypt", "seal", "open", "mac" };
+
+static uint8_t          key[HIAE_KEYBYTES], nonce[HIAE_NONCEBYTES], ad[AD_LEN];
+static uint8_t         *in, *out, *sealed, sealed_tag[HIAE_MACBYTES];
+static volatile uint8_t sink;
+
+static void
+run(int mode, size_t len, uint64_t iters)
+{
+    uint8_t      tag[HIAE_MACBYTES] = { 0 };
+    HiAE_state_t st;
+    int          r = 0;
+    for (uint64_t i = 0; i < iters; i++) {
+        switch (mode) {
+        case MODE_ENC: /* initialization + encryption, no AD, no tag */
+            HiAE_init(&st, key, nonce);
+            HiAE_enc(&st, out, in, len);
+            break;
+        case MODE_SEAL:
+            r |= HiAE_encrypt(key, nonce, in, out, len, ad, AD_LEN, tag);
+            break;
+        case MODE_OPEN:
+            r |= HiAE_decrypt(key, nonce, out, sealed, len, ad, AD_LEN, sealed_tag);
+            break;
+        default:
+            r |= HiAE_mac(key, nonce, in, len, tag);
+            break;
+        }
     }
+    if (r != 0) {
+        fprintf(stderr, "%s failed\n", MODE_NAMES[mode]);
+        exit(1);
+    }
+    sink ^= (uint8_t) (tag[0] ^ out[0]);
+}
+
+static double
+gbps(int mode, size_t len)
+{
+    uint64_t iters = 1;
+    double   t;
+    run(mode, len, 1);
+    for (;;) {
+        double t0 = now_s();
+        run(mode, len, iters);
+        t = now_s() - t0;
+        if (t >= 0.01)
+            break;
+        iters *= 4;
+    }
+    iters = (uint64_t) ((double) iters * TARGET_S / t) + 1;
+    double best = 0;
+    for (int rep = 0; rep < 3; rep++) {
+        double t0 = now_s();
+        run(mode, len, iters);
+        t        = now_s() - t0;
+        double g = (double) len * (double) iters * 8.0 / t / 1e9;
+        best     = g > best ? g : best;
+    }
+    return best;
+}
+
+static void
+bench_current(void)
+{
+    printf("\nImplementation: %s (Gbit/s, best of 3; AEAD with %d-byte AD)\n",
+           HiAE_get_implementation_name(), AD_LEN);
+    printf("%8s", "length");
+    for (int m = 0; m < NUM_MODES; m++)
+        printf(" %10s", MODE_NAMES[m]);
     printf("\n");
-}
-
-double speed_test_ad_work(size_t len) {
-    uint8_t key[32];
-    memset(key, 1, 32);
-    uint8_t iv[16];
-    memset(iv, 1, 16);
-    size_t ad_len = len;
-    uint8_t *ad = (uint8_t *) malloc(ad_len);
-    memset(ad, 1, ad_len);
-    clock_t start, end;
-    uint8_t tag[16];
-    start = clock();
-    for (size_t iter = REPEAT; iter > 0; iter --) {
-        HiAE_verification(key, iv, ad, ad_len, tag);
+    for (size_t l = 0; l < NUM_LENGTHS; l++) {
+        size_t len = LENGTHS[l];
+        HiAE_encrypt(key, nonce, in, sealed, len, ad, AD_LEN, sealed_tag);
+        printf("%8zu", len);
+        for (int m = 0; m < NUM_MODES; m++)
+            printf(" %10.2f", gbps(m, len));
+        printf("\n");
+        fflush(stdout);
     }
-    end = clock();
-
-    double cpu_time_used = ((double) (end - start)) / CLOCKS_PER_SEC;
-    double speed = ((double) REPEAT * len) / (cpu_time_used*(125000000));
-
-    return speed;
 }
 
-double speed_test_encode_work(size_t len, int AEAD) {
-    uint8_t key[32];
-    memset(key, 1, 32);
-    uint8_t iv[16];
-    memset(iv, 1, 16);
-    size_t ad_len = 48;
-    uint8_t *ad = (uint8_t *) malloc(ad_len);
-    memset(ad, 1, ad_len);
-    size_t plain_len = len;
-    uint8_t *plain = (uint8_t *) malloc(plain_len);
-    uint8_t *cipher = (uint8_t *) malloc(plain_len);
-    memset(plain, 0x1, plain_len);
-    clock_t start, end;
+int
+main(int argc, char **argv)
+{
+    const size_t max_len = LENGTHS[NUM_LENGTHS - 1];
+    int          all     = 0;
 
-    if(AEAD == 1) {
-        uint8_t tag[16];
-        start = clock();
-        for (size_t iter = REPEAT; iter > 0; iter --) {
-            HiAE_AEAD_encrypt(key, iv, plain, cipher, plain_len, ad, ad_len, tag);
+    for (int i = 1; i < argc; i++) {
+        if (strcmp(argv[i], "--all") == 0) {
+            all = 1;
+        } else if (strcmp(argv[i], "--impl") == 0 && i + 1 < argc) {
+            if (HiAE_force_implementation(argv[++i]) != 0) {
+                fprintf(stderr, "implementation '%s' is not available on this CPU\n", argv[i]);
+                return 2;
+            }
+        } else {
+            fprintf(stderr, "usage: %s [--impl NAME | --all]\n", argv[0]);
+            return 2;
         }
-        end = clock();
     }
-    else {
-        start = clock();
-        for (size_t iter = REPEAT; iter > 0; iter --) {
-            HiAE_encrypt(key, iv, plain, cipher, plain_len);
+    in     = malloc(max_len);
+    out    = malloc(max_len);
+    sealed = malloc(max_len);
+    if (!in || !out || !sealed)
+        return 1;
+    memset(key, 1, sizeof key);
+    memset(nonce, 2, sizeof nonce);
+    memset(ad, 3, sizeof ad);
+    memset(in, 4, max_len);
+
+    if (!all) {
+        bench_current();
+    } else {
+        for (int k = 0; k < TEST_NUM_IMPLS; k++) {
+            if (test_select_impl(k) == 0)
+                bench_current();
         }
-        end = clock();
     }
-
-    double cpu_time_used = ((double) (end - start)) / CLOCKS_PER_SEC;
-    double speed = ((double) REPEAT * plain_len) / (cpu_time_used*(125000000));
-
-    return speed;
-}
-
-double speed_test_decode_work(size_t len, int AEAD) {
-    uint8_t key[32];
-    memset(key, 1, 32);
-    uint8_t iv[16];
-    memset(iv, 1, 16);
-    size_t ad_len = 48;
-    uint8_t *ad = (uint8_t *) malloc(ad_len);
-    memset(ad, 1, ad_len);
-    size_t plain_len = len;
-    uint8_t *plain = (uint8_t *) malloc(plain_len);
-    uint8_t *cipher = (uint8_t *) malloc(plain_len);
-    memset(plain, 0x1, plain_len);
-    clock_t start, end;
-    
-    if(AEAD == 1) {
-        uint8_t tag[16];
-        start = clock();
-        for (size_t iter = REPEAT; iter > 0; iter --) {
-            HiAE_AEAD_decrypt(key, iv, plain, cipher, plain_len, ad, ad_len, tag);
-        }
-        end = clock();
-    }
-    else {
-        start = clock();
-        for (size_t iter = REPEAT; iter > 0; iter --) {
-            HiAE_decrypt(key, iv, plain, cipher, plain_len);
-        }
-        end = clock();
-    }
-    double cpu_time_used = ((double) (end - start)) / CLOCKS_PER_SEC;
-    double speed = ((double) REPEAT * plain_len) / (cpu_time_used*(125000000.0));
-
-    return speed;
-}
-
-void speed_test_encryption() {
-    double encrypto_speed[len_test_case];
-    double decrypto_speed[len_test_case];
-    printf("--------speed test Encryption Only(Gbps)----------\n");
-    for (int i = 0; i < len_test_case; i++)
-    {
-        encrypto_speed[i] = speed_test_encode_work(test_case[i], 0);
-        decrypto_speed[i] = speed_test_decode_work(test_case[i], 0);
-        printf("length: %ld, encrypt: %.2f, decrypt: %.2f\n", test_case[i], encrypto_speed[i], decrypto_speed[i]);
-    }
-}
-
-void speed_test_ad_only() {
-    printf("--------speed test AD Only(Gbps)----------\n");
-    for (int i = 0; i < len_test_case; i++)
-    {
-        double ad = speed_test_ad_work(test_case[i]);
-        printf("length: %ld, AD: %.2f\n", test_case[i], ad);
-    }
-}
-
-void speed_test_aead() {
-    double encrypto_speed[len_test_case];
-    double decrypto_speed[len_test_case];
-    printf("--------speed test AEAD(Gbps)----------\n");
-    for (int i = 0; i < len_test_case; i++)
-    {
-        encrypto_speed[i] = speed_test_encode_work(test_case[i], 1);
-        decrypto_speed[i] = speed_test_decode_work(test_case[i], 1);
-        printf("length: %ld, encrypt: %.2f, decrypt: %.2f\n", test_case[i], encrypto_speed[i], decrypto_speed[i]);
-    }
-}
-
-int main() {
-    printf("========HiAE Performance test========\n");
-    speed_test_encryption();
-    speed_test_ad_only();
-    speed_test_aead();
+    free(in);
+    free(out);
+    free(sealed);
+    return 0;
 }

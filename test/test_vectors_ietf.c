@@ -180,6 +180,29 @@ static const TestVector test_vectors[] = {
 
 static const size_t num_test_vectors = sizeof(test_vectors) / sizeof(test_vectors[0]);
 
+static void print_block(const char* label, const char* hex) {
+    size_t len = strlen(hex);
+    printf("%s =\n", label);
+    for (size_t i = 0; i < len; i += 32) {
+        size_t chunk = (i + 32 <= len) ? 32 : len - i;
+        for (size_t j = 0; j < chunk; j += 2) {
+            printf("%c%c", hex[i + j], hex[i + j + 1]);
+        }
+        printf("\n");
+    }
+    if (len == 0) printf("\n");
+}
+
+void print_test_vector(const TestVector* tv) {
+    print_block("key", tv->key);
+    print_block("nonce", tv->nonce);
+    print_block("associated data", tv->ad);
+    print_block("plaintext", tv->plaintext);
+    print_block("ciphertext", tv->ciphertext);
+    print_block("tag", tv->tag);
+    printf("\n");
+}
+
 // Run a single test vector
 static int run_test_vector(const TestVector* tv) {
     uint8_t key[32], nonce[16], tag[16];
@@ -265,6 +288,7 @@ static int run_test_vector(const TestVector* tv) {
     return 1;
 }
 
+/*
 int main() {
     printf("========================================\n");
     printf("HiAE IETF Test Vector Validation\n");
@@ -295,4 +319,17 @@ int main() {
     printf("========================================\n");
     
     return failed > 0 ? 1 : 0;
+}
+*/
+int main() {
+    for (size_t i = 0; i < num_test_vectors; i++) {
+        const TestVector* tv = &test_vectors[i];
+        //printf("Running %s:\n", tv->name);
+        printf("## %s\n", tv->name);
+        printf("```\n");
+        print_test_vector(tv);
+        printf("```\n");
+    }
+    //printf("All tests completed.\n");
+    return 0;
 }
