@@ -25,6 +25,9 @@
 
 #    define HIAE_IMPL_NAME   "ARM NEON"
 #    define HIAE_IMPL_SYMBOL hiae_arm_impl
+#    ifdef HIAE_ARM_KERNELS
+#        define HIAE_KERNEL_FAMILY HIAE_KFAM_ARM
+#    endif
 #    include "HiAE_impl_template.h"
 
 #    if defined(HIAE_ARCH_AARCH64) && defined(__clang__)

@@ -6,6 +6,7 @@
  */
 
 #include "HiAE_internal.h"
+#include "HiAE_kernels.h"
 
 #ifdef HAVE_ANDROID_GETCPUFEATURES
 #    include <cpu-features.h>
@@ -42,14 +43,19 @@ typedef struct CPUFeatures {
     int has_aesni;
     int has_ssse3;
     int has_vaes;
+    int has_avx512dq;
+    int has_avx512vbmi;
+    int has_gfni;
 } CPUFeatures;
 
 static CPUFeatures        _cpu_features;
+static enum hiae_uarch    _cpu_uarch = HIAE_UARCH_UNKNOWN;
 static const HiAE_impl_t *hiae_impl        = NULL;
 static const char        *forced_impl_name = NULL;
 
 #define CPUID_EBX_AVX2     0x00000020
 #define CPUID_EBX_AVX512F  0x00010000
+#define CPUID_EBX_AVX512DQ 0x00020000
 #define CPUID_EBX_AVX512BW 0x40000000
 #define CPUID_EBX_AVX512VL 0x80000000
 
@@ -59,6 +65,8 @@ static const char        *forced_impl_name = NULL;
 #define CPUID_ECX_OSXSAVE 0x08000000
 #define CPUID_ECX_AVX     0x10000000
 #define CPUID_ECX_VAES    0x00000200
+#define CPUID_ECX_AVX512VBMI 0x00000002
+#define CPUID_ECX_GFNI    0x00000100
 
 #define XCR0_SSE       0x00000002
 #define XCR0_AVX       0x00000004
@@ -69,6 +77,7 @@ static const char        *forced_impl_name = NULL;
 /* hwcap bits, defined here so that old auxv headers do not disable features */
 #define HIAE_AARCH64_HWCAP_ASIMD (1L << 1)
 #define HIAE_AARCH64_HWCAP_AES   (1L << 3)
+#define HIAE_AARCH64_HWCAP_CPUID (1L << 11)
 #define HIAE_AARCH64_HWCAP_SHA3  (1L << 17)
 
 #ifdef HAVE_CPUID
@@ -111,7 +120,47 @@ _runtime_intel_cpu_features(CPUFeatures *const cpu_features)
         return -1;
     }
     const unsigned int max_leaf = cpu_info[0];
+    const uint32_t vendor[3] = { cpu_info[1], cpu_info[3], cpu_info[2] };
     _cpuid(cpu_info, 0x00000001);
+    {
+        /* Display family and model (CPUID leaf 1). A tuning hint only. */
+        unsigned int family = (cpu_info[0] >> 8) & 0xfU;
+        unsigned int model  = (cpu_info[0] >> 4) & 0xfU;
+        if (family == 0xfU) {
+            family += (cpu_info[0] >> 20) & 0xffU;
+        }
+        if (family == 6U || family >= 0xfU) {
+            model |= ((cpu_info[0] >> 16) & 0xfU) << 4;
+        }
+        if (memcmp(vendor, "AuthenticAMD", 12) == 0 || memcmp(vendor, "HygonGenuine", 12) == 0) {
+            if (family == 0x19U) {
+                _cpu_uarch = ((model >= 0x10U && model <= 0x1fU) ||
+                              (model >= 0x60U && model <= 0x7fU) ||
+                              (model >= 0xa0U && model <= 0xafU))
+                                 ? HIAE_UARCH_ZEN4
+                                 : HIAE_UARCH_ZEN3;
+            } else if (family == 0x1aU) {
+                _cpu_uarch = (model >= 0x10U && model <= 0x1fU) ? HIAE_UARCH_ZEN5C
+                                                                 : HIAE_UARCH_ZEN5;
+            }
+        } else if (memcmp(vendor, "GenuineIntel", 12) == 0 && family == 6U) {
+            switch (model) {
+            case 0x55U: /* Skylake-SP, Cascade Lake, Cooper Lake */
+                _cpu_uarch = HIAE_UARCH_SKX;
+                break;
+            case 0x6aU: case 0x6cU: case 0x7dU: case 0x7eU: /* Ice Lake */
+            case 0x8cU: case 0x8dU:                         /* Tiger Lake */
+            case 0xa7U:                                     /* Rocket Lake */
+                _cpu_uarch = HIAE_UARCH_ICL;
+                break;
+            case 0x8fU: case 0xcfU: case 0xadU: case 0xaeU: /* SPR, EMR, GNR */
+                _cpu_uarch = HIAE_UARCH_SPR;
+                break;
+            default:
+                break;
+            }
+        }
+    }
 
     cpu_features->has_ssse3 = ((cpu_info[2] & CPUID_ECX_SSSE3) != 0x0);
 #    ifdef HAVE_WMMINTRIN_H
@@ -142,12 +191,15 @@ _runtime_intel_cpu_features(CPUFeatures *const cpu_features)
         cpu_features->has_avx2 = ((cpu_info7[1] & CPUID_EBX_AVX2) != 0x0);
         cpu_features->has_vaes =
             cpu_features->has_aesni && ((cpu_info7[2] & CPUID_ECX_VAES) != 0x0);
+        cpu_features->has_gfni = ((cpu_info7[2] & CPUID_ECX_GFNI) != 0x0);
 #    ifdef HAVE_AVX512FINTRIN_H
         if ((xcr0 & (XCR0_OPMASK | XCR0_ZMM_HI256 | XCR0_HI16_ZMM)) ==
             (XCR0_OPMASK | XCR0_ZMM_HI256 | XCR0_HI16_ZMM)) {
             cpu_features->has_avx512f  = ((cpu_info7[1] & CPUID_EBX_AVX512F) != 0x0);
             cpu_features->has_avx512vl = ((cpu_info7[1] & CPUID_EBX_AVX512VL) != 0x0);
             cpu_features->has_avx512bw = ((cpu_info7[1] & CPUID_EBX_AVX512BW) != 0x0);
+            cpu_features->has_avx512dq = ((cpu_info7[1] & CPUID_EBX_AVX512DQ) != 0x0);
+            cpu_features->has_avx512vbmi = ((cpu_info7[2] & CPUID_ECX_AVX512VBMI) != 0x0);
         }
 #    endif
     }
@@ -155,7 +207,8 @@ _runtime_intel_cpu_features(CPUFeatures *const cpu_features)
 #endif
 }
 
-#if defined(__APPLE__) && defined(CPU_TYPE_ARM64) && defined(CPU_SUBTYPE_ARM64E)
+#if defined(__APPLE__) && defined(CPU_TYPE_ARM64) && defined(CPU_SUBTYPE_ARM64E) && \
+    !(defined(HIAE_HAS_HW_AES) && defined(HIAE_HAS_HW_SHA3))
 static inline int
 _have_feature(const char *feature)
 {
@@ -200,6 +253,30 @@ _runtime_arm_cpu_features(CPUFeatures *const cpu_features)
     if (cpu_features->has_neon_aes == 0) {
         return 0;
     }
+#    if defined(__APPLE__)
+    {
+        uint32_t family      = 0;
+        size_t   family_size = sizeof family;
+        if (sysctlbyname("hw.cpufamily", &family, &family_size, NULL, 0) == 0) {
+            _cpu_uarch = family == 0x6f5129acU ? HIAE_UARCH_APPLE_M4 : HIAE_UARCH_APPLE;
+        }
+    }
+#    elif defined(HAVE_GETAUXVAL) && (defined(__GNUC__) || defined(__clang__))
+    /* Linux exposes MIDR_EL1 to userspace with HWCAP_CPUID. On mixed-core
+     * systems it describes the detecting core only: a tuning hint. */
+    if (getauxval(AT_HWCAP) & HIAE_AARCH64_HWCAP_CPUID) {
+        uint64_t midr;
+        __asm__ volatile("mrs %0, MIDR_EL1" : "=r"(midr));
+        unsigned int part = (unsigned int) ((midr >> 4) & 0xfffU);
+        if (((midr >> 24) & 0xffU) == 0x41U) {
+            if (part == 0xd05U) {
+                _cpu_uarch = HIAE_UARCH_CORTEX_A55;
+            } else if (part == 0xd83U || part == 0xd84U) {
+                _cpu_uarch = HIAE_UARCH_NEOVERSE_V3;
+            }
+        }
+    }
+#    endif
 #    if defined(HIAE_HAS_HW_SHA3)
     cpu_features->has_neon_sha3 = 1;
 #    elif defined(__APPLE__) && defined(CPU_TYPE_ARM64) && defined(CPU_SUBTYPE_ARM64E)
@@ -272,6 +349,132 @@ hiae_impl_supported(const HiAE_impl_t *impl)
     return 1; /* Software */
 }
 
+/* ------------------------------------------------------------------------- */
+/* Assembly kernel sets (src/asm), chosen per microarchitecture              */
+/* ------------------------------------------------------------------------- */
+
+const hiae_kernel_t        *hiae_active_kernel  = NULL;
+static const hiae_kernel_t *forced_kernel       = NULL;
+static int                  forced_kernel_none  = 0;
+
+static const hiae_kernel_t *const *const hiae_kernel_lists[] = {
+    hiae_kernels_x86_vaes, hiae_kernels_x86_aesni, hiae_kernels_arm
+};
+#define HIAE_NUM_KERNEL_LISTS (sizeof hiae_kernel_lists / sizeof hiae_kernel_lists[0])
+
+static unsigned
+hiae_feature_mask(void)
+{
+    if (!_cpu_features.initialized) {
+        hiae_runtime_get_cpu_features();
+    }
+    const CPUFeatures *f = &_cpu_features;
+    return (f->has_avx2 ? HIAE_FEAT_AVX2 : 0u) | (f->has_avx512f ? HIAE_FEAT_AVX512F : 0u) |
+           (f->has_avx512vl ? HIAE_FEAT_AVX512VL : 0u) |
+           (f->has_avx512bw ? HIAE_FEAT_AVX512BW : 0u) |
+           (f->has_avx512dq ? HIAE_FEAT_AVX512DQ : 0u) |
+           (f->has_avx512vbmi ? HIAE_FEAT_AVX512VBMI : 0u) |
+           (f->has_vaes && f->has_avx2 ? HIAE_FEAT_VAES : 0u) |
+           (f->has_gfni ? HIAE_FEAT_GFNI : 0u) | (f->has_neon_sha3 ? HIAE_FEAT_NEON_SHA3 : 0u);
+}
+
+/* Backend family of a backend table (0: no kernel sets). */
+static unsigned
+hiae_impl_family(const HiAE_impl_t *impl)
+{
+    if (impl == &hiae_vaes_avx512_impl) {
+        return HIAE_KFAM_VAES;
+    }
+    if (impl == &hiae_aesni_impl) {
+        return HIAE_KFAM_AESNI;
+    }
+    if (impl == &hiae_arm_sha3_impl) {
+        return HIAE_KFAM_ARM_SHA3;
+    }
+    if (impl == &hiae_arm_impl) {
+        return HIAE_KFAM_ARM;
+    }
+    return 0;
+}
+
+/* A runnable "<family>-generic" kernel set serving this backend, or NULL. */
+static const hiae_kernel_t *
+hiae_generic_kernel(unsigned family, unsigned features)
+{
+    for (size_t l = 0; l < sizeof hiae_kernel_lists / sizeof hiae_kernel_lists[0]; l++) {
+        for (const hiae_kernel_t *const *k = hiae_kernel_lists[l]; *k != NULL; k++) {
+            size_t n = strlen((*k)->name);
+            if (((*k)->families & family) != 0u && hiae_kernel_runnable(*k, features) && n > 8 &&
+                strcmp((*k)->name + n - 8, "-generic") == 0) {
+                return *k;
+            }
+        }
+    }
+    return NULL;
+}
+
+/*
+ * Activates the kernel set for the selected backend (or none). The family's
+ * pick() decides; as a safety net, a choice the CPU cannot run, or no choice
+ * for an unknown microarchitecture, falls back to the family's generic set,
+ * so new CPUs keep an assembly kernel of their backend.
+ */
+static void
+hiae_select_kernel(void)
+{
+    const hiae_kernel_t *k        = NULL;
+    unsigned             family   = hiae_impl != NULL ? hiae_impl_family(hiae_impl) : 0u;
+    unsigned             features = hiae_feature_mask();
+
+    if (family != 0u && !forced_kernel_none) {
+        if (forced_kernel != NULL && (forced_kernel->families & family) != 0u) {
+            k = forced_kernel;
+        } else {
+            if (family == HIAE_KFAM_VAES) {
+                k = hiae_pick_x86_vaes(_cpu_uarch, features);
+            } else if (family == HIAE_KFAM_AESNI) {
+                k = hiae_pick_x86_aesni(_cpu_uarch, features);
+            } else {
+                k = hiae_pick_arm(_cpu_uarch, features, family);
+            }
+            if (k != NULL ? ((k->families & family) == 0u || !hiae_kernel_runnable(k, features))
+                          : _cpu_uarch == HIAE_UARCH_UNKNOWN) {
+                k = hiae_generic_kernel(family, features);
+            }
+        }
+        if (k != NULL && ((k->families & family) == 0u || !hiae_kernel_runnable(k, features))) {
+            k = NULL;
+        }
+    }
+    hiae_active_kernel = k;
+}
+
+static const hiae_kernel_t *
+hiae_find_kernel(const char *name)
+{
+    for (size_t l = 0; l < HIAE_NUM_KERNEL_LISTS; l++) {
+        for (const hiae_kernel_t *const *k = hiae_kernel_lists[l]; *k != NULL; k++) {
+            if (strcmp((*k)->name, name) == 0) {
+                return *k;
+            }
+        }
+    }
+    return NULL;
+}
+
+/* Whether some backend the kernel set serves runs on this CPU. */
+static int
+hiae_kernel_usable(const hiae_kernel_t *k)
+{
+    if (!hiae_kernel_runnable(k, hiae_feature_mask())) {
+        return 0;
+    }
+    return ((k->families & HIAE_KFAM_VAES) && hiae_impl_supported(&hiae_vaes_avx512_impl)) ||
+           ((k->families & HIAE_KFAM_AESNI) && hiae_impl_supported(&hiae_aesni_impl)) ||
+           ((k->families & HIAE_KFAM_ARM_SHA3) && hiae_impl_supported(&hiae_arm_sha3_impl)) ||
+           ((k->families & HIAE_KFAM_ARM) && hiae_impl_supported(&hiae_arm_impl));
+}
+
 static const HiAE_impl_t *
 hiae_get_impl_by_name(const char *name)
 {
@@ -287,8 +490,8 @@ hiae_get_impl_by_name(const char *name)
     return NULL;
 }
 
-static void
-hiae_init_dispatch(void)
+static HIAE_NOINLINE void
+hiae_init_dispatch_slow(void)
 {
     if (hiae_impl != NULL) {
         return;
@@ -320,6 +523,15 @@ hiae_init_dispatch(void)
     }
 #endif
     hiae_impl = impl;
+    hiae_select_kernel();
+}
+
+static inline void
+hiae_init_dispatch(void)
+{
+    if (hiae_impl == NULL) {
+        hiae_init_dispatch_slow();
+    }
 }
 
 int
@@ -348,8 +560,11 @@ int
 HiAE_force_implementation(const char *impl_name)
 {
     if (impl_name == NULL) {
-        forced_impl_name = NULL;
-        hiae_impl        = NULL;
+        forced_impl_name   = NULL;
+        forced_kernel      = NULL;
+        forced_kernel_none = 0;
+        hiae_impl          = NULL;
+        hiae_init_dispatch();
         return 0;
     }
     const HiAE_impl_t *requested = hiae_get_impl_by_name(impl_name);
@@ -358,7 +573,66 @@ HiAE_force_implementation(const char *impl_name)
     }
     forced_impl_name = requested->name;
     hiae_impl        = requested;
+    hiae_select_kernel();
     return 0;
+}
+
+int
+hiae_kernel_names(const char **names, int max)
+{
+    int n = 0;
+    for (size_t l = 0; l < HIAE_NUM_KERNEL_LISTS; l++) {
+        for (const hiae_kernel_t *const *k = hiae_kernel_lists[l]; *k != NULL; k++) {
+            if (hiae_kernel_usable(*k)) {
+                if (n < max) {
+                    names[n] = (*k)->name;
+                }
+                n++;
+            }
+        }
+    }
+    return n;
+}
+
+int
+hiae_force_kernel(const char *name)
+{
+    hiae_init_dispatch();
+    if (name == NULL || strcmp(name, "intrin") == 0) {
+        forced_kernel      = NULL;
+        forced_kernel_none = name != NULL;
+        hiae_select_kernel();
+        return 0;
+    }
+    const hiae_kernel_t *k = hiae_find_kernel(name);
+    if (k == NULL || !hiae_kernel_runnable(k, hiae_feature_mask()) ||
+        (k->families & hiae_impl_family(hiae_impl)) == 0u) {
+        return -1;
+    }
+    forced_kernel      = k;
+    forced_kernel_none = 0;
+    hiae_select_kernel();
+    return 0;
+}
+
+const char *
+hiae_kernel_name(void)
+{
+    hiae_init_dispatch();
+    return hiae_active_kernel != NULL ? hiae_active_kernel->name : "intrin";
+}
+
+const char *
+hiae_uarch_name(void)
+{
+    static const char *const names[HIAE_UARCH_COUNT] = {
+        "unknown", "zen3",     "zen4",  "zen5",        "zen5c",      "skx",
+        "icl",     "spr",      "apple-m4", "apple", "neoverse-v3", "cortex-a55"
+    };
+    if (!_cpu_features.initialized) {
+        hiae_runtime_get_cpu_features();
+    }
+    return names[_cpu_uarch];
 }
 
 const char *
@@ -374,10 +648,19 @@ HiAE_verify_tag(const uint8_t *expected_tag, const uint8_t *actual_tag)
     return hiae_constant_time_compare(expected_tag, actual_tag, HIAE_MACBYTES);
 }
 
+/*
+ * The public functions call the active assembly kernel set directly (one
+ * indirect call); the backend tables handle everything else.
+ */
 void
 HiAE_init(HiAE_state_t *state, const uint8_t *key, const uint8_t *nonce)
 {
     hiae_init_dispatch();
+    const hiae_kernel_t *k = hiae_active_kernel;
+    if (k != NULL) {
+        k->init(state->opaque, key, nonce);
+        return;
+    }
     hiae_impl->init(state, key, nonce);
 }
 
@@ -385,6 +668,13 @@ void
 HiAE_absorb(HiAE_state_t *state, const uint8_t *ad, size_t len)
 {
     hiae_init_dispatch();
+    const hiae_kernel_t *k = hiae_active_kernel;
+    if (k != NULL) {
+        if (len != 0) {
+            k->absorb(state->opaque, ad, len);
+        }
+        return;
+    }
     hiae_impl->absorb(state, ad, len);
 }
 
@@ -392,6 +682,11 @@ void
 HiAE_finalize(HiAE_state_t *state, uint64_t ad_len, uint64_t msg_len, uint8_t *tag)
 {
     hiae_init_dispatch();
+    const hiae_kernel_t *k = hiae_active_kernel;
+    if (k != NULL) {
+        k->finalize(state->opaque, ad_len, msg_len, tag);
+        return;
+    }
     hiae_impl->finalize(state, ad_len, msg_len, tag);
 }
 
@@ -399,6 +694,14 @@ int
 hiae_verify(HiAE_state_t *state, uint64_t ad_len, uint64_t msg_len, const uint8_t *tag)
 {
     hiae_init_dispatch();
+    const hiae_kernel_t *k = hiae_active_kernel;
+    if (k != NULL) {
+        uint8_t computed[HIAE_MACBYTES];
+        k->finalize(state->opaque, ad_len, msg_len, computed);
+        int ret = hiae_constant_time_compare(computed, tag, HIAE_MACBYTES);
+        hiae_memzero(computed, sizeof computed);
+        return ret;
+    }
     return hiae_impl->verify(state, ad_len, msg_len, tag);
 }
 
@@ -406,6 +709,13 @@ void
 HiAE_enc(HiAE_state_t *state, uint8_t *ci, const uint8_t *mi, size_t size)
 {
     hiae_init_dispatch();
+    const hiae_kernel_t *k = hiae_active_kernel;
+    if (k != NULL) {
+        if (size != 0) {
+            k->enc(state->opaque, ci, mi, size);
+        }
+        return;
+    }
     hiae_impl->enc(state, ci, mi, size);
 }
 
@@ -413,6 +723,13 @@ void
 HiAE_dec(HiAE_state_t *state, uint8_t *mi, const uint8_t *ci, size_t size)
 {
     hiae_init_dispatch();
+    const hiae_kernel_t *k = hiae_active_kernel;
+    if (k != NULL) {
+        if (size != 0) {
+            k->dec(state->opaque, mi, ci, size);
+        }
+        return;
+    }
     hiae_impl->dec(state, mi, ci, size);
 }
 
@@ -437,6 +754,11 @@ HiAE_encrypt(const uint8_t *key, const uint8_t *nonce, const uint8_t *msg, uint8
              size_t msg_len, const uint8_t *ad, size_t ad_len, uint8_t *tag)
 {
     hiae_init_dispatch();
+    const hiae_kernel_t *k = hiae_active_kernel;
+    if (k != NULL && k->seal != NULL) {
+        k->seal(key, nonce, ad, ad_len, msg, ct, msg_len, tag);
+        return 0;
+    }
     return hiae_impl->encrypt(key, nonce, msg, ct, msg_len, ad, ad_len, tag);
 }
 
@@ -445,6 +767,18 @@ HiAE_decrypt(const uint8_t *key, const uint8_t *nonce, uint8_t *msg, const uint8
              size_t ct_len, const uint8_t *ad, size_t ad_len, const uint8_t *tag)
 {
     hiae_init_dispatch();
+    const hiae_kernel_t *k = hiae_active_kernel;
+    if (k != NULL && k->open != NULL) {
+        uint8_t computed[HIAE_MACBYTES];
+        k->open(key, nonce, ad, ad_len, ct, msg, ct_len, computed);
+        int ret = hiae_constant_time_compare(computed, tag, HIAE_MACBYTES);
+        hiae_memzero(computed, sizeof computed);
+        if (ret != 0 && ct_len) {
+            /* Never release unauthenticated plaintext. */
+            hiae_memzero(msg, ct_len);
+        }
+        return ret;
+    }
     return hiae_impl->decrypt(key, nonce, msg, ct, ct_len, ad, ad_len, tag);
 }
 
@@ -453,5 +787,10 @@ HiAE_mac(const uint8_t *key, const uint8_t *nonce, const uint8_t *data, size_t d
          uint8_t *tag)
 {
     hiae_init_dispatch();
+    const hiae_kernel_t *k = hiae_active_kernel;
+    if (k != NULL && k->mac != NULL) {
+        k->mac(key, nonce, data, data_len, tag);
+        return 0;
+    }
     return hiae_impl->mac(key, nonce, data, data_len, tag);
 }

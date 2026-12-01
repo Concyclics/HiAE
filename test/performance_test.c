@@ -2,7 +2,7 @@
  * Quick HiAE throughput test. For publication-grade numbers and comparisons
  * with other ciphers use bench/ (make benchmark).
  *
- *   perf_test [--impl NAME | --all]
+ *   perf_test [--impl NAME] [--kernel NAME|intrin] | --all
  */
 #if !defined(_WIN32) && !defined(_POSIX_C_SOURCE)
 #    define _POSIX_C_SOURCE 200809L /* clock_gettime */
@@ -100,8 +100,8 @@ gbps(int mode, size_t len)
 static void
 bench_current(void)
 {
-    printf("\nImplementation: %s (Gbit/s, best of 3; AEAD with %d-byte AD)\n",
-           HiAE_get_implementation_name(), AD_LEN);
+    printf("\nImplementation: %s, kernel %s, uarch %s (Gbit/s, best of 3; AEAD with %d-byte AD)\n",
+           HiAE_get_implementation_name(), hiae_kernel_name(), hiae_uarch_name(), AD_LEN);
     printf("%8s", "length");
     for (int m = 0; m < NUM_MODES; m++)
         printf(" %10s", MODE_NAMES[m]);
@@ -131,8 +131,13 @@ main(int argc, char **argv)
                 fprintf(stderr, "implementation '%s' is not available on this CPU\n", argv[i]);
                 return 2;
             }
+        } else if (strcmp(argv[i], "--kernel") == 0 && i + 1 < argc) {
+            if (hiae_force_kernel(argv[++i]) != 0) {
+                fprintf(stderr, "kernel '%s' is not available for this backend\n", argv[i]);
+                return 2;
+            }
         } else {
-            fprintf(stderr, "usage: %s [--impl NAME | --all]\n", argv[0]);
+            fprintf(stderr, "usage: %s [--impl NAME] [--kernel NAME|intrin] | --all\n", argv[0]);
             return 2;
         }
     }

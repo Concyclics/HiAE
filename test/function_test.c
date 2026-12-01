@@ -5,9 +5,19 @@
  *    streaming API with arbitrary chunks, agree with the one-shot API;
  *  - in-place operation; MAC mode; tampering is rejected and the output cleared.
  * Lengths cover the tails and the bulk-path thresholds (256-byte loop, AES-NI
- * scheduled open >= 1024 and staged seal >= 2048).
+ * scheduled open at 256 or 1024 and staged seal at 2048).
  */
+#if defined(__linux__) && !defined(_DEFAULT_SOURCE)
+#    define _DEFAULT_SOURCE
+#endif
 #include "test_common.h"
+#if defined(__unix__) || defined(__APPLE__)
+#    include <sys/mman.h>
+#    include <unistd.h>
+#    if !defined(MAP_ANONYMOUS) && defined(MAP_ANON)
+#        define MAP_ANONYMOUS MAP_ANON
+#    endif
+#endif
 
 enum { MAXLEN = 70000, MAXAD = 1100 };
 
@@ -15,7 +25,53 @@ static uint8_t key[HIAE_KEYBYTES], nonce[HIAE_NONCEBYTES], ad[MAXAD];
 static uint8_t msg[MAXLEN], ref_ct[MAXLEN], ct[MAXLEN], pt[MAXLEN];
 static uint8_t ref_tag[HIAE_MACBYTES];
 
-static int impls[TEST_NUM_IMPLS], num_impls;
+static int impls[TEST_MAX_TARGETS], num_impls;
+
+#ifdef MAP_ANONYMOUS
+/* Place AD and the in-place payload immediately before inaccessible pages.
+ * A vector load or store beyond a caller's last byte then faults. */
+static int
+check_guarded_tails(void)
+{
+    static const size_t prefixes[] = { 0, 16, 48, 64, 128, 240, 256, 512, 768, 1024 };
+    long page = sysconf(_SC_PAGESIZE);
+    CHECK(page > MAXAD, "unexpected page size %ld", page);
+    size_t span = (size_t) page;
+    uint8_t *region = mmap(NULL, 4 * span, PROT_READ | PROT_WRITE,
+                           MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+    CHECK(region != MAP_FAILED, "mmap failed");
+    CHECK(mprotect(region + span, span, PROT_NONE) == 0 &&
+          mprotect(region + 3 * span, span, PROT_NONE) == 0, "mprotect failed");
+    test_fill(ad, MAXAD);
+    test_fill(msg, MAXAD);
+    for (size_t i = 0; i < sizeof prefixes / sizeof prefixes[0]; i++) {
+        for (size_t tail = 0; tail < 16; tail++) {
+            size_t n = prefixes[i] + tail;
+            uint8_t *guarded_ad = region + span - n;
+            uint8_t *payload = region + 3 * span - n;
+            uint8_t tag[HIAE_MACBYTES];
+            memcpy(guarded_ad, ad, n);
+            test_select_impl(impls[num_impls - 1]);
+            HiAE_encrypt(key, nonce, msg, ref_ct, n, ad, n, ref_tag);
+            for (int k = 0; k < num_impls; k++) {
+                const char *name = TEST_IMPLS[impls[k]];
+                test_select_impl(impls[k]);
+                payload[-1] = 0xa5;
+                memcpy(payload, msg, n);
+                HiAE_encrypt(key, nonce, payload, payload, n, guarded_ad, n, tag);
+                CHECK(memcmp(payload, ref_ct, n) == 0 && memcmp(tag, ref_tag, sizeof tag) == 0 &&
+                      payload[-1] == 0xa5, "%s: guarded encrypt (%zu)", name, n);
+                CHECK(HiAE_decrypt(key, nonce, payload, payload, n, guarded_ad, n, tag) == 0 &&
+                      memcmp(payload, msg, n) == 0 && payload[-1] == 0xa5,
+                      "%s: guarded decrypt (%zu)", name, n);
+            }
+        }
+    }
+    CHECK(munmap(region, 4 * span) == 0, "munmap failed");
+    puts("Guard-page tests passed: 160 lengths on each available implementation");
+    return 0;
+}
+#endif
 
 /* Random cut points: multiples of 16, non-decreasing, within len. */
 static void
@@ -167,7 +223,7 @@ main(void)
         fprintf(stderr, "FAIL: no implementation available\n");
         return 1;
     }
-    printf("Implementations:");
+    printf("Implementations (uarch %s):", hiae_uarch_name());
     for (int k = 0; k < num_impls; k++)
         printf(" [%s]", TEST_IMPLS[impls[k]]);
     printf("\n");
@@ -191,6 +247,10 @@ main(void)
         if (run_case((size_t) (test_rand() % MAXLEN), (size_t) (test_rand() % MAXAD)) != 0)
             return 1;
     }
+#ifdef MAP_ANONYMOUS
+    if (check_guarded_tails() != 0)
+        return 1;
+#endif
     HiAE_force_implementation(NULL);
     printf("Functional tests passed: %zu cases on %d implementation(s)\n", cases, num_impls);
     return 0;

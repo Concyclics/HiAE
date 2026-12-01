@@ -36,9 +36,26 @@ set(HIAE_SOURCES
     src/hiae/HiAE_arm_sha3.c
     src/hiae/HiAE_arm.c
     src/hiae/HiAE_neon_vperm.c
-    src/hiae/HiAE_software.c)
+    src/hiae/HiAE_software.c
+    src/hiae/kernels_x86_vaes.c
+    src/hiae/kernels_x86_aesni.c
+    src/hiae/kernels_arm.c)
+
+# Standalone assembly kernels (System V / AAPCS64 ABI: ELF and Mach-O only).
+# Files for other architectures assemble to empty objects.
+option(HIAE_ASM "Build the assembly kernels in src/asm" ON)
+if(HIAE_ASM AND NOT MSVC AND NOT WIN32)
+  enable_language(ASM)
+  file(GLOB HIAE_ASM_SOURCES CONFIGURE_DEPENDS
+       ${PROJECT_SOURCE_DIR}/src/asm/x86_64/*.S ${PROJECT_SOURCE_DIR}/src/asm/aarch64/*.S)
+  list(SORT HIAE_ASM_SOURCES)
+  list(APPEND HIAE_SOURCES ${HIAE_ASM_SOURCES})
+endif()
 
 add_library(hiae ${HIAE_SOURCES})
+if(NOT HIAE_ASM)
+  target_compile_definitions(hiae PRIVATE HIAE_NO_ASM)
+endif()
 add_library(hiae::hiae ALIAS hiae)
 target_include_directories(hiae PUBLIC $<BUILD_INTERFACE:${PROJECT_SOURCE_DIR}/include>
                                        $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>)
@@ -114,6 +131,8 @@ if(BUILD_TESTS)
   target_link_libraries(func_test PRIVATE hiae::hiae)
   add_executable(perf_test test/performance_test.c)
   target_link_libraries(perf_test PRIVATE hiae::hiae)
+  add_executable(hiae_bench test/kernel_bench.c)
+  target_link_libraries(hiae_bench PRIVATE hiae::hiae)
 
   add_test(NAME rotl40_test_vectors COMMAND test_vectors)
   add_test(NAME streaming_api COMMAND test_stream)

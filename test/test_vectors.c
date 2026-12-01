@@ -43,16 +43,16 @@ check_vector(const char *impl, size_t idx, const kat_vector *v)
     size_t       as = (a / 2) & ~(size_t) 15, ms = (n / 2) & ~(size_t) 15;
     HiAE_init(&st, v->key, v->iv);
     HiAE_absorb(&st, v->ad, as);
-    HiAE_absorb(&st, v->ad + as, a - as);
+    HiAE_absorb(&st, as ? v->ad + as : v->ad, a - as);
     HiAE_enc(&st, ct, v->msg, ms);
-    HiAE_enc(&st, ct + ms, v->msg + ms, n - ms);
+    HiAE_enc(&st, ct + ms, ms ? v->msg + ms : v->msg, n - ms);
     HiAE_finalize(&st, a, n, tag);
     CHECK((n == 0 || memcmp(ct, v->ct, n) == 0) && memcmp(tag, v->tag, HIAE_MACBYTES) == 0,
           "%s #%zu: low-level encryption", impl, idx);
     HiAE_init(&st, v->key, v->iv);
     HiAE_absorb(&st, v->ad, a);
     HiAE_dec(&st, pt, v->ct, ms);
-    HiAE_dec(&st, pt + ms, v->ct + ms, n - ms);
+    HiAE_dec(&st, pt + ms, ms ? v->ct + ms : v->ct, n - ms);
     HiAE_finalize(&st, a, n, tag);
     CHECK((n == 0 || memcmp(pt, v->msg, n) == 0) && memcmp(tag, v->tag, HIAE_MACBYTES) == 0,
           "%s #%zu: low-level decryption", impl, idx);
@@ -87,18 +87,18 @@ main(void)
     }
     for (int k = 0; k < TEST_NUM_IMPLS; k++) {
         if (test_select_impl(k) != 0) {
-            printf("  %-12s not available, skipped\n", TEST_IMPLS[k]);
+            printf("  %-24s not available, skipped\n", TEST_IMPLS[k]);
             continue;
         }
         for (size_t i = 0; i < KAT_HIAE_ROTL40_COUNT; i++) {
             if (check_vector(TEST_IMPLS[k], i + 1, &KAT_HIAE_ROTL40[i]) != 0)
                 return 1;
         }
-        printf("  %-12s %d ROTL40 vectors passed\n", TEST_IMPLS[k], KAT_HIAE_ROTL40_COUNT);
+        printf("  %-24s %d ROTL40 vectors passed\n", TEST_IMPLS[k], KAT_HIAE_ROTL40_COUNT);
         tested++;
     }
     HiAE_force_implementation(NULL);
-    printf("ROTL40 known-answer tests passed on %d implementation(s); default: %s\n", tested,
-           HiAE_get_implementation_name());
+    printf("ROTL40 known-answer tests passed on %d implementation(s); default: %s/%s (uarch %s)\n",
+           tested, HiAE_get_implementation_name(), hiae_kernel_name(), hiae_uarch_name());
     return tested > 0 ? 0 : 1;
 }

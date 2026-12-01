@@ -73,14 +73,8 @@
 #    undef HAVE_AVX512FINTRIN_H
 #endif
 
-/*
- * The hand-scheduled x86 kernels are GNU-style inline assembly. They are
- * available with GCC and Clang (including clang-cl), never with MSVC proper.
- */
-#if defined(HIAE_ARCH_X86_64) && (defined(__GNUC__) || defined(__clang__)) && \
-    !defined(HIAE_NO_ASM)
-#    define HIAE_HAVE_X86_ASM 1
-#endif
+/* Standalone assembly kernels (src/asm): HIAE_X86_KERNELS, HIAE_ARM_KERNELS. */
+#include "hiae_asm_config.h"
 
 /* GCC copies a zeroed register before every AESE, which is slow. A fresh zero avoids the copy. */
 #if defined(__aarch64__) && defined(__GNUC__) && !defined(__clang__)

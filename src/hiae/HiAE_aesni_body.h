@@ -4,30 +4,22 @@
  * ("AES-NI-SSE": AES-NI + SSSE3 without AVX, legacy SSE encoding, e.g.
  * Westmere, Silvermont, Goldmont and Tremont cores).
  *
- * Include after the target pragma, with HIAE_IMPL_NAME, HIAE_IMPL_SYMBOL and
- * optionally HIAE_AESNI_USE_ASM defined.
+ * Include after the target pragma, with HIAE_IMPL_NAME, HIAE_IMPL_SYMBOL and,
+ * for a backend with assembly kernel sets, HIAE_KERNEL_FAMILY defined.
  *
- * Short records use intrinsics. Seal stages the state in a local array for
- * messages of at least HIAE_AESNI_SEAL_MIN bytes, which lets the compiler keep
- * the 16 words in registers. With HIAE_AESNI_USE_ASM, open uses the generated,
- * scheduled inline-asm kernel (asm/hiae_aesni_dec_asm.h, AVX encoding) for a
- * 256-byte-aligned prefix of at least HIAE_AESNI_DEC_MIN bytes. The cutoffs
- * come from Zen 4 measurements of the AVX build and can be overridden.
+ * This is the intrinsic reference implementation. Seal stages the state in a
+ * local array for messages of at least HIAE_AESNI_SEAL_MIN bytes, which lets
+ * the compiler keep the 16 words in registers. The AES-NI backend normally
+ * runs a per-microarchitecture assembly kernel set instead
+ * (kernels_x86_aesni.c, src/asm/x86_64/hiae_aesni_*.S).
  */
 #ifndef HIAE_AESNI_BODY_H
 #define HIAE_AESNI_BODY_H
 
 #include "HiAE_x86_common.h"
 
-#ifdef HIAE_AESNI_USE_ASM
-#    include "asm/hiae_aesni_dec_asm.h"
-#endif
-
 #ifndef HIAE_AESNI_SEAL_MIN
 #    define HIAE_AESNI_SEAL_MIN 2048
-#endif
-#ifndef HIAE_AESNI_DEC_MIN
-#    define HIAE_AESNI_DEC_MIN 1024
 #endif
 
 static void
@@ -41,7 +33,16 @@ hiae_core_absorb(DATA128b *state, const uint8_t *ad, size_t len)
     for (; i < prefix; i += UNROLL_BLOCK_SIZE) {
         AD_UPDATE;
     }
-    hiae_x86_absorb_tail(state, ad, i, len);
+    if (len != i)
+        hiae_short_blocks(state, NULL, ad + i, len - i, HIAE_AD);
+}
+
+/* A separate tail leaves the register allocation of the 16-register
+ * AES-NI bulk loop independent of the short-block implementation. */
+static HIAE_NOINLINE void
+hiae_aesni_enc_tail(DATA128b *state, uint8_t *dst, const uint8_t *src, size_t rest)
+{
+    hiae_short_blocks(state, dst, src, rest, HIAE_ENC);
 }
 
 /* use_local is a constant in each always-inline call below. */
@@ -60,9 +61,10 @@ hiae_aesni_enc(DATA128b *state_io, uint8_t *dst, const uint8_t *src, size_t size
     for (size_t i = 0; i < prefix; i += UNROLL_BLOCK_SIZE) {
         ENCRYPT;
     }
-    hiae_x86_enc_tail(state, dst, src, prefix, rest);
     if (use_local)
         memcpy(state_io, local_state, sizeof(local_state));
+    if (rest != 0)
+        hiae_aesni_enc_tail(state_io, dst + prefix, src + prefix, rest);
 }
 
 /*
@@ -73,6 +75,11 @@ hiae_aesni_enc(DATA128b *state_io, uint8_t *dst, const uint8_t *src, size_t size
 static HIAE_NOIPA void
 hiae_core_enc(DATA128b *state, uint8_t *ci, const uint8_t *mi, size_t size)
 {
+    if (size < UNROLL_BLOCK_SIZE) {
+        if (size != 0)
+            hiae_aesni_enc_tail(state, ci, mi, size);
+        return;
+    }
     if (size >= HIAE_AESNI_SEAL_MIN)
         hiae_aesni_enc(state, ci, mi, size, 1);
     else
@@ -86,23 +93,11 @@ hiae_core_dec(DATA128b *state, uint8_t *dst, const uint8_t *src, size_t size)
     size_t   prefix = size - rest;
     DATA128b M[STATE], C[STATE], tmp[STATE];
 
-#ifdef HIAE_AESNI_USE_ASM
-    if (prefix >= HIAE_AESNI_DEC_MIN) {
-        __asm__ volatile(HIAE_AESNI_DEC_TSR
-                         :
-                         : "r"(dst), "r"(src), "r"(prefix), "r"(state),
-                           "m"(*(const DATA128b *) TAP_IDX)
-                         : "%rax", "%xmm0", "%xmm1", "%xmm2", "%xmm3", "%xmm4", "%xmm5", "%xmm6",
-                           "%xmm7", "%xmm8", "%xmm9", "%xmm10", "%xmm11", "%xmm12", "%xmm13",
-                           "%xmm14", "%xmm15", "cc", "memory");
-    } else
-#endif
-    {
-        for (size_t i = 0; i < prefix; i += UNROLL_BLOCK_SIZE) {
-            DECRYPT;
-        }
+    for (size_t i = 0; i < prefix; i += UNROLL_BLOCK_SIZE) {
+        DECRYPT;
     }
-    hiae_x86_dec_tail(state, dst, src, prefix, rest);
+    if (rest != 0)
+        hiae_short_blocks(state, dst + prefix, src + prefix, rest, HIAE_DEC);
 }
 
 #define HIAE_STATE_INPLACE 1 /* __m128i may alias the caller's bytes */

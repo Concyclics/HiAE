@@ -22,7 +22,14 @@
 /* Prefetch distance in bytes, for 64-128 byte cache lines. */
 #define PREFETCH_DISTANCE 128
 
+#if HIAE_NEON_EOR3 && defined(__aarch64__) && defined(__GNUC__) && !defined(__clang__)
+/* GCC's aliasing extension lets the SHA3 low-level wrappers use an aligned
+ * byte-backed public state directly, as the x86 wrappers do for __m128i. */
+typedef uint8x16_t DATA128b __attribute__((__may_alias__));
+#    define HIAE_STATE_INPLACE 1
+#else
 typedef uint8x16_t DATA128b;
+#endif
 
 #define SIMD_LOAD(x)       vld1q_u8(x)
 #define SIMD_STORE(dst, x) vst1q_u8(dst, x)
@@ -92,20 +99,23 @@ dec_offset(DATA128b *state, DATA128b C, int offset)
     return M;
 }
 
-static inline void
-state_shift(DATA128b *state)
-{
-    DATA128b t = state[0];
-    for (int k = 0; k < STATE - 1; k++) {
-        state[k] = state[k + 1];
-    }
-    state[STATE - 1] = t;
-}
+#if defined(_MSC_VER) && !defined(__clang__)
+#    define HIAE_TAIL_INLINE static __forceinline
+#else
+#    define HIAE_TAIL_INLINE static inline __attribute__((always_inline))
+#endif
+#define hiae_tail_absorb_word update_state_offset
+#define hiae_tail_enc_word    enc_offset
+#define hiae_tail_dec_word    dec_offset
+#define hiae_tail_keystream(state, word) keystream_block(state, word, 0)
+#include "HiAE_short_blocks.h"
 
 #define HIAE_NEON_REP16(X) \
     X(0) X(1) X(2) X(3) X(4) X(5) X(6) X(7) X(8) X(9) X(10) X(11) X(12) X(13) X(14) X(15)
 
-static inline void
+/* Forced: GCC otherwise calls the first of the two expansions in
+ * hiae_core_init/finalize out of line, with the state in memory. */
+HIAE_TAIL_INLINE void
 init_update(DATA128b *state, DATA128b c0, DATA128b c1)
 {
 #define HIAE_NEON_INIT2(k) \
@@ -206,18 +216,8 @@ hiae_core_absorb(DATA128b *state, const uint8_t *ad, size_t len)
     for (; i < prefix; i += UNROLL_BLOCK_SIZE) {
         ad_chunk(state, ad + i);
     }
-    size_t pad = len % BLOCK_SIZE;
-    len -= pad;
-    for (; i < len; i += BLOCK_SIZE) {
-        update_state_offset(state, SIMD_LOAD(ad + i), 0);
-        state_shift(state);
-    }
-    if (pad != 0) {
-        uint8_t buf[BLOCK_SIZE] = { 0 };
-        memcpy(buf, ad + len, pad);
-        update_state_offset(state, SIMD_LOAD(buf), 0);
-        state_shift(state);
-    }
+    if (len != prefix)
+        hiae_short_blocks(state, NULL, ad + prefix, len - prefix, HIAE_AD);
 }
 
 static void
@@ -245,24 +245,10 @@ hiae_core_enc(DATA128b *state, uint8_t *ci, const uint8_t *mi, size_t size)
     size_t rest   = size % UNROLL_BLOCK_SIZE;
     size_t prefix = size - rest;
 
-    for (size_t i = 0; i < prefix; i += UNROLL_BLOCK_SIZE) {
+    for (size_t i = 0; i < prefix; i += UNROLL_BLOCK_SIZE)
         encrypt_chunk(state, mi + i, ci + i);
-    }
-    size_t pad = rest % BLOCK_SIZE;
-    rest -= pad;
-    for (size_t i = prefix; i < prefix + rest; i += BLOCK_SIZE) {
-        DATA128b C = enc_offset(state, SIMD_LOAD(mi + i), 0);
-        state_shift(state);
-        SIMD_STORE(ci + i, C);
-    }
-    if (pad != 0) {
-        uint8_t buf[BLOCK_SIZE] = { 0 };
-        memcpy(buf, mi + prefix + rest, pad);
-        DATA128b C = enc_offset(state, SIMD_LOAD(buf), 0);
-        state_shift(state);
-        SIMD_STORE(buf, C);
-        memcpy(ci + prefix + rest, buf, pad);
-    }
+    if (rest != 0)
+        hiae_short_blocks(state, ci + prefix, mi + prefix, rest, HIAE_ENC);
 }
 
 static void
@@ -271,29 +257,10 @@ hiae_core_dec(DATA128b *state, uint8_t *mi, const uint8_t *ci, size_t size)
     size_t rest   = size % UNROLL_BLOCK_SIZE;
     size_t prefix = size - rest;
 
-    for (size_t i = 0; i < prefix; i += UNROLL_BLOCK_SIZE) {
+    for (size_t i = 0; i < prefix; i += UNROLL_BLOCK_SIZE)
         decrypt_chunk(state, ci + i, mi + i);
-    }
-    size_t pad = rest % BLOCK_SIZE;
-    rest -= pad;
-    for (size_t i = prefix; i < prefix + rest; i += BLOCK_SIZE) {
-        DATA128b M = dec_offset(state, SIMD_LOAD(ci + i), 0);
-        state_shift(state);
-        SIMD_STORE(mi + i, M);
-    }
-    if (pad != 0) {
-        uint8_t buf[BLOCK_SIZE] = { 0 };
-        uint8_t mask[BLOCK_SIZE];
-        memcpy(buf, ci + prefix + rest, pad);
-        memset(mask, 0xff, pad);
-        memset(mask + pad, 0x00, BLOCK_SIZE - pad);
-        DATA128b M = keystream_block(state, SIMD_LOAD(buf), 0);
-        M          = SIMD_AND(M, SIMD_LOAD(mask));
-        update_state_offset(state, M, 0);
-        state_shift(state);
-        SIMD_STORE(buf, M);
-        memcpy(mi + prefix + rest, buf, pad);
-    }
+    if (rest != 0)
+        hiae_short_blocks(state, mi + prefix, ci + prefix, rest, HIAE_DEC);
 }
 
 static void

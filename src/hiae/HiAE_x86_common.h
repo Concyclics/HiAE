@@ -22,7 +22,7 @@ typedef __m128i DATA128b;
 #define SIMD_ZERO_128()  _mm_setzero_si128()
 #define AESENC(x, y)     _mm_aesenc_si128(x, y)
 
-/* ROTL40 tap; also an "m" operand of the inline-asm kernels. */
+/* ROTL40 tap. */
 HIAE_ALIGN(16) static const uint8_t TAP_IDX[16] = { HIAE_TAP_IDX_BYTES };
 #define TAP(x) _mm_shuffle_epi8((x), SIMD_LOAD(TAP_IDX))
 
@@ -58,30 +58,6 @@ HIAE_ALIGN(16) static const uint8_t TAP_IDX[16] = { HIAE_TAP_IDX_BYTES };
 #define LOAD_1BLOCK_offset(M, offset)  (M) = SIMD_LOAD(src + i + BLOCK_SIZE * (offset));
 #define STORE_1BLOCK_offset(C, offset) SIMD_STORE(dst + i + BLOCK_SIZE * (offset), (C));
 
-#define STATE_SHIFT          \
-    tmp[0]    = state[0];    \
-    state[0]  = state[1];    \
-    state[1]  = state[2];    \
-    state[2]  = state[3];    \
-    state[3]  = state[4];    \
-    state[4]  = state[5];    \
-    state[5]  = state[6];    \
-    state[6]  = state[7];    \
-    state[7]  = state[8];    \
-    state[8]  = state[9];    \
-    state[9]  = state[10];   \
-    state[10] = state[11];   \
-    state[11] = state[12];   \
-    state[12] = state[13];   \
-    state[13] = state[14];   \
-    state[14] = state[15];   \
-    state[15] = tmp[0]
-
-/*
- * The tail helpers are inlined into the bulk functions: a call would let the
- * caller's state array escape, which keeps the compiler from holding the 16
- * words in registers.
- */
 #define HIAE_X86_INLINE static inline __attribute__((always_inline))
 
 #define HIAE_REP16(X) \
@@ -166,81 +142,76 @@ hiae_core_finalize(DATA128b *state, uint64_t ad_len, uint64_t msg_len, uint8_t *
     SIMD_STORE(tag, temp);
 }
 
-/* AD after the 256-byte prefix: whole blocks, then a zero-padded final block. */
-HIAE_X86_INLINE void
-hiae_x86_absorb_tail(DATA128b *state, const uint8_t *ad, size_t i, size_t len)
+/* The unrolled tail uses the same round primitives as the bulk kernels. */
+#define HIAE_TAIL_INLINE HIAE_X86_INLINE
+
+HIAE_TAIL_INLINE void
+hiae_tail_absorb_word(DATA128b *state, DATA128b word, unsigned offset)
 {
-    DATA128b tmp[1], M;
-    size_t   pad = len % BLOCK_SIZE;
-    len -= pad;
-    for (; i < len; i += BLOCK_SIZE) {
-        M = SIMD_LOAD(ad + i);
-        UPDATE_STATE_offset(M, 0);
-        STATE_SHIFT;
-    }
-    if (pad != 0) {
-        uint8_t buf[BLOCK_SIZE];
-        memset(buf, 0x00, sizeof(buf));
-        memcpy(buf, ad + len, pad);
-        M = SIMD_LOAD(buf);
-        UPDATE_STATE_offset(M, 0);
-        STATE_SHIFT;
-    }
+    DATA128b tmp[STATE];
+    UPDATE_STATE_offset(word, offset);
 }
 
-/* Message bytes [prefix, prefix + rest) with rest < 256. */
-HIAE_X86_INLINE void
-hiae_x86_enc_tail(DATA128b *state, uint8_t *dst, const uint8_t *src, size_t prefix, size_t rest)
+HIAE_TAIL_INLINE DATA128b
+hiae_tail_enc_word(DATA128b *state, DATA128b word, unsigned offset)
 {
-    DATA128b tmp[1], M, C;
-    size_t   pad = rest % BLOCK_SIZE;
-    rest -= pad;
-    for (size_t i = 0; i < rest; i += BLOCK_SIZE) {
-        M = SIMD_LOAD(src + i + prefix);
-        ENC_offset(M, C, 0);
-        STATE_SHIFT;
-        SIMD_STORE(dst + i + prefix, C);
-    }
-    if (pad != 0) {
-        uint8_t buf[BLOCK_SIZE];
-        memcpy(buf, src + rest + prefix, pad);
-        memset(buf + pad, 0, BLOCK_SIZE - pad);
-        M = SIMD_LOAD(buf);
-        ENC_offset(M, C, 0);
-        STATE_SHIFT;
-        SIMD_STORE(buf, C);
-        memcpy(dst + rest + prefix, buf, pad);
-    }
+    DATA128b ct;
+    ENC_offset(word, ct, offset);
+    return ct;
 }
 
-/* A partial final ciphertext block absorbs the recovered, zero-padded plaintext. */
-HIAE_X86_INLINE void
-hiae_x86_dec_tail(DATA128b *state, uint8_t *dst, const uint8_t *src, size_t prefix, size_t rest)
+HIAE_TAIL_INLINE DATA128b
+hiae_tail_dec_word(DATA128b *state, DATA128b ct, unsigned offset)
 {
-    DATA128b tmp[1], M, C;
-    size_t   pad = rest % BLOCK_SIZE;
-    rest -= pad;
-    for (size_t i = 0; i < rest; i += BLOCK_SIZE) {
-        C = SIMD_LOAD(src + i + prefix);
-        DEC_offset(M, C, 0);
-        STATE_SHIFT;
-        SIMD_STORE(dst + i + prefix, M);
+    DATA128b tmp[STATE], word;
+    DEC_offset(word, ct, offset);
+    return word;
+}
+
+HIAE_TAIL_INLINE DATA128b
+hiae_tail_keystream(const DATA128b *state, DATA128b word)
+{
+    DATA128b tmp[1];
+    KEYSTREAM_BLOCK(word, 0);
+    return word;
+}
+
+#ifndef HIAE_VAES_MASKED_TAIL
+/* Two in-bounds 8-byte accesses cover lengths 8..15. Construct the high
+ * lane from the non-overlapping suffix so the padded input is exactly zero. */
+HIAE_TAIL_INLINE DATA128b
+hiae_aesni_load_partial(const uint8_t *src, unsigned len)
+{
+    if (len >= 8) {
+        int64_t first, last;
+        memcpy(&first, src, sizeof first);
+        memcpy(&last, src + (len - 8), sizeof last);
+        DATA128b shift = _mm_cvtsi32_si128((int) (8 * (16 - len)));
+        return _mm_unpacklo_epi64(_mm_cvtsi64_si128(first), _mm_srl_epi64(_mm_cvtsi64_si128(last), shift));
     }
-    if (pad != 0) {
-        uint8_t buf[BLOCK_SIZE] = { 0 };
-        uint8_t mask[BLOCK_SIZE];
-        memcpy(buf, src + rest + prefix, pad);
-        memset(mask, 0xff, pad);
-        memset(mask + pad, 0x00, BLOCK_SIZE - pad);
-        C = SIMD_LOAD(buf);
-        KEYSTREAM_BLOCK(C, 0);
-        C = SIMD_AND(C, SIMD_LOAD(mask));
-        UPDATE_STATE_offset(C, 0);
-        STATE_SHIFT;
-        SIMD_STORE(buf, C);
-        memcpy(dst + rest + prefix, buf, pad);
+    uint8_t buf[BLOCK_SIZE] = { 0 };
+    memcpy(buf, src, len);
+    return SIMD_LOAD(buf);
+}
+
+HIAE_TAIL_INLINE void
+hiae_aesni_store_partial(uint8_t *dst, DATA128b word, unsigned len)
+{
+    if (len >= 8) {
+        static const uint8_t lanes[24] = { 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15 };
+        DATA128b suffix = _mm_shuffle_epi8(word, SIMD_LOAD(lanes + (len - 8)));
+        int64_t first = _mm_cvtsi128_si64(word), last = _mm_cvtsi128_si64(suffix);
+        memcpy(dst, &first, sizeof first);
+        memcpy(dst + (len - 8), &last, sizeof last);
+    } else {
+        uint8_t buf[BLOCK_SIZE];
+        SIMD_STORE(buf, word);
+        memcpy(dst, buf, len);
     }
 }
+#endif
+
+#include "HiAE_short_blocks.h"
 
 static void
 hiae_core_enc_partial(const DATA128b *state, uint8_t *ci, const uint8_t *mi, size_t size)

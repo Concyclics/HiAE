@@ -1,6 +1,6 @@
 /*
  * HiAE AES-NI-SSE backend: x86-64 with AES-NI and SSSE3 but without AVX
- * (legacy SSE encoding, no inline-asm kernel). See HiAE_aesni_body.h.
+ * (legacy SSE encoding, intrinsics only). See HiAE_aesni_body.h.
  *
  * Built when the compilation baseline does not already guarantee the AES-NI +
  * AVX backend (see cpu.h).

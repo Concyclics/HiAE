@@ -10,17 +10,19 @@
  *
  * | Name          | Requirements                      | Bulk kernel                          |
  * |---------------|-----------------------------------|--------------------------------------|
- * | "VAES+AVX512" | x86-64 AES, VAES, AVX-512 F/VL/BW | scheduled inline asm (TSR)           |
- * | "AES-NI"      | x86-64 AES-NI, AVX                | intrinsics + scheduled open asm      |
+ * | "VAES+AVX512" | x86-64 AES, VAES, AVX-512 F/VL/BW | per-core assembly kernels            |
+ * | "AES-NI"      | x86-64 AES-NI, SSSE3, AVX         | per-core assembly kernels            |
  * | "AES-NI-SSE"  | x86-64 AES-NI, SSSE3              | intrinsics, legacy SSE encoding      |
  * | "SSSE3-VPERM" | x86-64 SSSE3                      | vector-permute AES, constant-time    |
- * | "ARM SHA3"    | AArch64 AES + SHA3 (EOR3)         | NEON intrinsics                      |
- * | "ARM NEON"    | AArch64 AES                       | NEON intrinsics                      |
+ * | "ARM SHA3"    | AArch64 AES + SHA3 (EOR3)         | per-core assembly kernels            |
+ * | "ARM NEON"    | AArch64 AES                       | per-core assembly kernels            |
  * | "NEON-VPERM"  | AArch64                           | vector-permute AES, constant-time    |
  * | "Software"    | any                               | table-based AES (not constant-time)  |
  *
  * The fallback backends (AES-NI-SSE, SSSE3-VPERM, NEON-VPERM, Software) are
  * only compiled when the compiler flags do not already guarantee hardware AES.
+ * The assembly kernels (ELF/Mach-O on x86-64 and AArch64) are chosen per
+ * microarchitecture; each of those backends falls back to intrinsics.
  *
  * All implementations produce identical output. The wire format is described
  * in docs/rotl40.md; it is not compatible with the 2025 HiAE implementation.
@@ -58,8 +60,8 @@ extern "C" {
  * @brief Opaque state for the low-level API.
  *
  * 256 bytes: sixteen 128-bit state words. Do not access the contents. The
- * 16-byte alignment lets the x86 backends work on it in place; a state at any
- * other address (e.g. copied into a byte buffer) still works, through a copy.
+ * 16-byte alignment lets supporting SIMD backends work on it in place.
+ * Other alignments use a local copy.
  */
 typedef struct {
     HIAE_STATE_ALIGN uint8_t opaque[256];

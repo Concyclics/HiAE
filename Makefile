@@ -4,7 +4,8 @@
 # carries its own target pragma) and selects one at runtime, so the default
 # build is portable. NATIVE=1 adds -march=native; HIAE_IMPL=<name> forces a
 # backend at compile time (vaes, aesni, aesni-sse, ssse3, arm-sha3, arm,
-# neon-vperm, software).
+# neon-vperm, software). Assembly kernels (src/asm/*/*.S) are built on
+# x86-64 and AArch64 ELF/Mach-O targets; -DHIAE_NO_ASM in CFLAGS disables them.
 
 CC      ?= cc
 AR      ?= ar
@@ -40,15 +41,27 @@ OBJDIR = $(BINDIR)/obj
 LIB_SOURCES = src/hiae/HiAE.c src/hiae/HiAE_stream.c \
               src/hiae/HiAE_vaes_avx512.c src/hiae/HiAE_aesni.c src/hiae/HiAE_aesni_sse.c \
               src/hiae/HiAE_ssse3.c src/hiae/HiAE_arm_sha3.c src/hiae/HiAE_arm.c \
-              src/hiae/HiAE_neon_vperm.c src/hiae/HiAE_software.c
-LIB_HEADERS = include/HiAE.h $(wildcard src/common/*.h src/hiae/*.h src/hiae/asm/*.h)
-LIB_OBJECTS = $(LIB_SOURCES:src/hiae/%.c=$(OBJDIR)/%.o)
+              src/hiae/HiAE_neon_vperm.c src/hiae/HiAE_software.c \
+              src/hiae/kernels_x86_vaes.c src/hiae/kernels_x86_aesni.c src/hiae/kernels_arm.c
+LIB_HEADERS = include/HiAE.h $(wildcard src/common/*.h src/hiae/*.h)
+# Kernels of the target architecture (each .S also assembles to an empty
+# object elsewhere, so an unrecognized target simply builds all of them).
+HIAE_MACHINE := $(shell $(CC) -dumpmachine 2>/dev/null)
+ifneq (,$(findstring x86_64,$(HIAE_MACHINE)))
+  ASM_SOURCES = $(sort $(wildcard src/asm/x86_64/*.S))
+else ifneq (,$(findstring aarch64,$(HIAE_MACHINE))$(findstring arm64,$(HIAE_MACHINE)))
+  ASM_SOURCES = $(sort $(wildcard src/asm/aarch64/*.S))
+else
+  ASM_SOURCES = $(sort $(wildcard src/asm/x86_64/*.S src/asm/aarch64/*.S))
+endif
+ASM_HEADERS = src/asm/hiae_asm.h src/common/hiae_asm_config.h $(wildcard src/asm/*/*.inc)
+LIB_OBJECTS = $(LIB_SOURCES:src/hiae/%.c=$(OBJDIR)/%.o) $(ASM_SOURCES:src/asm/%.S=$(OBJDIR)/asm/%.o)
 LIB         = $(BINDIR)/libhiae.a
 
 TEST_HEADERS = test/test_common.h test/vectors/rotl40.h
 TESTS        = $(BINDIR)/test_vectors $(BINDIR)/func_test $(BINDIR)/test_stream
 APPS         = $(BINDIR)/HiAE-MAC $(BINDIR)/HiAE-File-AEAD
-TARGETS      = $(LIB) $(TESTS) $(BINDIR)/perf_test $(APPS)
+TARGETS      = $(LIB) $(TESTS) $(BINDIR)/perf_test $(BINDIR)/hiae_bench $(APPS)
 
 all: $(TARGETS)
 
@@ -57,6 +70,10 @@ $(OBJDIR):
 
 $(OBJDIR)/%.o: src/hiae/%.c $(LIB_HEADERS) | $(OBJDIR)
 	$(CC) $(ALL_CFLAGS) -c $< -o $@
+
+$(OBJDIR)/asm/%.o: src/asm/%.S $(ASM_HEADERS) | $(OBJDIR)
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -c $< -o $@
 
 $(LIB): $(LIB_OBJECTS)
 	@rm -f $@
@@ -72,6 +89,9 @@ $(BINDIR)/test_stream: test/test_stream.c $(TEST_HEADERS) $(LIB)
 	$(CC) $(ALL_CFLAGS) $< $(LIB) -o $@ $(LDFLAGS)
 
 $(BINDIR)/perf_test: test/performance_test.c $(TEST_HEADERS) $(LIB)
+	$(CC) $(ALL_CFLAGS) $< $(LIB) -o $@ $(LDFLAGS)
+
+$(BINDIR)/hiae_bench: test/kernel_bench.c $(TEST_HEADERS) $(LIB)
 	$(CC) $(ALL_CFLAGS) $< $(LIB) -o $@ $(LDFLAGS)
 
 $(BINDIR)/HiAE-MAC: app/HiAE-MAC.c $(LIB)
@@ -104,19 +124,26 @@ neon-emu:
 	  src/hiae/HiAE_arm_sha3.c src/hiae/HiAE_neon_vperm.c -o $(BINDIR)/neon_emu_test
 	./$(BINDIR)/neon_emu_test
 
-# Check that the asm headers match their generators.
+# Check that the generated kernels match their generators: every
+# tools/asmgen/gen_*.py writes <outdir>/<arch>/<file>.S for its files.
 check-asm:
-	@mkdir -p $(BINDIR)
-	python3 tools/gen_tsr_asm.py $(BINDIR)/hiae_tsr_asm.h
-	python3 tools/gen_aesni_dec_asm.py $(BINDIR)/hiae_aesni_dec_asm.h
-	cmp $(BINDIR)/hiae_tsr_asm.h src/hiae/asm/hiae_tsr_asm.h
-	cmp $(BINDIR)/hiae_aesni_dec_asm.h src/hiae/asm/hiae_aesni_dec_asm.h
+	@rm -rf $(BINDIR)/asmcheck && mkdir -p $(BINDIR)/asmcheck
+	@set -e; for g in tools/asmgen/gen_*.py; do \
+	  [ -e "$$g" ] || continue; echo "python3 -B $$g --outdir $(BINDIR)/asmcheck"; \
+	  python3 -B "$$g" --outdir $(BINDIR)/asmcheck; done
+	@set -e; n=0; for f in $$(cd $(BINDIR)/asmcheck && find . -name '*.S' | sort); do \
+	  cmp "$(BINDIR)/asmcheck/$$f" "src/asm/$$f"; n=$$((n+1)); done; \
+	  echo "check-asm: $$n generated file(s) match src/asm"
 
 benchmark bench:
 	$(MAKE) -C bench bench
 
 bench-test:
 	$(MAKE) -C bench test
+
+# HiAE and every baseline in four modes on this machine (bench/run_all.sh --help).
+bench-all:
+	bench/run_all.sh $(BENCH_ALL_ARGS)
 
 clean:
 	rm -rf $(BINDIR)
@@ -127,19 +154,21 @@ help:
 	@echo "  make test           known-answer, streaming and functional tests (all backends)"
 	@echo "  make test-ref       regenerate the vectors with the Python reference"
 	@echo "  make neon-emu       NEON backend logic check on x86-64"
-	@echo "  make check-asm      verify generated asm headers"
+	@echo "  make check-asm      verify generated assembly kernels (src/asm)"
 	@echo "  make benchmark      comparison with other ciphers (bench/)"
 	@echo "  make bench-test     benchmark self-tests"
+	@echo "  make bench-all      HiAE + all baselines, enc/dec/seal/open (bench/run_all.sh)"
 	@echo "  make clean"
 	@echo "Variables: NATIVE=1, CC, CFLAGS,"
 	@echo "  HIAE_IMPL=vaes|aesni|aesni-sse|ssse3|arm-sha3|arm|neon-vperm|software"
 
 perf_test: $(BINDIR)/perf_test
+hiae_bench: $(BINDIR)/hiae_bench
 func_test: $(BINDIR)/func_test
 test_vectors: $(BINDIR)/test_vectors
 test_stream: $(BINDIR)/test_stream
 HiAE-MAC: $(BINDIR)/HiAE-MAC
 HiAE-File-AEAD: $(BINDIR)/HiAE-File-AEAD
 
-.PHONY: all test test-vectors test-ref neon-emu check-asm bench benchmark bench-test clean help \
-        perf_test func_test test_vectors test_stream HiAE-MAC HiAE-File-AEAD
+.PHONY: all test test-vectors test-ref neon-emu check-asm bench benchmark bench-test bench-all clean help \
+        perf_test hiae_bench func_test test_vectors test_stream HiAE-MAC HiAE-File-AEAD
