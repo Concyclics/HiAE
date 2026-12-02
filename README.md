@@ -20,10 +20,10 @@ HiAE is an AES-based authenticated cipher for x86-64 and ARM64. The ROTL40 outpu
 
 ## Performance
 
-<img src="image/README/throughput_speedup.svg" alt="AEAD throughput of HiAE, Rocca and Rocca-S at 16 KB relative to AEGIS-128L on thirteen processors" width="720">
+<img src="image/README/throughput_speedup.svg" alt="AEAD throughput of HiAE, Rocca and Rocca-S at 16 KB relative to AEGIS-128L on twelve processors" width="720">
 
 AEAD throughput at 16 KB (48 bytes of associated data, 128-bit tag) relative to AEGIS-128L, the
-dashed line, from Section 7 of the paper. HiAE is the fastest design on all thirteen processors,
+dashed line, from Section 7 of the paper. HiAE is the fastest design on all twelve processors,
 with up to 437 Gbit/s on x86 (Ryzen 7 9800X3D) and 288 Gbit/s on ARM (Apple M4). All of them were
 measured with `bench/` of this repository.
 
