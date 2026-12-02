@@ -1,0 +1,23 @@
+bin
+*~
+.zig-cache
+build/
+*.o
+*.a
+__pycache__/
+
+# Standalone executables from earlier builds
+/HiAE-File-AEAD
+/HiAE-MAC
+/perf_test
+/func_test
+
+# Local archives and unpacked benchmark snapshots
+*.[zZ][iI][pP]
+/HiAE-benchmark-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]-*/
+
+# Local CPU optimization handoff
+/optimization/
+
+# Paper (Overleaf git clone, synced separately)
+/HiAE-paper/

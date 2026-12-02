@@ -1,0 +1,4 @@
+libaegis, https://github.com/aegis-aead/libaegis, commit 4febd6ff915747d55f44823e697bfe2ffc37aa1b (2026-10-27), MIT license (LICENSE).
+Copied unchanged except one local change: src/aegis128l, aegis128x2, aegis128x4, aegis256, aegis256x2, aegis256x4, common, include (not raf/ and test/).
+The benchmark uses AEGIS-128L and AEGIS-256; the other variants are compiled only because aegis_init() selects implementations for all of them.
+Local change: src/aegis128l/aegis128l_neon_sha3.c skips its GCC target pragma when the compiler flags already enable AES and SHA3 (GCC 13 with -mcpu=native on Neoverse V3 otherwise fails to inline the fortified memcpy/memset).

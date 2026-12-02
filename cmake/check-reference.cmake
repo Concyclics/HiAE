@@ -1,0 +1,11 @@
+# Regenerates the ROTL40 vectors with the Python reference and compares them.
+execute_process(COMMAND ${PYTHON} ${SRC}/test/hiae_ref.py ${OUT} RESULT_VARIABLE rc)
+if(NOT rc EQUAL 0)
+  message(FATAL_ERROR "test/hiae_ref.py failed")
+endif()
+file(READ ${OUT} generated)
+file(READ ${SRC}/test/vectors/hiae_rotl40_test_vectors.txt expected)
+string(REPLACE "\r\n" "\n" expected "${expected}")
+if(NOT generated STREQUAL expected)
+  message(FATAL_ERROR "Python reference output differs from test/vectors/hiae_rotl40_test_vectors.txt")
+endif()
